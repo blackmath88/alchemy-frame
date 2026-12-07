@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "Birthday and Lakeside browser workspaces",
+  "pins": {
+    "foldkit": "0.170.0",
+    "effect": "4.2.0",
+    "playwright": "1.56.1",
+    "chromium": "158.0.8127.108"
+  },
+  "capability": "Switch perspectives, preserve originals, moderate stage output and inspect receipts",
+  "implementation": "Foldkit browser application, local scenic video and IndexedDB",
+  "authority": "Synthetic same-profile station and organiser roles",
+  "owner": "Local browser profile",
+  "mode": "offline static",
+  "plan": {
+    "resources": [],
+    "edges": [],
+    "outputs": [],
+    "provenance": "No provisioning operation in this check"
+  },
+  "runtime": {
+    "bindings": [
+      "Local scenic replay",
+      "IndexedDB"
+    ],
+    "provenance": "Built application on loopback, driven by Chromium"
+  },
+  "receipt": {
+    "operation": "Review and publish one saved artist photograph at each width",
+    "outcome": "passed",
+    "error": null,
+    "provenance": "Observed DOM, retained media elements, image bytes and outgoing requests",
+    "viewports": [
+      {
+        "width": 1440,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "5e6d291bec8e3dcee8ee5b3612b82ae3092092b7a4c14049abc3c4a7d4e0c403",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      },
+      {
+        "width": 390,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "04b2beea75b6f027dc3b37ce9cb5061319c77dce995d14f40026e3054d6bf75c",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      },
+      {
+        "width": 320,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "04b2beea75b6f027dc3b37ce9cb5061319c77dce995d14f40026e3054d6bf75c",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      }
+    ]
+  },
+  "comparison": {
+    "workflowStages": 4,
+    "scalingDimensions": 6
+  }
+}

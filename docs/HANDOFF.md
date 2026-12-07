@@ -70,7 +70,16 @@ Open `?mode=birthday` to capture a frame, review it, save it and reopen it in Al
 
 The offline edition runs in a single browser profile. The local companion supplies independent server-issued station and operator grants, a SQLite catalog and filesystem originals. Open its private launcher file for separate clients. See [local integration](INTEGRATION.md) and [camera provenance](CAMERA-SOURCES.md) for setup and supported inputs.
 
-
 ## Birthday parties
 
 The [Birthday integration notes](BIRTHDAY-PARTIES.md) describe the new recipe, mobile invitation, approved wall, family archive and optional local Better Auth service. The existing Birthday event remains the default album. The [built-app receipt](evidence/birthday-party/receipt.json) records exact original and decorated output digests, native plan rows and tested viewport widths. Guest capture used Chromium’s generated device. Printing stopped at the system print boundary. Phone reachability and persistent cross-device accounts remain open.
+## Festival grounds, monitor wall and embedded application
+
+The Birthday and Lakeside share a FRAME viewport with its own navigation, standalone link and application fullscreen control. The Lab comparison below it follows the selected original through Capture, Save, Process and Deliver. Select one of six scaling dimensions to compare the two compositions and open the corresponding row of the existing five-axis engineering comparison. An operation receipt appears on a step only when its operation and photograph match. The architectural examples and recorded engineering comparison have separate labels.
+
+Open `?mode=festival&perspective=wall` for local scenic replays. A registered station in the configured station range can own one visible decoder. Leaving the wall, scrolling the tile away, hiding the document or requesting reduced motion releases the source. The artist station requires registration in browser rehearsal. Saved station images and approved stage output are separate from replay input. Use `shell=application` on an event URL to open the product alone.
+
+The [browser receipt](evidence/lab-shell/browser-receipt.json) and [Playwright check](evidence/lab-shell/check.mjs) cover 1440, 390 and 320 CSS pixels. The check published a saved artist original, compared its bytes on stage, switched all six scaling dimensions and reopened the wall in a standalone window. Chromium declined OS fullscreen on this Mac. The verified fallback fills the browser viewport and exits with Escape. These checks used bundled CC0 replays, IndexedDB and synthetic browser roles. Companion lifecycle and virtual IPP are covered by the existing loopback tests. Physical cameras, printers and displays were outside this run.
+
+Reproduce with the pinned dependency trees, `npm ci` in the repository root, and `npm run build`. Serve `browser/dist` on loopback, set `FRAME_ACCEPTANCE_URL` to that URL and run `node docs/evidence/lab-shell/check.mjs`.
+
