@@ -33,7 +33,10 @@
     "festival-scoped-clients",
     "local-campaign-approval-and-aggregation",
     "original-only-system-print-dialog",
-    "festival-display-presence"
+    "festival-display-presence",
+    "licensed-local-video-capture",
+    "artist-review-and-stage-projection",
+    "operation-trace-by-photograph"
   ],
   "scaling": {
     "volume": "station grants A-E within shared topology (0 workflow diff lines)",
@@ -73,7 +76,8 @@
     "evidence/v1/native-comparison.recheck.json",
     "evidence/v2/frame-v2-comparison.json",
     "evidence/v2/lifecycle-receipt.json",
-    "evidence/v2/browser-original.json"
+    "evidence/v2/browser-original.json",
+    "evidence/v2/birthday-to-festival.json"
   ],
   "limitations": [
     "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
@@ -83,7 +87,8 @@
     "Separate browser and companion state; no automatic migration",
     "Browser Effect peer accommodation inherited",
     "Historical V1 receipt is immutable and not a fresh browser acceptance",
-    "USB UDisks2 and NAS SMB options are preview-only contract fixtures"
+    "USB UDisks2 and NAS SMB options are preview-only contract fixtures",
+    "Local scenic replay requires H.264 decoding. The external Rome player is optional and view-only. Capture-input metadata describes the client input."
   ],
   "schemaVersion": 1,
   "id": "frame",

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "birthday-to-festival",
+  "pins": {
+    "product": "901d5cd96de14b0231365cc97466bfd2d860639b",
+    "playwright-core": "1.56.1"
+  },
+  "capability": "capture-save-process-deliver",
+  "implementation": "Foldkit with Effect capture Layer, IndexedDB and browser-scoped claims",
+  "owner": "frame",
+  "authority": "same-browser rehearsal",
+  "mode": "browser-local",
+  "plan": {
+    "resources": [
+      "booth",
+      "album",
+      "moderation",
+      "stage",
+      "claim"
+    ],
+    "edges": [
+      [
+        "booth",
+        "album"
+      ],
+      [
+        "album",
+        "moderation"
+      ],
+      [
+        "moderation",
+        "stage"
+      ],
+      [
+        "album",
+        "claim"
+      ]
+    ],
+    "outputs": {},
+    "provenance": "Static application composition of this browser rehearsal"
+  },
+  "runtime": {
+    "bindings": {
+      "input": "local CC0 scenic replay",
+      "album": "IndexedDB",
+      "stage": "approved artist projection",
+      "visitor": "single-photo claim"
+    },
+    "provenance": "Assembled Lab on loopback in Chromium, two independent viewport runs"
+  },
+  "receipt": {
+    "operation": "capture, save, reopen, process, approve, stage, retrieve, withdraw",
+    "outcome": "verified",
+    "error": null,
+    "provenance": "scripts/check-family-lab.mjs"
+  },
+  "comparison": {
+    "runs": [
+      {
+        "viewport": "desktop",
+        "birthday": "0e7955d5a566a44bc8c623f1f17b6b6f2925a86cb3940a4b87d599a0024817a1",
+        "stationA": "ffccd6bb887fbd06ead4fefffd0847f649808ffbaa15d47bb72859e9962f7e0b",
+        "stationB": "d454e4d6ff5298ba49e14df1c4cb55b8a3a58a9d34f32ffeac58b5d0b7ddb197",
+        "artist": "ced0258cedf6ff60125f2fd83d44f429846e355fc9ce6dc84d9d1331106e90ee",
+        "visitorRetrieved": "ffccd6bb887fbd06ead4fefffd0847f649808ffbaa15d47bb72859e9962f7e0b"
+      },
+      {
+        "viewport": "mobile",
+        "birthday": "0e7955d5a566a44bc8c623f1f17b6b6f2925a86cb3940a4b87d599a0024817a1",
+        "stationA": "ffccd6bb887fbd06ead4fefffd0847f649808ffbaa15d47bb72859e9962f7e0b",
+        "stationB": "d454e4d6ff5298ba49e14df1c4cb55b8a3a58a9d34f32ffeac58b5d0b7ddb197",
+        "artist": "ced0258cedf6ff60125f2fd83d44f429846e355fc9ce6dc84d9d1331106e90ee",
+        "visitorRetrieved": "ffccd6bb887fbd06ead4fefffd0847f649808ffbaa15d47bb72859e9962f7e0b"
+      }
+    ],
+    "observations": [
+      "Retained the birthday original after reload",
+      "Distinct station A/B originals",
+      "Artist E appeared after approval and disappeared after withdrawal",
+      "Visitor original matched station A; invalid ticket denied",
+      "Zero off-origin HTTP requests"
+    ]
+  }
+}

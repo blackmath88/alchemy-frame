@@ -26,6 +26,7 @@ for (const file of [
   'v2/frame-v2-comparison.json',
   'v2/lifecycle-receipt.json',
   'v2/browser-original.json',
+  'v2/birthday-to-festival.json',
 ]) {
   const destination = 'dist/evidence/' + file
   await mkdir(dirname(destination), { recursive: true })
