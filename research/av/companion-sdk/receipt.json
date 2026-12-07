@@ -1,0 +1,46 @@
+{
+  "runtime": "Pinned 5.1.4 REST router and token store, in-memory key table, one disconnected synthetic inventory row",
+  "specSource": "GET /api/v2/openapi.json",
+  "specSha256": "c6773e1972e26b3731ea2a04629c662fab7b929420d711909f87257bf41902f2",
+  "sdkSha256": "e32efb344486ab62fba2555c18347d24905addc151eb6bed2137b3e9216defb0",
+  "generations": 2,
+  "generatedOperations": 1,
+  "fullSchemaGeneration": {
+    "operations": 12,
+    "sha256": "3558aa575153e1443b8e7b9332214134ebfb3cbb7d0891e7da0f5c0afcacec4b",
+    "invoked": 0
+  },
+  "operation": "GET /api/v2/surfaces/v1",
+  "fixture": {
+    "success": true,
+    "malformedReply": "InvalidResponse"
+  },
+  "live": {
+    "response": {
+      "data": [
+        {
+          "id": "frame-demo",
+          "type": "Synthetic inventory entry",
+          "integrationType": "fixture",
+          "name": "Rehearsal",
+          "displayName": "Rehearsal (synthetic)",
+          "isConnected": false,
+          "size": null,
+          "brightness": null,
+          "page": null,
+          "groupId": "frame-demo"
+        }
+      ],
+      "meta": {
+        "total": 1,
+        "offset": 0,
+        "limit": 1
+      }
+    },
+    "reader": 200,
+    "missing": 401,
+    "insufficient": 403,
+    "revoked": 401,
+    "afterClose": "HttpClientError"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "runtime": "Authenticated synthetic OBS v5 WebSocket peer on loopback",
+  "protocolRevision": "bbd1ef0af54598f3f9f105b2d1a79986afcfa910",
+  "requests": [
+    "GetVersion"
+  ],
+  "invalidCredential": "Authentication failed",
+  "closedListener": "Connection failed",
+  "obsStudio": false
+}
