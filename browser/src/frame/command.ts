@@ -151,6 +151,56 @@ export const AttachWebcamPreview = Mount.define('AttachWebcamPreview', {
     }),
 })
 
+export const ToggleBoothFullscreen = Command.define('ToggleBoothFullscreen', {
+  messages: [Message.CompletedDisplayAction, Message.FailedDisplayAction],
+  execute: Effect.tryPromise({
+    try: async () => {
+      const display = document.getElementById('booth-display')
+      if (!display) throw Error('Booth display unavailable')
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else if (display.classList.contains('expanded-display')) display.classList.remove('expanded-display')
+      else {
+        try {
+          if (!document.fullscreenEnabled) throw Error('Embedded display')
+          await display.requestFullscreen()
+        } catch {
+          display.classList.add('expanded-display')
+        }
+      }
+      return Message.CompletedDisplayAction()
+    },
+    catch: error => Message.FailedDisplayAction({reason: String(error)}),
+  }).pipe(Effect.catch(message => Effect.succeed(message))),
+})
+
+export const OpenPrintDialog = Command.define('OpenPrintDialog', {
+  messages: [Message.CompletedDisplayAction, Message.FailedDisplayAction],
+  execute: Effect.tryPromise({
+    try: async () => {
+      const photo = document.querySelector<HTMLImageElement>('#booth-display .review-photo')
+      if (!photo?.complete || !photo.naturalWidth) throw Error('Wait for the original to load before printing.')
+      const sheet = new Image()
+      sheet.id = 'frame-print-sheet'
+      sheet.alt = photo.alt
+      sheet.src = photo.src
+      await sheet.decode()
+      document.getElementById(sheet.id)?.remove()
+      document.body.appendChild(sheet)
+      const cleanup = () => sheet.remove()
+      window.addEventListener('afterprint', cleanup, {once: true})
+      try {
+        window.print()
+      } catch (error) {
+        window.removeEventListener('afterprint', cleanup)
+        cleanup()
+        throw error
+      }
+      return Message.CompletedDisplayAction()
+    },
+    catch: error => Message.FailedDisplayAction({reason: String(error)}),
+  }).pipe(Effect.catch(message => Effect.succeed(message))),
+})
+
 // COMMANDS
 
 export const CaptureDraftPhoto = Command.define('CaptureDraftPhoto', {
@@ -226,6 +276,11 @@ export const AccessBrowserAlbum = Command.define('AccessBrowserAlbum', {
                 ...(seq > 0 ? { seq } : {}),
               }
         const album = await access(scope, persistent, input)
+        if (input && persistent && typeof BroadcastChannel !== 'undefined') {
+          const updates = new BroadcastChannel('frame/' + scope)
+          updates.postMessage('album-changed')
+          updates.close()
+        }
         const snapshot = albumToSnapshot(album, scope)
         return Message.SucceededLoadAlbum({
           attempt,

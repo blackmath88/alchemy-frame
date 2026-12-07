@@ -55,3 +55,11 @@ Local Chromium acceptance used generated 157×93 camera video, quota failure and
 The collection opens at the root. Birthday, Lakeside and Cola Coca share capture and review. The festival uses five generated looping camera scenes and a server-bound display feed. Campaign writes each activation album and its count projection in the same IndexedDB transaction. The central screen reads those projections. Its approved illustration is synthetic. Cross-region infrastructure is a design study.
 
 The reviewed-original flow informed the Foldkit Studio draft-save specimen. FRAME verifies its concrete contract against IndexedDB and the companion with digest, identity, encoded bytes and retry checks. Studio independently exercises the domain-neutral pattern. Product artwork and views were authored for this repository. Desktop and mobile screenshot pairs under docs/evidence/three-worlds are reproducible with scripts/check-worlds.mjs.
+
+## Event display and festival control room
+
+The event poster and navigation sit beside an embedded booth. Camera consent, shutter, original download, OS print dialog and full-screen controls live in the booth. If a browser declines native fullscreen, FRAME expands the display within the window. The inspector under the booth derives state and receipts from its active model.
+
+Print photo prepares the exact saved original as a single print sheet. The operator or guest chooses a destination in the system dialog. The digital spool has separate controls and receipts. Browser albums offer a local claim and download. Only companion-issued claims show a QR for a retrieval URL.
+
+The festival control room lists all five stations, latest saved images, station client counts and stage display counts. Browser rehearsal counts tabs on the same origin in the same event. The private companion derives roles from its grants and expires check-ins after 20 seconds. Thumbnails show saved photographs, not live webcam broadcasts. Reproduce the shell and multi-tab checks with scripts/check-booth-shell.mjs and the authenticated client checks with scripts/runtime-browser-check.mjs.

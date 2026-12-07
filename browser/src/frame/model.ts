@@ -239,6 +239,7 @@ export type FiveAxisRow = typeof FiveAxisRow.Type
 
 export const Model = Schema.Struct({
   surface: Schema.Literals(['landing', 'product', 'how', 'central', 'stage', 'claim']),
+  presence: Schema.Option(Schema.Struct({ stations: Schema.Array(Schema.String), displays: Schema.Number })),
   campaignCounts: Schema.Option(Schema.Array(Schema.Struct({ tenant: Schema.String, saved: Schema.Number, approved: Schema.Number, exampleSeq: Schema.Number }))),
   chapter: Chapter,
   workspaceMode: WorkspaceMode,

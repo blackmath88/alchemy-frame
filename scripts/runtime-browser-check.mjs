@@ -185,10 +185,16 @@ try {
       [path, params],
     )
   const state = page => call(page, '/api/frame/state?event=festival')
+  const wall = op.locator('.festival-control')
+  await wall.getByText(/1 stage displays? checked in/).waitFor({timeout:15000})
+  for (const id of ['A','B']) {
+    await wall.locator('article').filter({hasText:'Station ' + id}).getByText(/1 connected/).waitFor({timeout:15000})
+  }
   const draftA = await capture(a)
   await a.getByRole('button', { name: 'Save', exact: true }).click()
   const captured = Buffer.from(draftA.split(',')[1], 'base64')
   assert.deepEqual(await download(a), captured)
+  await wall.getByAltText('Latest saved photo at station A').waitFor({timeout:15000})
   const [row] = (await state(op)).body.photos
   assert.equal(row.digest, hash(captured))
   assert.equal(row.mime, 'image/png')

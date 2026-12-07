@@ -111,6 +111,7 @@ function decodeJsonBody(req, schema) {
 }
 
 export function application(catalog, origin, runtime) {
+  const recentClients = new Map()
   const allowedOrigins = new Set([origin])
   if (runtime?.allowedOrigins) {
     for (const o of runtime.allowedOrigins) allowedOrigins.add(o)
@@ -173,6 +174,7 @@ export function application(catalog, origin, runtime) {
           '/garden.svg': 'image/svg+xml',
           '/grounds.svg': 'image/svg+xml',
         }
+        if (/^\/worlds\/(birthday|festival|campaign|sports|retail)\.svg$/.test(url.pathname)) staticMap[url.pathname] = 'image/svg+xml'
         if (staticMap[url.pathname]) {
           const filePath = join(dist, url.pathname.slice(1))
           if (existsSync(filePath)) {
@@ -201,6 +203,21 @@ export function application(catalog, origin, runtime) {
               principal.station !== station)
           )
             throw Error('denied')
+        }
+        if (req.method === 'POST' && sub === 'presence') {
+          const client = req.headers['x-frame-display']
+          if (typeof client !== 'string' || !/^[a-f0-9-]{36}$/i.test(client)) return json({error: 'Invalid display id'}, 400)
+          const now = Date.now()
+          for (const [key, item] of recentClients) {
+            if (now - item.seen > 20000) recentClients.delete(key)
+          }
+          const key = [principal.event, principal.role, principal.station ?? '', client].join('/')
+          if (!recentClients.has(key) && recentClients.size >= 512) return json({error:'Display capacity reached'}, 429)
+          recentClients.set(key, { ...principal, seen: now })
+          if (principal.role !== 'operator') return json({stations: [], displays: 0})
+          const clients = [...recentClients.values()].filter(item => item.event === principal.event)
+          return json({latestReceipt: runtime.getReceipts(principal)[0], stations: clients.filter(item => item.role === 'station').map(item => item.station),
+            displays: clients.filter(item => item.role === 'display').length})
         }
         const activeEvent = runtime.getConfig().profile
         const isActiveOperator =

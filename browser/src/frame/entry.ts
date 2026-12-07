@@ -15,6 +15,9 @@ import { stopWebcam } from './webcam.ts'
 import '../style.css'
 
 acceptClientLink()
+addEventListener('keydown', event => {
+  if (event.key === 'Escape') document.getElementById('booth-display')?.classList.remove('expanded-display')
+})
 
 const initialOptions = parseInitialRoute(location.search)
 const channel =

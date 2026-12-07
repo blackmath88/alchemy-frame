@@ -1,8 +1,10 @@
 // Pure Foldkit application definitions (no Runtime.run side effects).
 // Imported directly by Foldkit Story and Scene tests as well as entry.ts.
-import { Schema, Stream } from 'effect'
+import { Effect, Schema, Stream } from 'effect'
 import { Subscription } from 'foldkit'
 
+import { browserPresence } from './presence.ts'
+import { companionHeaders } from './client.ts'
 import { Message } from './message.ts'
 import { BoothStage, Model } from './model.ts'
 import {
@@ -40,6 +42,36 @@ export const makeSubscriptions = (channel?: BroadcastChannel) =>
               ? Stream.fromEventListener(window, 'focus')
               : Stream.empty,
           ).pipe(Stream.map(() => Message.RequestedRefreshAlbum())),
+      },
+    ),
+    rehearsalPresence: entry(
+      { scope: Schema.String, station: Schema.String, stage: Schema.Boolean, booth: Schema.Boolean },
+      {
+        modelToDependencies: m => ({
+          scope: m.chapter._tag === 'Festival' && m.companion._tag === 'OfflineStatic' ? m.sessionScope : '',
+          station: m.selectedStation, stage: m.surface === 'stage', booth: m.workspaceMode._tag === 'GuestBooth' && m.surface === 'product',
+        }),
+        dependenciesToStream: ({scope, station, stage, booth}) => scope ? browserPresence(scope, station, stage, booth) : Stream.empty,
+      },
+    ),
+    festivalPresence: entry(
+      { active: Schema.Boolean },
+      {
+        modelToDependencies: model => ({ active: model.chapter._tag === 'Festival' && model.companion._tag === 'Connected' }),
+        dependenciesToStream: ({ active }) => {
+          if (!active) return Stream.empty
+          const displayId = crypto.randomUUID()
+          return Stream.tick('5 seconds').pipe(Stream.mapEffect(() => Effect.tryPromise({
+            try: async signal => {
+              const response = await fetch('/api/frame/presence', { method: 'POST', signal,
+                headers: { ...companionHeaders(), 'x-frame-display': displayId } })
+              if (!response.ok) throw Error('Display check-in failed')
+              const data = Schema.decodeUnknownSync(Schema.Struct({stations: Schema.Array(Schema.String), displays: Schema.Number, latestReceipt: Schema.optional(Schema.String)}))(await response.json())
+              return Message.RefreshedPresence(data)
+            },
+            catch: () => Message.LostPresence(),
+          }).pipe(Effect.catch(message => Effect.succeed(message)))))
+        },
       },
     ),
     stageRefresh: entry(

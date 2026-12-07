@@ -31,7 +31,9 @@
     "native-alchemy-plan-apply-drift-release",
     "persistent-original-readback",
     "festival-scoped-clients",
-    "local-campaign-approval-and-aggregation"
+    "local-campaign-approval-and-aggregation",
+    "original-only-system-print-dialog",
+    "festival-display-presence"
   ],
   "scaling": {
     "volume": "station grants A-E within shared topology (0 workflow diff lines)",

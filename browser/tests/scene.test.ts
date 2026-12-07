@@ -58,7 +58,7 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
     expect(role('button', { name: 'Retake' })).toExist(),
     expect(role('button', { name: 'Save' })).toExist(),
     Mount.expectEnded(AttachFixturePreview),
-    // Commit original -> reveals Saved status, Printing is off, Get Photo (QR), and Download
+    // Commit original -> reveals Saved status, Digital queue off, Get Photo (QR), and Download
     click(role('button', { name: 'Save' })),
     Command.resolve(
       AccessBrowserAlbum,
@@ -90,8 +90,8 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
       }),
     ),
     expect(text('Saved to your album · #1')).toExist(),
-    expect(text('Printing is off')).toExist(),
-    expect(role('button', { name: 'Get Photo (QR)' })).toExist(),
+    expect(text('Digital queue off')).toExist(),
+    expect(role('button', { name: 'Get photo' })).toExist(),
     expect(role('link', { name: 'Download' })).toExist(),
     // Deliberate Operator button opens Event & Operations with Back to Booth
     click(role('button', { name: 'Open operator workspace' })),

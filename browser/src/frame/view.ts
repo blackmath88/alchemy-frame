@@ -147,11 +147,6 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
       h.div(
         [h.Class('booth-brand-group')],
         [
-          h.div(
-            [h.Class('brand-lockup')],
-            [frameMarkSvg(h), h.a([h.Class('brand-wordmark'), h.Href('?')], ['FRAME'])],
-          ),
-          h.span([h.Class('event-badge')], [eventBadgeText(model)]),
           isFestival && model.runtimeBackend._tag !== 'LocalCompanion'
             ? h.div(
                 [h.Class('station-switcher'), h.AriaLabel('Switch booth station')],
@@ -175,7 +170,6 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
       h.div(
         [h.Class('booth-top-controls')],
         [
-          howButton(h),
           worldOf(model) === 'campaign' ? h.empty : h.button(
             [
               h.Class(isLiveWebcam ? 'ctrl-ghost is-live' : 'ctrl-ghost'),
@@ -189,14 +183,10 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
               isLiveWebcam ? 'Stop webcam' : 'Enable webcam',
             ],
           ),
-          model.companion._tag === 'Connected' && model.companion.principal?.role !== 'operator' ? h.empty : h.button(
-            [
-              h.Class('ctrl-ghost'),
-              h.AriaLabel('Open operator workspace'),
-              h.OnClick(Message.ClickedOpenOperator()),
-            ],
-            [worldOf(model) === 'campaign' ? 'Review activation' : 'Operator'],
-          ),
+          model.boothStage._tag === 'ReviewSaved' ? h.empty : h.button([h.Class('ctrl-ghost'), h.Disabled(true), h.Title('Save a photo to print it')], ['Print photo…']),
+          h.button([h.Class('ctrl-ghost fullscreen-control'), h.OnClick(Message.RequestedBoothFullscreen())], [
+            h.span([h.Class('expand-label')], ['Full screen']), h.span([h.Class('exit-label')], ['Exit full screen'])
+          ]),
         ],
       ),
     ],
@@ -452,9 +442,9 @@ function boothSavedReview(
               h.Disabled(isWorking),
               h.OnClick(Message.ClickedGuestPrint({ photoId: photo.id })),
             ],
-            ['Print'],
+            ['Queue digital print'],
           )
-        : h.span([h.Class('tag tag-neutral')], ['Printing is off']),
+        : h.span([h.Class('tag tag-neutral')], ['Digital queue off']),
   })
 
   return h.div(
@@ -490,11 +480,12 @@ function boothSavedReview(
                 ? h.aside(
                     [h.Class('guest-qr-panel'), h.AriaLabel('Get your photo')],
                     [
-                      h.img([
+                      photo.host === 'companion' ? h.img([
                         h.Src(photo.qrDataUrl),
                         h.Alt(`QR code for photo #${photo.seq}`),
                         h.Class('guest-qr-img'),
-                      ]),
+                      ]) : h.strong([], ['Your original']),
+                      h.p([], [photo.host === 'browser' ? 'Saved on this device. Download the photo to share it.' : 'The scanner needs access to the companion at the address in this code.']),
                       h.a(
                         [
                           h.Class('btn-dark btn-full'),
@@ -508,7 +499,9 @@ function boothSavedReview(
                       h.details(
                         [h.Class('guest-claim-disclosure')],
                         [
-                          h.summary([], ['Copy claim link']),
+                          h.summary([], ['Claim details']),
+                          h.p([], [photo.host === 'browser' ? 'This ticket opens the saved photo in this browser profile. To take it to another device, download the original.' : 'This claim opens on a device with access to the private companion.']),
+                          model.runtimeBackend._tag === 'BrowserMemory' ? h.p([], ['Download before leaving this temporary album.']) : h.a([h.Href(photo.claimUrl)], ['Open photo claim']),
                           h.p([h.Class('mono claim-token-text')], [photo.claimUrl || photo.ticket]),
                           h.p([h.Class('mono-quiet')], [photo.ticket]),
                         ],
@@ -537,6 +530,7 @@ function boothSavedReview(
                 [h.Class('tag tag-live')],
                 [`Saved to your album · #${photo.seq}`],
               ),
+              h.button([h.Class('btn-dark'), h.OnClick(Message.RequestedPrintDialog())], ['Print photo…']),
               printControl,
               h.button([h.Class('btn-outline'), h.OnClick(Message.ClickedExportPhoto({photoId: photo.id}))], ['Export to folder']),
               qrAvailable ? h.a([h.Class('btn-outline btn-link'), h.Href(photo.imageDataUrl), h.Download(photo.id + (photo.imageDataUrl.startsWith('data:image/bmp') ? '.bmp' : '.png'))], ['Download original']) : h.empty,
@@ -547,7 +541,7 @@ function boothSavedReview(
                       h.AriaPressed(showQr ? 'true' : 'false'),
                       h.OnClick(Message.ClickedToggleQr()),
                     ],
-                    ['Get Photo (QR)'],
+                    [photo.host === 'browser' ? 'Get photo' : 'Get Photo (QR)'],
                   )
                 : h.a(
                     [
@@ -566,6 +560,41 @@ function boothSavedReview(
       ),
     ],
   )
+}
+
+function boothTrace(model: Model, h: HtmlBuilder<Message>): Html {
+  const saved = model.album.photos.length
+  const draft = model.boothStage._tag
+  const steps = [
+    ['Camera', model.camera._tag === 'LiveWebcam' ? 'Webcam enabled' : model.camera._tag === 'Unavailable' ? 'Unavailable' : 'Staged camera'],
+    ['Booth', draft === 'ReviewDraft' ? 'Awaiting your choice' : draft === 'SavingDraft' ? 'Saving original' : draft === 'ReviewSaved' ? 'Original saved' : draft === 'CountingDown' ? 'Counting down' : 'Ready for a photo'],
+    ['Album', (model.runtimeBackend._tag === 'LocalCompanion' ? 'Companion' : model.runtimeBackend._tag === 'BrowserMemory' ? 'Temporary' : 'This browser') + ' · ' + saved + (saved === 1 ? ' photo' : ' photos')],
+    ['Printer', model.composer.printCapability._tag === 'None' ? 'System print dialog' : 'System dialog + ' + (model.composer.printCapability._tag === 'VirtualIpp' ? 'virtual IPP' : 'digital queue')],
+  ]
+  return h.section([h.Class('booth-trace'), h.AriaLabel('Booth activity')], [
+    h.h2([], ['Inside this booth']),
+    h.ol([], steps.map(([name, value]) => h.li([], [h.strong([], [name!]), h.span([], [value!])]))),
+    model.album.receipts.length ? h.details([], [h.summary([], ['Recent activity']), ...model.album.receipts.slice(0,5).map(receipt => h.p([], [receipt]))]) : h.empty,
+  ])
+}
+
+function festivalOverview(model: Model, h: HtmlBuilder<Message>): Html {
+  const connected = model.companion._tag === 'Connected' && model.companion.principal?.role === 'operator'
+  const presence = Option.getOrUndefined(model.presence)
+  const origin = connected ? 'Private companion' : 'This browser profile'
+  return h.section([h.Class('festival-control')], [
+    h.h2([], ['Festival control room']),
+    h.p([], [origin + ' · ' + (presence ? presence.displays + (presence.displays === 1 ? ' stage display' : ' stage displays') + ' checked in during the last 20 seconds.' : 'Waiting for display check-ins.')]),
+    h.div([h.Class('station-wall')], (['A','B','C','D','E'] as const).map(id => {
+      const photos = model.album.photos.filter(p => p.station === id)
+      const last = photos.at(-1)
+      const clients = presence?.stations.filter(s => s === id).length
+      return h.article([], [h.strong([], ['Station ' + id]), h.h3([], [stationNames[id]]),
+        last ? h.img([h.Src(Option.getOrElse(last.maybeThumbDataUrl, () => last.imageDataUrl)), h.Alt('Latest saved photo at station ' + id)]) : h.p([], ['No saved photo']),
+        h.p([], [photos.length + ' saved · ' + (clients === undefined ? 'Presence unavailable' : clients + ' connected')])])
+    })),
+    h.button([h.Class('btn-outline'),h.OnClick(Message.RequestedRefreshAlbum())], ['Refresh booth photos']),
+  ])
 }
 
 function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
@@ -587,13 +616,30 @@ function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
 
   return h.main(
     [h.Class('booth-shell ' + worldOf(model))],
-    [boothTopBar(model, h), h.div([h.Class('booth-layout')], [
-      h.div([], [worldHeading(model,h), worldOf(model) === 'festival' && model.runtimeBackend._tag !== 'LocalCompanion'
-        ? h.details([h.Class('code-fold')], [h.summary([], ['Station map']),festivalMapSvg(model,h)]) : h.empty]), h.div([h.Class('booth-instrument')], [
-        h.h2([], [model.boothStage._tag === 'ReviewSaved' ? 'Your photograph' : model.boothStage._tag === 'ReviewDraft' || model.boothStage._tag === 'SavingDraft' ? 'Keep this shot?' : 'Photo booth']),
-        stageView, h.p([h.Class('guest-status'), h.Role('status')], [model.status._tag === 'Failed' || model.status.message.startsWith('Exported ') ? model.status.message : '']),
-      ]),
-    ])],
+    [h.a([h.Class('shell-home'), h.Href('?')], ['← FRAME collection']),
+     h.div([h.Class('booth-layout')], [
+       h.div([h.Class('event-rail')], [worldHeading(model,h),
+         h.nav([h.AriaLabel('Event navigation')], [howButton(h), model.companion._tag === 'Connected' && model.companion.principal?.role !== 'operator' ? h.empty : h.button(
+            [
+              h.Class('ctrl-ghost'),
+              h.AriaLabel('Open operator workspace'),
+              h.OnClick(Message.ClickedOpenOperator()),
+            ],
+            [worldOf(model) === 'campaign' ? 'Review activation' : worldOf(model) === 'festival' ? 'Festival control room' : 'Event setup'],
+          )]),
+         worldOf(model) === 'festival' && model.runtimeBackend._tag !== 'LocalCompanion'
+           ? h.details([h.Class('code-fold')], [h.summary([], ['Station map']),festivalMapSvg(model,h)]) : h.empty,
+       ]),
+       h.div([h.Class('display-column')], [
+         h.section([h.Id('booth-display'), h.Class('booth-instrument'), h.AriaLabel('Photo booth display')], [
+           h.header([h.Class('display-heading')], [h.span([], ['FRAME']), h.span([], [eventBadgeText(model)])]),
+           h.h2([], [model.boothStage._tag === 'ReviewSaved' ? 'Your photograph' : model.boothStage._tag === 'ReviewDraft' || model.boothStage._tag === 'SavingDraft' ? 'Keep this shot?' : 'Photo booth']),
+           boothTopBar(model,h), stageView,
+           h.p([h.Class('guest-status'), h.Role('status')], [model.status._tag === 'Failed' || model.status.message.startsWith('Exported ') ? model.status.message : '']),
+         ]),
+         boothTrace(model,h),
+       ]),
+     ])],
   )
 }
 
@@ -814,6 +860,8 @@ function operatorEventsScreen(model: Model, h: HtmlBuilder<Message>): Html {
     [h.Class('operator-body')],
     [
       runtimeBoundaryRow(model, h),
+
+      worldOf(model) === 'festival' ? festivalOverview(model,h) : h.empty,
 
       // Event Mode, Station Picker & Multi-Client Launch
       h.section(

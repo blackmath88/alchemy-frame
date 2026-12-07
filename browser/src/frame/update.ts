@@ -11,6 +11,7 @@ import {
   DisableWebcam,
   EnableWebcam,
   ExportPhoto,
+  ToggleBoothFullscreen, OpenPrintDialog,
   IntroduceCompanionDrift,
   ModerateCompanionPhoto,
   PreviewCompanionAlchemyPlan,
@@ -124,6 +125,7 @@ export function createInitialModel(options: InitialRouteOptions): Model {
   return {
     surface: options.surface ?? 'product',
     campaignCounts: Option.none(),
+    presence: Option.none(),
     chapter: options.chapter,
     workspaceMode: options.workspaceMode,
     boothStage: BoothStage.Ready(),
@@ -214,6 +216,15 @@ export type UpdateReturn = Update.Return<Model, Message>
 
 export const update = (model: Model, message: Message): UpdateReturn =>
   Message.match<UpdateReturn>(message, {
+    RequestedBoothFullscreen: () => ({model, commands: [ToggleBoothFullscreen()]}),
+    RequestedPrintDialog: () => model.boothStage._tag === 'ReviewSaved' ? {model, commands: [OpenPrintDialog()]} : {model},
+    CompletedDisplayAction: () => ({model}),
+    FailedDisplayAction: ({reason}) => ({model: {...model, status: ActivityStatus.Failed({message: reason})}}),
+    RefreshedPresence: ({stations, displays, latestReceipt}) => ({
+      model: {...model, presence: Option.some({stations, displays})},
+      commands: latestReceipt && isCompanionActive(model) && model.workspaceMode._tag === 'OperatorEvents' && latestReceipt !== model.album.receipts[0] ? [readAlbumCommand(model)] : [],
+    }),
+    LostPresence: () => ({model: {...model, presence: Option.none()}}),
     SelectedFixtureInput: () => ({ model: modifyFields(model, { camera: () => CameraState.Synthetic(), status: () => ActivityStatus.Ready({message: 'Synthetic fixture selected'}) }) }),
     ClickedHow: () => ({ model: modifyFields(model, { surface: () => 'how' as const }) }),
     ClickedCloseHow: () => ({ model: modifyFields(model, { surface: () => 'product' as const }) }),

@@ -20,6 +20,12 @@ import {
 // MESSAGE
 
 export const Message = defineMessageUnion({
+  RequestedBoothFullscreen: {},
+  RequestedPrintDialog: {},
+  CompletedDisplayAction: {},
+  FailedDisplayAction: { reason: Schema.String },
+  RefreshedPresence: { stations: Schema.Array(Schema.String), displays: Schema.Number, latestReceipt: Schema.optional(Schema.String) },
+  LostPresence: {},
   SelectedFixtureInput: {},
   ClickedHow: {},
   ClickedCloseHow: {},

@@ -4,6 +4,10 @@ Infrastructure for experiences.
 
 One application. Three worlds. **The Birthday** is a private photo booth with a persistent album. **Lakeside Festival** adds five camera stations, a shared catalog, moderation, a public stage and optional digital printing. **Cola Coca Global Campaign** runs three fictional activations on one device. Each world has a **How it works** view with its workflow, resources and evidence.
 
+In a booth, use **Enable webcam** inside the display or keep the staged input. **Full screen** expands that display. Save a photograph, then choose **Print photo…** for the system print dialog, or use **Queue digital print** when the event has a digital queue. **Inside this booth** shows camera, workflow, storage, printer and recent receipts.
+
+Open `?mode=festival&view=operator` for the festival control room. Browser rehearsals show other active tabs in that event on this profile. A connected operator sees authenticated station clients and stage displays. Each station tile shows its latest saved image. The companion never streams cameras to the operator.
+
 ## Quick Start (Offline Static Browser Build)
 
 Use Node **25.8.2** (native `node:sqlite` and TypeScript stripping required) and npm. From a clean checkout:
