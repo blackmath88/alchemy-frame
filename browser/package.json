@@ -1,0 +1,28 @@
+{
+  "name": "alchemy-frame-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 41820 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@effect/platform-browser": "4.2.0",
+    "effect": "4.2.0",
+    "foldkit": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.1.0-beta",
+    "vite": "8.4.1"
+  },
+  "overrides": {
+    "foldkit": {
+      "effect": "$effect",
+      "@effect/platform-browser": "$@effect/platform-browser"
+    }
+  },
+  "version": "0.1.0"
+}

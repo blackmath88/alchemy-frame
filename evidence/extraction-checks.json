@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "runtime": "Node 25.8.2",
+  "isolatedCopy": true,
+  "gitHistoryPresent": false,
+  "privateRepositoriesRequired": false,
+  "checks": [
+    {
+      "command": "npm run setup -- --offline",
+      "exitCode": 0,
+      "output": "\n> alchemy-frame@0.1.0 setup\n> npm ci --prefix browser --ignore-scripts --legacy-peer-deps && npm ci --prefix companion --ignore-scripts --legacy-peer-deps --offline\n\n\nadded 25 packages, and audited 26 packages in 1s\n\n10 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n\nadded 27 packages, and audited 28 packages in 1s\n\n6 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "output": "\n> alchemy-frame@0.1.0 typecheck\n> npm run typecheck --prefix browser\n\n\n> alchemy-frame-browser@0.1.0 typecheck\n> tsc --noEmit\n\n"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "output": "\n> alchemy-frame@0.1.0 test\n> npm test --prefix browser && npm test --prefix companion\n\n\n> alchemy-frame-browser@0.1.0 test\n> node --test tests/*.test.ts\n\n\u2714 capture identity, invalid storage, old generations and revoked claims (9.908083ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 280.828792\n\n> test\n> node --test *.test.mjs\n\n\u2714 festival grants, original bytes and moderation survive reopening the database (15.91925ms)\n(node:26727) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n\u2714 Web Request boundary enforces grants and delivers exactly the uploaded PNG (53.915958ms)\n(node:26732) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n\u2714 native Alchemy reconciles configuration, repairs drift and releases registration (508.895125ms)\n\u2714 UDisks2 and SMB query contract fixtures select only the configured volume and share (2.61175ms)\n\u2714 independent writers serialize conflicting captures and a fresh process serves retained bytes (1254.340042ms)\n\u2714 selected filesystem fixture disconnect and identity mismatch refuse writes (10.186375ms)\n\u2139 tests 6\n\u2139 suites 0\n\u2139 pass 6\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 1372.768375\n"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "output": "\n> alchemy-frame@0.1.0 build\n> npm run build --prefix browser\n\n\n> alchemy-frame-browser@0.1.0 build\n> node scripts/build.mjs\n\nvite v8.4.1 building client environment for production...\ntransforming...\n\u2713 506 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/dependency-licenses.md    3.41 kB\ndist/style.css                 3.89 kB \u2502 gzip:   1.53 kB\ndist/app.js                  328.22 kB \u2502 gzip: 109.52 kB\n\n\u2713 built in 252ms\n"
+    }
+  ],
+  "freshBrowserAcceptance": false
+}

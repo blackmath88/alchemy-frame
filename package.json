@@ -1,0 +1,14 @@
+{
+  "name": "alchemy-frame",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci --prefix browser --ignore-scripts --legacy-peer-deps && npm ci --prefix companion --ignore-scripts --legacy-peer-deps",
+    "build": "npm run build --prefix browser",
+    "typecheck": "npm run typecheck --prefix browser",
+    "test": "npm test --prefix browser && npm test --prefix companion",
+    "preview": "npm run preview --prefix browser",
+    "companion": "node scripts/companion.mjs"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "frame-local-companion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "qrcode-terminal": "0.12.0",
+    "effect": "4.1.4",
+    "alchemy": "2.0.0-beta.87",
+    "@effect/platform-node": "4.1.4"
+  }
+}

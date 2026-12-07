@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  background: #f8f4eb;
+  color: #261d30;
+}
+body {
+  max-width: 52rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+h1 {
+  font-size: clamp(3rem, 10vw, 6rem);
+  line-height: 0.92;
+  letter-spacing: -0.07em;
+  margin: 0.4em 0 0.15em;
+}
+h2 {
+  font-size: 1.5rem;
+  text-transform: capitalize;
+  font-weight: 500;
+  margin: 0 0 1.4rem;
+}
+canvas {
+  display: block;
+  width: min(100%, 40rem);
+  aspect-ratio: 640/420;
+  border-radius: 0.5rem;
+  background: #62374f;
+}
+button,
+input {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #6b586c;
+  border-radius: 0.3rem;
+}
+button {
+  background: #392c42;
+  color: white;
+  cursor: pointer;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #a82a70;
+  outline-offset: 2px;
+}
+a {
+  color: #70204f;
+}
+label {
+  display: block;
+  margin: 0.6rem 0;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+[role='status'] {
+  overflow-wrap: anywhere;
+}

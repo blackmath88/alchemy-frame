@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "festival",
+  "pins": {
+    "baseline": "ca756b58ac7736b87361abf72db0d60c4d4d8412"
+  },
+  "capability": "print",
+  "implementation": "file-spool",
+  "authority": "station-E",
+  "owner": "frame",
+  "mode": "fixture",
+  "plan": {
+    "resources": [
+      "workspace",
+      "file-spool"
+    ],
+    "edges": [
+      [
+        "file-spool",
+        "workspace"
+      ]
+    ],
+    "outputs": {
+      "binding": "file-spool"
+    },
+    "provenance": "illustrative"
+  },
+  "runtime": {
+    "bindings": {
+      "print": "unbound"
+    },
+    "provenance": "illustrative"
+  },
+  "receipt": {
+    "operation": "enqueue",
+    "outcome": "denied",
+    "error": "wrong-binding",
+    "provenance": "illustrative"
+  },
+  "comparison": {
+    "measured": false
+  }
+}

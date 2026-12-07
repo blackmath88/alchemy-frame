@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/booth.css"><title>FRAME booth</title>
+<h1>FRAME</h1><h2 id="heading"></h2>
+<section id="capture" hidden><canvas width="640" height="420"></canvas><video hidden muted playsinline></video>
+<p><button id="camera">Enable camera</button> <button id="save">Capture photo</button></p>
+<button id="print" hidden>Submit to file spool</button> <a id="download" hidden>Download original</a> <button id="folder" hidden>Copy to folder</button>
+<p><a id="claim"></a></p><img id="qr" width="200" hidden alt="QR code for this photo"></section>
+<section id="moderate" hidden><label>Station <input id="station" maxlength="1"></label> <label>Photo ID <input id="photo"></label>
+<button id="approve">Approve</button> <button id="withdraw">Withdraw</button>
+<label>Claim URL <input id="revokeUrl"></label><button id="revoke">Revoke</button></section>
+<section id="stage" hidden><button id="refresh">Refresh approved photos</button><ul id="feed"></ul></section>
+<p role="status" id="status"></p><script type="module" src="/booth.js"></script></html>

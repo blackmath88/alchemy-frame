@@ -1,0 +1,11 @@
+{
+  "loopback": true,
+  "syntheticCapture": true,
+  "retrievedBytes": 104603,
+  "sha256": "7d27f3e6115eda01d596e6f1486fc83e529efe8271d4691655434d17c990ec03",
+  "qrRendered": true,
+  "qrDecoded": true,
+  "fileSpool": true,
+  "secondClient": true,
+  "restartRetainedOriginal": true
+}

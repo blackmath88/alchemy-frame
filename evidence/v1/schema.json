@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "specimen",
+    "profile",
+    "pins",
+    "capability",
+    "implementation",
+    "authority",
+    "owner",
+    "mode",
+    "plan",
+    "runtime",
+    "receipt",
+    "comparison",
+    "version"
+  ],
+  "properties": {
+    "specimen": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "pins": {
+      "type": "object"
+    },
+    "capability": {
+      "type": "string"
+    },
+    "implementation": {
+      "type": "string"
+    },
+    "authority": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "resources",
+        "edges",
+        "outputs",
+        "provenance"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "bindings",
+        "provenance"
+      ]
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "operation",
+        "outcome",
+        "error",
+        "provenance"
+      ]
+    },
+    "comparison": {
+      "type": "object"
+    },
+    "version": {
+      "const": 1
+    }
+  }
+}

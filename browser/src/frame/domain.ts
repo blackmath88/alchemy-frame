@@ -1,0 +1,225 @@
+// Host-independent transaction. All accepted changes commit together on either host.
+import { Effect } from 'effect'
+
+import {
+  keys,
+  upload,
+  process,
+  printPhoto,
+  processPrint,
+} from '../core/booth.ts'
+import {
+  capture,
+  digest,
+  WIDTH,
+  HEIGHT,
+} from '../core/image.ts'
+import {
+  LocalWorld,
+  LocalLayer,
+} from '../core/local.ts'
+import {
+  EventId,
+  BoothId,
+  photoIdOf,
+  type PhotoId,
+} from '../core/model.ts'
+
+export const stations = ['A', 'B', 'C', 'D', 'E'] as const
+export type Station = (typeof stations)[number]
+export type Role = 'station' | 'visitor' | 'reviewer'
+export type Action =
+  | 'capture'
+  | 'retry'
+  | 'conflict'
+  | 'process'
+  | 'approve'
+  | 'withdraw'
+  | 'revoke'
+  | 'expire'
+  | 'reset'
+  | 'expand'
+  | 'pause'
+  | 'resume'
+export type Photo = {
+  id: PhotoId
+  station: Station
+  seq: number
+  bytes: Uint8Array
+  thumb?: Uint8Array
+  printReceipt?: string
+  ticket: string
+  expires: number
+  revoked: boolean
+  approved: boolean
+}
+export interface Album {
+  version: 1
+  epoch: string
+  expanded: boolean
+  consumer: boolean
+  photos: Photo[]
+  receipts: string[]
+}
+export function fresh(): Album {
+  return {
+    version: 1,
+    epoch: crypto.randomUUID(),
+    expanded: false,
+    consumer: true,
+    photos: [],
+    receipts: [],
+  }
+}
+export function checked(album: Album) {
+  const imageValid = (value: unknown, w: number, h: number) =>
+    value instanceof Uint8Array &&
+    value.length === 4 + w * h * 3 &&
+    value[0] === w &&
+    value[1] === 0 &&
+    value[2] === h &&
+    value[3] === 0
+  if (
+    !album ||
+    album.version !== 1 ||
+    typeof album.epoch !== 'string' ||
+    typeof album.expanded !== 'boolean' ||
+    typeof album.consumer !== 'boolean' ||
+    !Array.isArray(album.receipts) ||
+    album.receipts.length > 40 ||
+    album.receipts.some(r => typeof r !== 'string') ||
+    !Array.isArray(album.photos) ||
+    album.photos.length > 40 ||
+    album.photos.some(
+      p =>
+        !p ||
+        !stations.includes(p.station) ||
+        typeof p.id !== 'string' ||
+        !Number.isSafeInteger(p.seq) ||
+        p.seq < 1 ||
+        typeof p.ticket !== 'string' ||
+        !Number.isFinite(p.expires) ||
+        typeof p.approved !== 'boolean' ||
+        typeof p.revoked !== 'boolean' ||
+        !imageValid(p.bytes, WIDTH, HEIGHT) ||
+        (p.thumb !== undefined && !imageValid(p.thumb, WIDTH / 4, HEIGHT / 4)),
+    )
+  )
+    throw Error('Invalid stored photograph')
+  return album
+}
+export function redeem(album: Album, ticket: string) {
+  const photo = album.photos.find(
+    p => p.ticket === ticket && !p.revoked && p.expires > Date.now(),
+  )
+  if (!photo) throw Error('Ticket unavailable')
+  return photo
+}
+export interface Input {
+  action: Action
+  role: Role
+  station: Station
+  epoch: string
+  id?: string
+  seq?: number
+}
+export function apply(album: Album, scope: string, command: Input): Album {
+  if (command.epoch !== album.epoch) throw Error('Session retired')
+  const { action, role, station } = command
+  const isCapture = ['capture', 'retry', 'conflict'].includes(action)
+  if (role !== (isCapture ? 'station' : 'reviewer')) throw Error('Role refused')
+  if (action === 'reset') return fresh()
+  const selected = album.photos.find(p => p.id === command.id)
+  const event = EventId(scope)
+  const booth = BoothId(station)
+  const hue = 38 + stations.indexOf(station) * 58
+  const world = new LocalWorld()
+  world.events.push({
+    eventId: event,
+    title: scope,
+    kind: 'festival',
+    captions: false,
+  })
+  world.booths.push({ eventId: event, boothId: booth, label: station, hue })
+  let receipt: string
+  if (isCapture) {
+    if (!stations.includes(station) || (station === 'E' && !album.expanded))
+      throw Error('Station unavailable')
+    const seq =
+      command.seq ??
+      Math.max(
+        0,
+        ...album.photos.filter(p => p.station === station).map(p => p.seq),
+      ) + 1
+    if (!Number.isSafeInteger(seq) || seq < 1 || seq > 100000)
+      throw Error('Invalid sequence')
+    const bytes = capture(hue + (action === 'conflict' ? 30 : 0), seq)
+    const id = photoIdOf(event, booth, seq)
+    const existing = album.photos.find(p => p.id === id)
+    if (existing && existing.bytes.some((b, i) => b !== bytes[i]))
+      throw Error('Conflicting capture bytes')
+    if (existing) world.objects.set(keys.original(event, id), existing.bytes)
+    else if (album.photos.length >= 40)
+      throw Error('Album full. Reset to start again.')
+    const result = Effect.runSync(
+      upload({ eventId: event, boothId: booth, captureSeq: seq }, bytes).pipe(
+        Effect.provide(LocalLayer(world)),
+      ),
+    )
+    if (!existing)
+      album.photos.push({
+        id,
+        station,
+        seq,
+        bytes,
+        ticket: crypto.randomUUID(),
+        expires: Date.now() + 3600000,
+        approved: false,
+        revoked: false,
+      })
+    receipt = result.status + ' · ' + id + ' · ' + result.digest
+  } else if (action === 'expand') {
+    album.expanded = true
+    receipt = 'Artist lounge registered'
+  } else if (action === 'pause' || action === 'resume') {
+    album.consumer = action === 'resume'
+    receipt = 'Print consumer ' + (album.consumer ? 'ready' : 'paused')
+  } else if (action === 'process') {
+    if (!album.consumer)
+      throw Error('Print consumer unavailable · queue retained')
+    const photo = album.photos.find(p => !p.thumb)
+    if (!photo) throw Error('Queue empty')
+    world.objects.set(keys.original(event, photo.id), photo.bytes)
+    Effect.runSync(
+      process({ eventId: event, photoId: photo.id, kind: 'thumbnail' }).pipe(
+        Effect.provide(LocalLayer(world)),
+      ),
+    )
+    photo.thumb = world.objects.get(keys.thumbnail(event, photo.id))!
+    const layer = LocalLayer(world)
+    Effect.runSync(printPhoto(event, photo.id, 1).pipe(Effect.provide(layer)))
+    const completed = Effect.runSync(
+      processPrint(world.prints[0]).pipe(Effect.provide(layer)),
+    )
+    photo.printReceipt = new TextDecoder().decode(
+      world.objects.get(keys.print(event, completed.printId)),
+    )
+    receipt =
+      'Digital print completed · ' +
+      completed.printId +
+      ' · thumbnail ' +
+      digest(photo.thumb)
+  } else {
+    if (!selected) throw Error('Choose a capture')
+    if (action === 'approve' && (selected.station !== 'E' || !selected.thumb))
+      throw Error('Only a processed artist capture can reach the stage')
+    if (action === 'approve' || action === 'withdraw')
+      selected.approved = action === 'approve'
+    else if (action === 'expire') selected.expires = 0
+    else if (action === 'revoke') selected.revoked = true
+    else throw Error('Unknown operation')
+    receipt = action + ' · ' + selected.id
+  }
+  album.receipts = [receipt, ...album.receipts].slice(0, 40)
+  return album
+}

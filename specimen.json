@@ -1,0 +1,67 @@
+{
+  "identity": "frame",
+  "version": "0.1.0",
+  "tagline": "Infrastructure for experiences.",
+  "sourceRevision": "6b5d947ba49999027ab990ef7bc0fac444c6be5c",
+  "productRevision": "5639c12d2fdf1a6062df540bc2e8233b4f7e9918",
+  "build": "npm run build",
+  "preview": {
+    "command": "npm run preview",
+    "url": "http://127.0.0.1:41820/"
+  },
+  "browserArtifact": "browser/dist/index.html",
+  "companion": {
+    "command": "FRAME_ROOT=<selected-directory> npm run companion",
+    "url": "http://127.0.0.1:41819/",
+    "access": "private rotating links printed by process"
+  },
+  "capabilities": [
+    "capture",
+    "persist",
+    "retrieve-scoped-original",
+    "moderate",
+    "digital-file-spool"
+  ],
+  "scaling": {
+    "volume": "station grants within shared topology",
+    "substitution": "selected filesystem identity fixture; migration separate",
+    "shape": "festival adds file-spool",
+    "lifecycle": "create/noop/change/drift/repair/release with retention",
+    "authority": "negative station/event/claim/spool binding tests"
+  },
+  "resourceGraph": {
+    "resources": [
+      "workspace",
+      "catalog",
+      "file-spool"
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ],
+      [
+        "file-spool",
+        "workspace"
+      ]
+    ]
+  },
+  "evidenceSchema": "evidence/v1/schema.json",
+  "receipts": [
+    "evidence/v1/native-comparison.json",
+    "evidence/v1/frame.fixture.json",
+    "evidence/recorded/restart.json"
+  ],
+  "limitations": [
+    "Global campaign concept only",
+    "No physical hardware or phone/LAN proof",
+    "Browser synthetic roles and same-profile storage",
+    "40-photo browser bound",
+    "Separate browser and companion state; no automatic migration",
+    "Browser Effect peer accommodation inherited",
+    "Historical receipt is not fresh browser acceptance"
+  ],
+  "schemaVersion": 1,
+  "id": "frame",
+  "name": "FRAME"
+}
