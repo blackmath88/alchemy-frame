@@ -1,0 +1,45 @@
+// Pure Foldkit application definitions (no Runtime.run side effects).
+// Imported directly by Foldkit Story and Scene tests as well as entry.ts.
+import { Schema, Stream } from 'effect'
+import { Subscription } from 'foldkit'
+
+import { Message } from './message.ts'
+import { Model } from './model.ts'
+import {
+  createInitialModel,
+  initFor,
+  parseInitialRoute,
+  update,
+  type InitialRouteOptions,
+} from './update.ts'
+import { view } from './view.ts'
+
+export {
+  Model,
+  Message,
+  createInitialModel,
+  initFor,
+  parseInitialRoute,
+  update,
+  view,
+  type InitialRouteOptions,
+}
+
+export const makeSubscriptions = (channel?: BroadcastChannel) =>
+  Subscription.make<Model, Message>()(entry => ({
+    albumSync: entry(
+      { scope: Schema.String },
+      {
+        modelToDependencies: model => ({ scope: model.sessionScope }),
+        dependenciesToStream: () =>
+          Stream.merge(
+            channel
+              ? Stream.fromEventListener(channel, 'message')
+              : Stream.empty,
+            typeof window !== 'undefined'
+              ? Stream.fromEventListener(window, 'focus')
+              : Stream.empty,
+          ).pipe(Stream.map(() => Message.RequestedRefreshAlbum())),
+      },
+    ),
+  }))

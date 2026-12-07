@@ -1,18 +1,30 @@
 # Static and local integration
 
-Build with npm run build and copy the contents of browser/dist/ to a static prefix. Keep app.js, style.css, garden.svg, grounds.svg, evidence/ and dependency-licenses.md together. Serve directory indexes and correct MIME types before any host SPA fallback. Relative asset paths support a nested prefix.
+## Static Offline Embedding (Zero Network Calls)
 
-Entry routes are ./?mode=birthday, ./?mode=birthday&store=device, ./?mode=festival and ./?mode=vision. Festival views use &view=booth, claim, operations or stage; station selection uses &station=A through E. Register E in operations first. Link to the product with native document navigation.
+Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
 
-The static build has no network capability (CSP connect-src none), cloud SDK, remote session client or private source fetch. Same-origin embedding shares the IndexedDB authority boundary. Any new iframe host/origin policy needs explicit integration review. The companion is a separate process and frontend; static FRAME never silently switches to it.
+The static `browser/dist/index.html` ships with `CSP connect-src 'none'`, makes zero network requests on load or during offline exploration, and never silently connects to a companion process.
 
-The optional local companion binds 127.0.0.1:41819 only and prints temporary private links. Do not put those links in a public manifest or screenshot. The manifest publishes the listener base, not an access grant. Source validation does not authorize public deployment.
+Entry query parameters:
+- `./?mode=birthday` (Memory album) and `./?mode=birthday&store=device` (IndexedDB album)
+- `./?mode=festival&view=booth|composer|stage|operations|claim|receipts&station=A..E`
+- `./?mode=vision` (Global · Cola Coca concept chapter)
 
-Browser pins are Effect 4.2.0 and Foldkit 0.170.0, retaining the source gallery's known peer accommodation (Foldkit expects Effect ~4.1.0). The override and --legacy-peer-deps are explicit. Companion pins are Effect 4.1.4 and Alchemy 2.0.0-beta.87. Keep these installations isolated. No compatibility upgrade was attempted during extraction.
+## Local Companion & Configurable Ports
 
-## Nested-prefix acceptance
+When running locally with the companion:
 
-From the root run `npm run setup` and `npm run build` on Node 25.8.2. Use `browser/dist/index.html` as the entry and mount the entire `browser/dist/` directory at `/playgrounds/frame/`. A temporary loopback host can exercise this exact layout:
+```sh
+FRAME_PORT=41819 FRAME_BROWSER_PORT=41820 npm run start:local
+```
+
+- Default ports: `41820` (browser UI, `FRAME_BROWSER_PORT`) and `41819` (companion, `FRAME_PORT`).
+- `browser/vite.config.ts` proxies `/api/frame/*`, `/festival/original/*`, and `/birthday/original/*` to `http://127.0.0.1:${FRAME_PORT || 41819}`.
+- The companion binds `127.0.0.1` only, enforces loopback `Host` and `Origin` checks, serves the unified Foldkit UI on same-origin `GET /` when `browser/dist/app.js` is built, and keeps private rotating bearer links at `/<event>/<role>#<grant>`.
+- Do not include rotating bearer links, visitor claim tokens, or host directory paths in public manifests or screenshots.
+
+## Nested-Prefix Static Acceptance
 
 ```sh
 frame_site="$(mktemp -d)"
@@ -21,15 +33,8 @@ cp -R browser/dist/. "$frame_site/playgrounds/frame/"
 python3 -m http.server 41821 --bind 127.0.0.1 --directory "$frame_site"
 ```
 
-| URL suffix after `http://127.0.0.1:41821/playgrounds/frame/` | Controls and observation |
-| --- | --- |
-| `?mode=birthday` | Capture photograph, then reload to verify the memory album clears. |
-| `?mode=birthday&store=device` | Capture photograph, Download original, then reload to verify the same original remains. |
-| `?mode=festival&session=acceptance&view=operations` | Register artist lounge. After the artist capture, Process next print and Approve. |
-| `?mode=festival&session=acceptance&view=booth&station=E` | Capture photograph, then expand Show claim ticket. Keep the ticket out of screenshots. |
-| `?mode=festival&session=acceptance&view=claim` | Enter the ticket and select Retrieve original in a same-profile tab. |
-| `?mode=festival&session=acceptance&view=stage` | Check the approved capture appears. Withdraw it from Operations and confirm it disappears. |
-| `?mode=vision` | Check the Global · Cola Coca music, sports and retail concept. |
-| `evidence/v1/native-comparison.recheck.json` | Read the fresh native-local/manual comparison envelope. |
+Verify `./?mode=birthday`, `./?mode=festival&view=composer`, `./?mode=festival&view=stage`, `./?mode=festival&view=receipts`, `./?mode=vision`, `evidence/v2/frame-v2-comparison.json`, and `evidence/v2/lifecycle-receipt.json`.
 
-The static artifact includes the checked evidence JSON allowlist and both attribution files. The historical screenshot and test logs remain in the source evidence directory. Keep companion grant links, visitor claim tickets and any physical-device captures out of public artifacts.
+## Pinned Dependency Isolation
+
+Browser pins remain `effect@4.2.0`, `@effect/platform-browser@4.2.0`, and `foldkit@0.170.0` (with the explicit Foldkit peer accommodation override). Companion pins remain `effect@4.1.4`, `@effect/platform-node@4.1.4`, and `alchemy@2.0.0-beta.87`. Keep these two installations isolated.

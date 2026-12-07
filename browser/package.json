@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "vite preview --host 127.0.0.1 --port 41820 --strictPort",
+    "dev": "vite --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts"
   },

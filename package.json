@@ -1,6 +1,6 @@
 {
   "name": "alchemy-frame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,10 @@
     "build": "npm run build --prefix browser",
     "typecheck": "npm run typecheck --prefix browser",
     "test": "npm test --prefix browser && npm test --prefix companion",
+    "dev": "npm run dev --prefix browser",
     "preview": "npm run preview --prefix browser",
-    "companion": "node scripts/companion.mjs"
+    "companion": "node scripts/companion.mjs",
+    "start:local": "node scripts/start-local.mjs",
+    "evidence:v2": "node companion/generate-v2-evidence.mjs"
   }
 }

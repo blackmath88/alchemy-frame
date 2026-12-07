@@ -1,3 +1,4 @@
+import { AlchemyContext } from 'alchemy/AlchemyContext'
 import { isResolved } from 'alchemy/Diff'
 import * as Provider from 'alchemy/Provider'
 import { Resource } from 'alchemy/Resource'
@@ -20,9 +21,43 @@ import { Catalog } from './catalog.mjs'
 
 const Workspace = Resource('FRAME.Workspace')
 const Spool = Resource('FRAME.FileSpool')
+const VirtualIppSpool = Resource('FRAME.VirtualIppSpool')
 const CatalogResource = Resource('FRAME.Catalog')
 
-export function workspaceStack(root, profile, enabled = true, operations = []) {
+export function normalizeStackConfig(profileOrConfig) {
+  if (typeof profileOrConfig === 'string') {
+    return {
+      profile: profileOrConfig,
+      printCapability: profileOrConfig === 'festival' ? 'file-spool' : 'none',
+      qrClaim: true,
+      stationCount: profileOrConfig === 'festival' ? 5 : 1,
+      storageBackend: 'local-filesystem',
+    }
+  }
+  const profile =
+    profileOrConfig?.profile === 'birthday' ? 'birthday' : 'festival'
+  const printCapability =
+    profileOrConfig?.printCapability ??
+    (profile === 'festival' ? 'file-spool' : 'none')
+  return {
+    profile,
+    printCapability,
+    qrClaim: profileOrConfig?.qrClaim !== false,
+    stationCount: Math.max(
+      1,
+      Math.min(5, Number(profileOrConfig?.stationCount ?? (profile === 'festival' ? 5 : 1))),
+    ),
+    storageBackend: profileOrConfig?.storageBackend || 'local-filesystem',
+  }
+}
+
+export function workspaceStack(
+  root,
+  profileOrConfig,
+  enabled = true,
+  operations = [],
+) {
+  const config = normalizeStackConfig(profileOrConfig)
   const directory = join(root, 'event')
   const owner = join(directory, '.owner')
   const registration = join(directory, 'profile.json')
@@ -94,19 +129,66 @@ export function workspaceStack(root, profile, enabled = true, operations = []) {
       }),
     delete: () => Effect.void,
   })
+  const virtualIppProvider = Provider.succeed(VirtualIppSpool, {
+    reconcile: ({ news, instanceId }) =>
+      Effect.sync(() => {
+        const path = join(news.directory, 'ipp-spool-' + instanceId)
+        if (!existsSync(path)) mkdirSync(path, { mode: 0o700 })
+        if (!lstatSync(path).isDirectory())
+          throw new Error('wrong virtual-ipp binding')
+        const descriptor = join(path, 'ipp-binding.json')
+        writeFileSync(
+          descriptor,
+          JSON.stringify({
+            protocol: 'ipp/2.0',
+            transport: 'loopback-only',
+            physicalPrinter: false,
+          }),
+          { mode: 0o600 },
+        )
+        return { path, protocol: 'ipp/2.0' }
+      }),
+    delete: () => Effect.void,
+  })
+
+  const stateLayer = Layer.provide(
+    localState(),
+    Layer.succeed(AlchemyContext, {
+      dotAlchemy: join(root, '.alchemy'),
+      updateStateStore: false,
+      dev: false,
+      adopt: false,
+    }),
+  )
+
   return Stack(
     'FRAME',
     {
-      providers: Layer.mergeAll(provider, catalogProvider, spoolProvider),
-      state: localState(),
+      providers: Layer.mergeAll(
+        provider,
+        catalogProvider,
+        spoolProvider,
+        virtualIppProvider,
+      ),
+      state: stateLayer,
     },
     Effect.gen(function* () {
       if (!enabled) return {}
-      const workspace = yield* Workspace('workspace', { profile })
+      const workspaceProps =
+        typeof profileOrConfig === 'string'
+          ? { profile: config.profile }
+          : {
+              profile: config.profile,
+              printCapability: config.printCapability,
+              qrClaim: config.qrClaim,
+              stationCount: config.stationCount,
+              storageBackend: config.storageBackend,
+            }
+      const workspace = yield* Workspace('workspace', workspaceProps)
       const catalog = yield* CatalogResource('catalog', {
         directory: workspace.directory,
       })
-      if (profile === 'festival') {
+      if (config.printCapability === 'file-spool') {
         const spool = yield* Spool('file-spool', {
           directory: workspace.directory,
         })
@@ -114,9 +196,26 @@ export function workspaceStack(root, profile, enabled = true, operations = []) {
           directory: catalog.directory,
           profile: workspace.profile,
           spool: spool.path,
+          printCapability: 'file-spool',
         }
       }
-      return { directory: catalog.directory, profile: workspace.profile }
+      if (config.printCapability === 'virtual-ipp') {
+        const ipp = yield* VirtualIppSpool('virtual-ipp', {
+          directory: workspace.directory,
+        })
+        return {
+          directory: catalog.directory,
+          profile: workspace.profile,
+          spool: ipp.path,
+          ippSpool: ipp.path,
+          printCapability: 'virtual-ipp',
+        }
+      }
+      return {
+        directory: catalog.directory,
+        profile: workspace.profile,
+        printCapability: 'none',
+      }
     }),
   )
 }

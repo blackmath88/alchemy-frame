@@ -1,12 +1,80 @@
-import { Effect } from 'effect'
+import { Effect, Schema } from 'effect'
 import * as HttpServerRequest from 'effect/http/HttpServerRequest'
 import * as HttpServerResponse from 'effect/http/HttpServerResponse'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import QRCode from 'qrcode-terminal/vendor/QRCode/index.js'
 
+import {
+  applyStack,
+  ensureRetentionSentinel,
+  introduceTestDrift,
+  planStack,
+  runWrongBindingCheck,
+  verifyRetentionSentinel,
+} from './alchemy-ops.mjs'
 import { benchmarkModule } from './benchmark.mjs'
+import { runFiveAxisComparison } from './comparison.mjs'
+import { ippGetPrinterAttributes, ippPrintJob, ippValidateJob } from './ipp.mjs'
+import { nasFixture, usbFixture } from './mount-contract.mjs'
+import { syntheticPng } from './png.mjs'
+import { normalizeStackConfig } from './workspace.mjs'
 
-function qrSvg(url) {
+const STATIONS = ['A', 'B', 'C', 'D', 'E']
+
+const EventSchema = Schema.Literals(['birthday', 'festival'])
+const StationSchema = Schema.Literals(['A', 'B', 'C', 'D', 'E'])
+const PrintCapSchema = Schema.Literals(['none', 'file-spool', 'virtual-ipp'])
+
+const CaptureBodySchema = Schema.Struct({
+  event: EventSchema,
+  station: StationSchema,
+  photoId: Schema.optional(Schema.String),
+  seq: Schema.optional(Schema.Number),
+  pngBase64: Schema.optional(Schema.String),
+  conflict: Schema.optional(Schema.Boolean),
+})
+
+const PrintBodySchema = Schema.Struct({
+  event: EventSchema,
+  station: StationSchema,
+  photoId: Schema.String,
+  simulateWrongBinding: Schema.optional(Schema.Boolean),
+})
+
+const ModerateBodySchema = Schema.Struct({
+  event: EventSchema,
+  station: StationSchema,
+  photoId: Schema.String,
+  approved: Schema.Boolean,
+})
+
+const ClaimCreateBodySchema = Schema.Struct({
+  event: EventSchema,
+  station: StationSchema,
+  photoId: Schema.String,
+})
+
+const ClaimRevokeBodySchema = Schema.Struct({
+  event: EventSchema,
+  token: Schema.String,
+})
+
+const ComposerConfigSchema = Schema.Struct({
+  profile: EventSchema,
+  printCapability: PrintCapSchema,
+  qrClaim: Schema.optional(Schema.Boolean),
+  stationCount: Schema.optional(Schema.Number),
+  storageBackend: Schema.optional(Schema.String),
+})
+
+const VolumeContractBodySchema = Schema.Struct({
+  kind: Schema.Literals(['usb-udisks2', 'nas-smb']),
+  simulateMismatch: Schema.optional(Schema.Boolean),
+})
+
+export function qrSvg(url) {
   const matrix = new QRCode(-1, 1)
   matrix.addData(url)
   matrix.make()
@@ -29,7 +97,33 @@ function qrSvg(url) {
   )
 }
 
-export function application(catalog, origin) {
+export function qrDataUrl(url) {
+  return 'data:image/svg+xml;base64,' + Buffer.from(qrSvg(url)).toString('base64')
+}
+
+function decodeJsonBody(req, schema) {
+  return Effect.gen(function* () {
+    const raw = yield* req.text
+    const parsed = JSON.parse(raw || '{}')
+    return Schema.decodeUnknownSync(schema)(parsed)
+  })
+}
+
+export function application(catalog, origin, runtime) {
+  const allowedOrigins = new Set([origin])
+  if (runtime?.allowedOrigins) {
+    for (const o of runtime.allowedOrigins) allowedOrigins.add(o)
+  }
+  const originHost = new URL(origin).host
+  const allowedHosts = new Set([originHost])
+  for (const o of allowedOrigins) {
+    try {
+      allowedHosts.add(new URL(o).host)
+    } catch {
+      // ignore invalid origin string
+    }
+  }
+
   return Effect.gen(function* () {
     const req = yield* HttpServerRequest.HttpServerRequest
     const url = new URL(req.url, origin)
@@ -41,20 +135,448 @@ export function application(catalog, origin) {
       'referrer-policy': 'no-referrer',
       'x-content-type-options': 'nosniff',
       'content-security-policy':
-        "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'",
+        "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'",
     }
     if (
       url.origin !== origin ||
-      (req.headers.host && req.headers.host !== new URL(origin).host) ||
-      (req.headers.origin && req.headers.origin !== origin)
+      (req.headers.host && !allowedHosts.has(req.headers.host)) ||
+      (req.headers.origin && !allowedOrigins.has(req.headers.origin))
     )
       return HttpServerResponse.empty({ status: 403 })
-    const json = value =>
+    const json = (value, status = 200) =>
       HttpServerResponse.text(JSON.stringify(value), {
+        status,
         contentType: 'application/json',
         headers,
       })
+
     try {
+      // --- Unified Foldkit UI same-origin serving when browser/dist exists ---
+      if (runtime?.browserDist && req.method === 'GET') {
+        const dist = runtime.browserDist
+        if (url.pathname === '/' || url.pathname === '/index.html') {
+          const appJsPath = join(dist, 'app.js')
+          if (existsSync(appJsPath)) {
+            const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FRAME · Local Companion</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head><body><div id="root">Opening FRAME…</div><script defer src="./app.js"></script></body></html>`
+            return HttpServerResponse.text(html, {
+              contentType: 'text/html',
+              headers,
+            })
+          }
+        }
+        const staticMap = {
+          '/app.js': 'text/javascript',
+          '/style.css': 'text/css',
+          '/garden.svg': 'image/svg+xml',
+          '/grounds.svg': 'image/svg+xml',
+        }
+        if (staticMap[url.pathname]) {
+          const filePath = join(dist, url.pathname.slice(1))
+          if (existsSync(filePath)) {
+            return HttpServerResponse.text(readFileSync(filePath, 'utf8'), {
+              contentType: staticMap[url.pathname],
+              headers,
+            })
+          }
+        }
+      }
+
+      // --- V2 Local Operator API (/api/frame/*) ---
+      if (parts[0] === 'api' && parts[1] === 'frame' && runtime) {
+        const sub = parts[2] || ''
+        const sub2 = parts[3] || ''
+
+        if (req.method === 'GET' && sub === 'status') {
+          const retention = yield* verifyRetentionSentinel(runtime.root)
+          return json({
+            ok: true,
+            mode: 'local-companion',
+            origin,
+            browserPort: runtime.browserPort,
+            companionPort: runtime.port,
+            config: runtime.getConfig(),
+            lastPlan: runtime.getLastPlan(),
+            lastOutputs: runtime.getLastOutputs(),
+            virtualIpp: runtime.getVirtualIppSummary(),
+            retention,
+            stations: STATIONS,
+            receipts: runtime.getReceipts(),
+            links: runtime.getPublicLinkHints(),
+          })
+        }
+
+        if (req.method === 'GET' && sub === 'state') {
+          const ev =
+            url.searchParams.get('event') === 'birthday'
+              ? 'birthday'
+              : 'festival'
+          const photos = catalog.listPhotos(ev).map(row => ({
+            ...row,
+            previewUrl: `/api/frame/photo/${ev}/${row.station}/${encodeURIComponent(row.id)}`,
+            lastClaim: runtime.getLatestClaim(ev, row.station, row.id),
+            printReceipt: runtime.getPrintReceipt(ev, row.station, row.id),
+          }))
+          return json({
+            event: ev,
+            config: runtime.getConfig(),
+            photos,
+            receipts: runtime.getReceipts(),
+            virtualIpp: runtime.getVirtualIppSummary(),
+          })
+        }
+
+        if (req.method === 'GET' && sub === 'photo' && parts.length === 6) {
+          const [, , , ev, st, photoId] = parts
+          if (!['birthday', 'festival'].includes(ev) || !STATIONS.includes(st)) {
+            return HttpServerResponse.empty({ status: 404, headers })
+          }
+          const { bytes } = catalog.readOriginalBytes(ev, st, photoId)
+          return HttpServerResponse.uint8Array(bytes, {
+            contentType: 'image/png',
+            headers,
+          })
+        }
+
+        if (req.method === 'POST' && sub === 'capture') {
+          const body = yield* decodeJsonBody(req, CaptureBodySchema)
+          const grantKey = runtime.getScopeKey(
+            body.event,
+            'station',
+            body.station,
+          )
+          const seq = body.seq ?? runtime.nextSeq(body.event, body.station)
+          const photoId =
+            body.photoId || `${body.event}_${body.station}_${String(seq).padStart(4, '0')}`
+          const hue =
+            38 +
+            STATIONS.indexOf(body.station) * 58 +
+            (body.conflict ? 30 : 0)
+          const bytes = body.pngBase64
+            ? Buffer.from(body.pngBase64, 'base64')
+            : syntheticPng(hue, seq)
+          const digest = catalog.save(grantKey, body.event, photoId, bytes)
+          const claimToken = catalog.claim(grantKey, body.event, photoId)
+          const claimUrl = new URL(
+            `/${body.event}/original/${claimToken}`,
+            origin,
+          ).href
+          const claimObj = {
+            token: claimToken,
+            link: claimUrl,
+            qr: qrDataUrl(claimUrl),
+          }
+          runtime.recordClaim(body.event, body.station, photoId, claimObj)
+          runtime.addReceipt(
+            `companion.capture · ${body.event}/${body.station}/${photoId} · sha256:${digest.slice(0, 12)}`,
+          )
+          return json({
+            event: body.event,
+            station: body.station,
+            photoId,
+            seq,
+            digest,
+            claim: claimObj,
+            previewUrl: `/api/frame/photo/${body.event}/${body.station}/${encodeURIComponent(photoId)}`,
+          })
+        }
+
+        if (req.method === 'POST' && sub === 'print') {
+          const body = yield* decodeJsonBody(req, PrintBodySchema)
+          const grantKey = runtime.getScopeKey(
+            body.event,
+            'station',
+            body.station,
+          )
+          if (body.simulateWrongBinding) {
+            const check = yield* runWrongBindingCheck(
+              runtime.root,
+              catalog.originalsRoot,
+            )
+            runtime.addReceipt(
+              `companion.print · wrong-binding negative control · ${check.outcome} (${check.error})`,
+            )
+            return json(check, 503)
+          }
+          const cfg = runtime.getConfig()
+          if (cfg.printCapability === 'virtual-ipp') {
+            const ipp = runtime.getVirtualIppHandle()
+            if (!ipp) {
+              runtime.addReceipt(
+                `companion.print · virtual-ipp unbound · wrong-binding`,
+              )
+              return json(
+                {
+                  error: 'wrong-binding',
+                  detail: 'Virtual IPP server is not bound in current runtime',
+                },
+                503,
+              )
+            }
+            const { bytes } = catalog.readOriginalBytes(
+              body.event,
+              body.station,
+              body.photoId,
+            )
+            yield* ippValidateJob(ipp.httpUrl, ipp.ippUri, {
+              jobName: `${body.event}-${body.station}-${body.photoId}`,
+              documentFormat: 'image/png',
+            })
+            const result = yield* ippPrintJob(ipp.httpUrl, ipp.ippUri, {
+              jobName: `${body.event}-${body.station}-${body.photoId}`,
+              documentFormat: 'image/png',
+              document: bytes,
+            })
+            runtime.recordPrintReceipt(body.event, body.station, body.photoId, result)
+            runtime.addReceipt(
+              `companion.print · virtual-ipp job #${result.jobId} · ${body.photoId} · sha256:${result.digest.slice(0, 12)}`,
+            )
+            return json(result)
+          }
+          const result = catalog.print(grantKey, body.event, body.photoId)
+          runtime.recordPrintReceipt(body.event, body.station, body.photoId, result)
+          runtime.addReceipt(
+            `companion.print · file-spool · ${body.photoId} · job:${result.job.slice(0, 12)}`,
+          )
+          return json(result)
+        }
+
+        if (req.method === 'POST' && sub === 'moderate') {
+          const body = yield* decodeJsonBody(req, ModerateBodySchema)
+          const opKey = runtime.getScopeKey(body.event, 'operator')
+          catalog.moderate(
+            opKey,
+            body.event,
+            body.station,
+            body.photoId,
+            body.approved,
+          )
+          runtime.addReceipt(
+            `companion.moderate · ${body.approved ? 'approved' : 'withdrawn'} · ${body.event}/${body.station}/${body.photoId}`,
+          )
+          return json({ approved: body.approved })
+        }
+
+        if (req.method === 'POST' && sub === 'claim') {
+          const body = yield* decodeJsonBody(req, ClaimCreateBodySchema)
+          const grantKey = runtime.getScopeKey(
+            body.event,
+            'station',
+            body.station,
+          )
+          const claimToken = catalog.claim(grantKey, body.event, body.photoId)
+          const link = new URL(`/${body.event}/original/${claimToken}`, origin).href
+          const claimObj = { token: claimToken, link, qr: qrDataUrl(link) }
+          runtime.recordClaim(body.event, body.station, body.photoId, claimObj)
+          runtime.addReceipt(
+            `companion.claim · minted scoped link · ${body.event}/${body.station}/${body.photoId}`,
+          )
+          return json(claimObj)
+        }
+
+        if (req.method === 'DELETE' && sub === 'claim') {
+          const body = yield* decodeJsonBody(req, ClaimRevokeBodySchema)
+          const opKey = runtime.getScopeKey(body.event, 'operator')
+          catalog.revoke(opKey, body.event, body.token)
+          runtime.addReceipt(`companion.claim · revoked token · ${body.event}`)
+          return json({ revoked: true })
+        }
+
+        if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'plan') {
+          const body = yield* decodeJsonBody(req, ComposerConfigSchema)
+          const cfg = normalizeStackConfig(body)
+          const plan = yield* planStack(runtime.root, cfg, {
+            stage: runtime.stage,
+          })
+          runtime.setLastPlan(plan)
+          runtime.addReceipt(
+            `alchemy.plan · ${cfg.profile}/${cfg.printCapability} · ${plan.resources.map(r => `${r.id}:${r.action}`).join(', ')}`,
+          )
+          return json({ plan })
+        }
+
+        if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'apply') {
+          const body = yield* decodeJsonBody(req, ComposerConfigSchema)
+          const cfg = normalizeStackConfig(body)
+          const applied = yield* applyStack(runtime.root, cfg, {
+            stage: runtime.stage,
+          })
+          yield* ensureRetentionSentinel(runtime.root)
+          yield* runtime.rebindAfterApply(cfg, applied)
+          runtime.addReceipt(
+            `alchemy.apply · ${cfg.profile}/${cfg.printCapability} · ops:[${applied.operations.join(',') || 'noop'}]`,
+          )
+          return json({
+            plan: applied.plan,
+            outputs: applied.sanitizedOutputs,
+            operations: applied.operations,
+            virtualIpp: runtime.getVirtualIppSummary(),
+          })
+        }
+
+        if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'drift') {
+          const drift = yield* introduceTestDrift(runtime.root)
+          const cfg = runtime.getConfig()
+          const plan = yield* planStack(runtime.root, cfg, {
+            stage: runtime.stage,
+          })
+          runtime.setLastPlan(plan)
+          runtime.addReceipt(
+            `alchemy.drift · introduced test-owned drift in ${drift.driftedFile} · plan detected drift=${plan.driftDetected}`,
+          )
+          return json({ drift, plan })
+        }
+
+        if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'release') {
+          const cfg = runtime.getConfig()
+          yield* ensureRetentionSentinel(runtime.root)
+          const released = yield* applyStack(runtime.root, cfg, {
+            stage: runtime.stage,
+            enabled: false,
+          })
+          const retention = yield* verifyRetentionSentinel(runtime.root)
+          yield* runtime.rebindAfterRelease(released)
+          runtime.addReceipt(
+            `alchemy.release · ops:[${released.operations.join(',')}] · originals retained=${retention.sentinelRetained}`,
+          )
+          return json({
+            plan: released.plan,
+            operations: released.operations,
+            retention,
+          })
+        }
+
+        if (
+          req.method === 'POST' &&
+          sub === 'alchemy' &&
+          sub2 === 'wrong-binding'
+        ) {
+          const check = yield* runWrongBindingCheck(
+            runtime.root,
+            catalog.originalsRoot,
+          )
+          runtime.addReceipt(
+            `alchemy.wrong-binding · ${check.operation} -> ${check.outcome} (${check.error})`,
+          )
+          return json({ wrongBinding: check })
+        }
+
+        if (req.method === 'POST' && sub === 'volume-contract') {
+          const body = yield* decodeJsonBody(req, VolumeContractBodySchema)
+          const scratch = mkdtempSync(join(tmpdir(), 'frame-vol-preview-'))
+          try {
+            const identity = 'frame-preview-vol'
+            writeFileSync(join(scratch, '.frame-volume'), identity, {
+              mode: 0o600,
+            })
+            if (body.kind === 'usb-udisks2') {
+              const snapshot = {
+                '/device/preview': {
+                  'org.freedesktop.UDisks2.Block': { IdUUID: identity },
+                  'org.freedesktop.UDisks2.Filesystem': {
+                    MountPoints: [
+                      Array.from(
+                        Buffer.concat([Buffer.from(scratch), Buffer.from([0])]),
+                      ),
+                    ],
+                  },
+                },
+              }
+              try {
+                usbFixture(snapshot, {
+                  uuid: body.simulateMismatch ? 'mismatched-uuid' : identity,
+                  directory: scratch,
+                })
+                runtime.addReceipt(
+                  `volume.contract · usb-udisks2 preview fixture verified (no OS mount/D-Bus)`,
+                )
+                return json({
+                  kind: 'usb-udisks2',
+                  mode: 'preview-fixture-only',
+                  outcome: 'verified',
+                  error: null,
+                  boundary:
+                    'Evaluated owner-supplied UDisks2 JSON snapshot against a temporary directory marker; no D-Bus or OS mount performed.',
+                })
+              } catch (err) {
+                runtime.addReceipt(
+                  `volume.contract · usb-udisks2 refused · ${err.message}`,
+                )
+                return json({
+                  kind: 'usb-udisks2',
+                  mode: 'preview-fixture-only',
+                  outcome: 'refused',
+                  error: err.message,
+                  boundary:
+                    'Typed refusal on mismatched device identity; no physical USB device touched.',
+                })
+              }
+            }
+            const response = {
+              jsonrpc: '2.0',
+              id: 1,
+              result: [
+                {
+                  name: identity,
+                  path: '/mnt/frame/originals',
+                  enabled: true,
+                },
+              ],
+            }
+            try {
+              nasFixture(response, {
+                share: identity,
+                remotePath: body.simulateMismatch
+                  ? '/mnt/other/share'
+                  : '/mnt/frame/originals',
+                directory: scratch,
+              })
+              runtime.addReceipt(
+                `volume.contract · nas-smb preview fixture verified (no SMB socket)`,
+              )
+              return json({
+                kind: 'nas-smb',
+                mode: 'preview-fixture-only',
+                outcome: 'verified',
+                error: null,
+                boundary:
+                  'Evaluated owner-supplied NAS JSON-RPC share fixture against a temporary directory marker; no SMB socket or appliance contacted.',
+              })
+            } catch (err) {
+              runtime.addReceipt(
+                `volume.contract · nas-smb refused · ${err.message}`,
+              )
+              return json({
+                kind: 'nas-smb',
+                mode: 'preview-fixture-only',
+                outcome: 'refused',
+                error: err.message,
+                boundary:
+                  'Typed refusal on mismatched share path; no NAS appliance contacted.',
+              })
+            }
+          } finally {
+            rmSync(scratch, { recursive: true, force: true })
+          }
+        }
+
+        if (req.method === 'GET' && sub === 'comparison') {
+          const result = yield* runFiveAxisComparison()
+          return json(result.comparisonEnvelope)
+        }
+
+        if (req.method === 'GET' && sub === 'ipp-attributes') {
+          const ipp = runtime.getVirtualIppHandle()
+          if (!ipp) {
+            return json({ active: false, reason: 'virtual-ipp not active' })
+          }
+          const attrs = yield* ippGetPrinterAttributes(ipp.httpUrl, ipp.ippUri)
+          return json({ active: true, attrs, jobs: ipp.getJobs() })
+        }
+
+        return HttpServerResponse.empty({ status: 404, headers })
+      }
+
+      // --- Existing V1 Companion Booth Assets & Scoped Private-Link API ---
       if (req.method === 'GET' && url.pathname === '/booth.css')
         return HttpServerResponse.text(
           readFileSync(new URL('./booth.css', import.meta.url), 'utf8'),
@@ -96,9 +618,7 @@ export function application(catalog, origin) {
         const link = new URL('/' + event + '/original/' + key, origin).href
         return json({
           link,
-          qr:
-            'data:image/svg+xml;base64,' +
-            Buffer.from(qrSvg(link)).toString('base64'),
+          qr: qrDataUrl(link),
         })
       }
       if (req.method === 'GET' && action === 'original')
@@ -133,8 +653,11 @@ export function application(catalog, origin) {
           conflict: 409,
           'wrong-binding': 503,
           'invalid upload': 400,
-        }[error.message] ?? 500
-      return HttpServerResponse.empty({ status, headers })
+        }[error?.message] ?? 500
+      return HttpServerResponse.text(
+        JSON.stringify({ error: error?.message || 'internal error' }),
+        { status, contentType: 'application/json', headers },
+      )
     }
   })
 }
