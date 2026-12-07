@@ -70,7 +70,8 @@
     "evidence/recorded/restart.json",
     "evidence/v1/native-comparison.recheck.json",
     "evidence/v2/frame-v2-comparison.json",
-    "evidence/v2/lifecycle-receipt.json"
+    "evidence/v2/lifecycle-receipt.json",
+    "evidence/v2/browser-original.json"
   ],
   "limitations": [
     "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
