@@ -135,6 +135,7 @@ export function setupWorkspace(model:Model,h:H,runtime:Html) {
   const connected = model.runtimeBackend._tag === 'LocalCompanion'
   return h.section([h.Class('setup-workspace')], [
     displayTitle(h,'Event setup', festival ? 'Lakeside Festival' : 'Leni’s birthday'),
+    !festival ? h.a([h.Class('btn-dark'),h.Href('?party=setup' + (connected || model.companionRoute ? '&host=companion' : ''))], ['Set up your party']) : h.empty,
     h.h2([], ['Camera and display']),
     h.p([], ['Local replay · ' + scenicSources[festival ? model.selectedStation : 'birthday'].label]),
     h.details([h.Class('source-reference')], [h.summary([], ['External scenic preview']),h.p([], ['Rome skyline · live viewing on the provider’s player. Capture uses local inputs.']),h.a([h.Href(publicScenicPreview.url),h.Target('_blank'),h.Rel('noopener noreferrer')], ['Watch Rome skyline ↗'])]),

@@ -12,8 +12,16 @@ import {
 } from './main.ts'
 import { acceptClientLink } from './client.ts'
 import { stopWebcam } from './webcam.ts'
+import { runParty } from '../core/party/app.ts'
 import '../style.css'
 
+const partyRoute = new URLSearchParams(location.search).get('party')
+if (partyRoute === 'setup' || partyRoute === 'wall' || partyRoute === 'join') {
+  if (partyRoute === 'setup') acceptClientLink()
+  runParty(partyRoute)
+} else startBooth()
+
+function startBooth() {
 acceptClientLink()
 addEventListener('keydown', event => {
   if (event.key === 'Escape') document.getElementById('booth-display')?.classList.remove('expanded-display')
@@ -72,3 +80,4 @@ Runtime.run(
     container: document.getElementById('root'),
   }),
 )
+}
