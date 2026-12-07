@@ -50,7 +50,8 @@
   "receipts": [
     "evidence/v1/native-comparison.json",
     "evidence/v1/frame.fixture.json",
-    "evidence/recorded/restart.json"
+    "evidence/recorded/restart.json",
+    "evidence/v1/native-comparison.recheck.json"
   ],
   "limitations": [
     "Global campaign concept only",
@@ -63,5 +64,6 @@
   ],
   "schemaVersion": 1,
   "id": "frame",
-  "name": "FRAME"
+  "name": "FRAME",
+  "browserArtifactDirectory": "browser/dist"
 }

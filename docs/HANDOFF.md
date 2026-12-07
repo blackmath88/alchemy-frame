@@ -15,3 +15,7 @@ Reviewed selected source, scripts, JSON, HTML/CSS/SVG and dependency locks for p
 ## Parent verification
 
 Independent selected-tree installs, typecheck, all exported tests and production build passed on Node 26.14.0. FRAME: seven tests. APERTURE: eighteen tests plus lint. No fresh hardware or OmniSim acquisition is claimed. Publication contains selected files and fresh history only; no project-wide open-source license is granted. Third-party notices retain their original terms.
+
+## Independent candidate verification
+
+The candidate starts from a history-free archive of the published FRAME revision 726448bfe84f7c808f27f4952f34d241b4a3fc2e. The static build now copies an explicit list of reviewed evidence JSON files and ships the original third-party attribution with the Vite dependency notices. Fresh Node 25.8.2 native-local verification produced `evidence/v1/native-comparison.recheck.json`. Its synthetic four-byte catalog write and digital spool job matched between manual Effect and native Alchemy. The historical files are unchanged. The nested-prefix procedure and browser controls are in INTEGRATION.md. Interactive acceptance and publication remain with the parent.
