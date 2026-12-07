@@ -29,6 +29,12 @@ export {
 
 export const makeSubscriptions = (channel?: BroadcastChannel) =>
   Subscription.make<Model, Message>()(entry => ({
+    expandedWindow: entry({expanded:Schema.Boolean}, {
+      modelToDependencies: model => ({expanded:model.applicationExpanded}),
+      dependenciesToStream: ({expanded}) => expanded && typeof window !== 'undefined'
+        ? Stream.fromEventListener(window,'keydown').pipe(Stream.filter(event => event instanceof KeyboardEvent && event.key === 'Escape'), Stream.map(() => Message.DismissedApplicationWindow()))
+        : Stream.empty,
+    }),
     eventRoute: entry({}, {
       modelToDependencies: () => ({}),
       dependenciesToStream: () => typeof window === 'undefined' ? Stream.empty :

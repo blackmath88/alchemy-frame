@@ -186,7 +186,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
               isLiveWebcam ? 'Stop webcam' : 'Enable webcam',
             ],
           ),
-          model.boothStage._tag === 'ReviewSaved' ? h.empty : h.button([h.Class('ctrl-ghost'), h.Disabled(true), h.Title('Save a photo to print it')], ['Print photo…']),
+          model.boothStage._tag === 'ReviewSaved' || worldOf(model) !== 'campaign' ? h.empty : h.button([h.Class('ctrl-ghost'), h.Disabled(true), h.Title('Save a photo to print it')], ['Print photo…']),
           h.button([h.Class('ctrl-ghost fullscreen-control'), h.OnClick(Message.RequestedBoothFullscreen())], [
             h.span([h.Class('expand-label')], ['Full screen']), h.span([h.Class('exit-label')], ['Exit full screen'])
           ]),

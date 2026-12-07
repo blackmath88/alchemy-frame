@@ -34,8 +34,8 @@ function notifyRoute() { window.dispatchEvent(new Event('frame-event-route')) }
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.event-app a[href]') : null
-  if (!anchor || anchor.target || anchor.hasAttribute('download')) return
-  const next = new URL(anchor.href)
+  if (!anchor || anchor.hasAttribute('target') || anchor.hasAttribute('download')) return
+  const next = new URL(anchor.getAttribute('href')!, location.href)
   const here = new URL(location.href)
   if (next.origin !== here.origin || next.pathname !== here.pathname || !next.searchParams.has('mode') || next.hash) return
   const route = parseInitialRoute(next.search)

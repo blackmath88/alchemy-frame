@@ -3,6 +3,7 @@
 import { Array } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
+import { eventUrl } from './eventApp.ts'
 import { Message } from './message.ts'
 import { Chapter, WorkspaceMode, type Model, type StationId } from './model.ts'
 import {
@@ -555,6 +556,25 @@ export function festivalMapSvg(
   h: HtmlBuilder<Message>,
 ): Html {
   const map = festivalMapOf(model)
+  if (model.surface === 'overview') {
+    return h.figure([h.Class('grounds-map'),h.AriaLabel('Festival grounds map')], [
+      h.div([h.Class('grounds-canvas')], [
+        h.img([h.Src('./grounds.svg'),h.Alt('')]),
+        ...map.stations.map(station => h.keyed('a')(station.id, [
+          h.Class('grounds-pin'),h.Href(eventUrl(model,'booth',station.id)),
+          h.Style({left: station.x / 680 * 100 + '%', top: station.y / 250 * 100 + '%'}),
+          h.AriaLabel('Open ' + station.name + ' on the map'), h.Title(station.name),
+        ], [
+          h.b([], [station.id]), h.span([], [station.name]),
+        ])),
+        h.a([h.Class('grounds-stage'),h.Href(eventUrl(model,'stage')),h.AriaLabel('Open stage on the map')], ['Stage']),
+      ]),
+      h.figcaption([], [
+        h.span([], ['Select a booth or the stage.']),
+        h.span([], [map.activeStationCount + ' stations configured · ' + map.stageApprovedCount + ' approved for stage']),
+      ]),
+    ])
+  }
 
   return h.div(
     [h.Class('diagram-block')],
