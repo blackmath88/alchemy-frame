@@ -47,9 +47,9 @@
     "outcome": "verified",
     "error": null,
     "provenance": "scripts/check-birthday-party.mjs",
-    "bytes": 11197,
-    "originalSha256": "d26dfbb26e48719e817cae03ca37a5bb03d88d2bc6767d5ad99b6963d848a2b4",
-    "decoratedSha256": "94794d5ac1c0c35ade560e31e6bc43e8eba7da1ff4925a38b5262a636ee99e43",
+    "bytes": 11165,
+    "originalSha256": "8aa1f8af28cfbe0bc17f9101fb85da1852b4f7ab8e3ee0b9a280eca47c51ae05",
+    "decoratedSha256": "11d67d32efd6097d75192fa5d68e4480ad44d1a2472741b0b14d11f869004771",
     "widths": [
       320,
       390,
