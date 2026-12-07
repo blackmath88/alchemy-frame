@@ -71,3 +71,9 @@ With Chrome installed, run `npm ci` in the repository root for the pinned Playwr
 - [Publication review](docs/PUBLICATION.md)
 - [Specimen contract](specimen.json)
 - Fresh V2 receipts: [evidence/v2/frame-v2-comparison.json](evidence/v2/frame-v2-comparison.json) and [evidence/v2/lifecycle-receipt.json](evidence/v2/lifecycle-receipt.json) (regenerate via `npm run evidence:v2`).
+
+## Birthday to Lakeside
+
+Open `?mode=birthday` for the booth and persistent album. Open `?mode=festival` for the organiser, then select a station to operate the same booth. Process and approve an artist photo to put it on the stage. Under each application you can inspect how the saved original reaches its audience.
+
+[Private companion and static integration](docs/INTEGRATION.md) · [Camera sources and reproduction](docs/CAMERA-SOURCES.md) · [Desktop and mobile screenshots](docs/evidence/birthday-to-festival)

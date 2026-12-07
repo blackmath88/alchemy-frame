@@ -1,7 +1,7 @@
 import { Effect, Schema } from 'effect'
 import * as HttpServerRequest from 'effect/http/HttpServerRequest'
 import * as HttpServerResponse from 'effect/http/HttpServerResponse'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import QRCode from 'qrcode-terminal/vendor/QRCode/index.js'
@@ -34,6 +34,7 @@ const CaptureBodySchema = Schema.Struct({
   photoId: Schema.optional(Schema.String),
   seq: Schema.optional(Schema.Number),
   pngBase64: Schema.optional(Schema.String),
+  captureInput: Schema.optional(Schema.Literals(['local-replay','webcam','generated'])),
   conflict: Schema.optional(Schema.Boolean),
 })
 
@@ -155,6 +156,31 @@ export function application(catalog, origin, runtime) {
       })
 
     try {
+      // Only the curated capture fixtures are served. Native video elements can
+      // seek and replay via byte ranges without loading an inactive clip.
+      if (runtime?.browserDist && ['GET', 'HEAD'].includes(req.method) &&
+          /^\/scenery\/(garden|gate|lakeshore|market|meadow|lounge)\.(jpg|mp4)$/.test(url.pathname)) {
+        const file = join(runtime.browserDist, url.pathname.slice(1))
+        if (!existsSync(file)) return HttpServerResponse.empty({status: 404})
+        const size = statSync(file).size
+        const options = { ...headers, 'accept-ranges': 'bytes', 'content-type': file.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg' }
+        const range = req.headers.range
+        let start = 0, end = size - 1
+        if (range) {
+          const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+          if (match && (match[1] || match[2])) {
+            start = match[1] ? Number(match[1]) : Math.max(size - Number(match[2]), 0)
+            end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+          } else start = size
+          if (start > end || start >= size) return HttpServerResponse.empty({status: 416, headers: {...options, 'content-range': 'bytes */' + size}})
+          options['content-range'] = 'bytes ' + start + '-' + end + '/' + size
+        }
+        const length = end - start + 1
+        const response = {status: range ? 206 : 200, headers: {...options, 'content-length': String(length)}}
+        if (req.method === 'HEAD') return HttpServerResponse.empty(response)
+        return yield* HttpServerResponse.file(file, {...response, offset: start, bytesToRead: length})
+      }
+
       // --- Unified Foldkit UI same-origin serving when browser/dist exists ---
       if (runtime?.browserDist && req.method === 'GET') {
         const dist = runtime.browserDist
@@ -170,6 +196,10 @@ export function application(catalog, origin, runtime) {
         }
         const staticMap = {
           '/app.js': 'text/javascript',
+          '/source/cameraSources.txt': 'text/plain',
+          '/docs/CAMERA-SOURCES.md': 'text/plain',
+          '/provenance/scenic-sources.json': 'application/json',
+          '/THIRD-PARTY-NOTICES.md': 'text/plain',
           '/style.css': 'text/css',
           '/garden.svg': 'image/svg+xml',
           '/grounds.svg': 'image/svg+xml',
@@ -346,7 +376,7 @@ export function application(catalog, origin, runtime) {
             !metadata.height
           )
             throw Error('invalid upload')
-          const digest = catalog.save(grantKey, body.event, photoId, bytes)
+          const digest = catalog.save(grantKey, body.event, photoId, bytes, body.pngBase64 ? body.captureInput : undefined)
           const claimToken =
             runtime.getLatestClaim(body.event, body.station, photoId)?.token ??
             catalog.claim(grantKey, body.event, photoId)

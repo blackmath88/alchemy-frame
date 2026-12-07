@@ -56,6 +56,8 @@ export class Catalog {
       PRAGMA busy_timeout=5000;
       CREATE TABLE IF NOT EXISTS photos(event TEXT, station TEXT, id TEXT, digest TEXT NOT NULL,
         approved INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(event,station,id));
+      CREATE TABLE IF NOT EXISTS capture_inputs(event TEXT, station TEXT, id TEXT, input TEXT NOT NULL,
+        PRIMARY KEY(event,station,id));
       CREATE TABLE IF NOT EXISTS claims(secret TEXT PRIMARY KEY,event TEXT,station TEXT,id TEXT,expires INTEGER);
     `)
   }
@@ -74,7 +76,7 @@ export class Catalog {
     return grant
   }
 
-  save(secret, event, id, bytes) {
+  save(secret, event, id, bytes, captureInput) {
     const { station } = this.authorize(secret, event, 'station')
     if (
       !/^[a-zA-Z0-9_-]{1,80}$/.test(id) ||
@@ -112,6 +114,9 @@ export class Catalog {
           'INSERT OR IGNORE INTO photos(event,station,id,digest) VALUES(?,?,?,?)',
         )
         .run(event, station, id, digest)
+      if (!previous && captureInput) {
+        this.db.prepare('INSERT INTO capture_inputs VALUES(?,?,?,?)').run(event, station, id, captureInput)
+      }
       this.db.exec('COMMIT')
       return digest
     } catch (error) {
@@ -231,7 +236,7 @@ export class Catalog {
   listPhotos(event, station, approvedOnly = false) {
     return this.db
       .prepare(
-        'SELECT event,station,id,digest,approved FROM photos WHERE event=? AND (? IS NULL OR station=?) AND (?=0 OR approved=1) ORDER BY station,id',
+        'SELECT event,station,id,digest,approved,input FROM photos LEFT JOIN capture_inputs USING(event,station,id) WHERE event=? AND (? IS NULL OR station=?) AND (?=0 OR approved=1) ORDER BY station,id',
       )
       .all(event, station ?? null, station ?? null, Number(approvedOnly))
       .map(row => ({
@@ -240,6 +245,7 @@ export class Catalog {
         id: row.id,
         digest: row.digest,
         approved: Boolean(row.approved),
+        ...(row.input ? {captureInput:row.input} : {}),
       }))
   }
 

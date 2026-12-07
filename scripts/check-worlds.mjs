@@ -20,15 +20,23 @@ try {
     await page.getByRole('heading', {name: /Three worlds/}).waitFor()
     await screenshot('landing')
     for (const world of ['birthday', 'festival', 'campaign']) {
-      await page.goto(new URL('?mode=' + world, base).href)
-      await page.locator('.fixture-feed img[src]').waitFor()
+      const route = '?mode=' + world + (world === 'festival' ? '&view=booth&station=A' : '')
+      await page.goto(new URL(route, base).href)
+      if (world === 'campaign') {
+        await page.locator('.fixture-feed img[src]').waitFor()
+      } else {
+        await page.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v.readyState >= 2))
+      }
       await screenshot(world)
       if (world === 'festival') {
-        const still = await page.locator('.fixture-feed img').getAttribute('src')
-        await page.waitForFunction(previous => document.querySelector('.fixture-feed img')?.src !== previous, still)
+        await page.waitForFunction(() => document.querySelector('video')?.currentTime > .1)
       }
-      await page.getByRole('button', {name: 'How it works'}).click()
-      await page.getByRole('heading', {name: 'Follow a photograph'}).waitFor()
+      if (world === 'campaign') {
+        await page.getByRole('button', {name: 'How it works'}).click()
+        await page.getByRole('heading', {name: 'Follow a photograph'}).waitFor()
+      } else {
+        await page.locator('.experience-explainer').evaluate(el => el.scrollIntoView({block:'start'}))
+      }
       await screenshot(world + '-how')
     }
     for (const tenant of ['music', 'sports', 'retail']) {

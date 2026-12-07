@@ -27,13 +27,13 @@ export function landing(h: H): Html {
     ]),
     h.nav([h.Class('world-posters'), h.AriaLabel('Explore the three worlds')],
       (['birthday','festival','campaign'] as const).map((world, index) =>
-        h.keyed('a')(world, [h.Class('world-poster ' + world), h.Href(worldUrl(world))], [
+        h.keyed('a')(world, [h.Class('world-poster ' + world), h.Href(worldUrl(world,world === 'festival' ? 'overview' : 'booth'))], [
           art(world, h),
           h.div([h.Class('poster-copy')], [
             h.span([h.Class('poster-index')], [String(index + 1).padStart(2, '0')]),
             h.h2([], [worlds[world].title]),
             h.p([], [worlds[world].description]),
-            h.span([h.Class('poster-launch')], [world === 'campaign' ? 'Open local simulation' : 'Open booth', h.span([h.AriaHidden(true)], ['↗'])]),
+            h.span([h.Class('poster-launch')], [world === 'campaign' ? 'Open local simulation' : world === 'festival' ? 'Open festival' : 'Open booth', h.span([h.AriaHidden(true)], ['↗'])]),
           ]),
         ]))),
   ])

@@ -105,3 +105,20 @@ test('folder export writes only to the selected handle and finishes before repor
     else Reflect.deleteProperty(globalThis, 'window')
   }
 })
+
+test('preparing an artist image does not spool a print or approve it for the stage', () => {
+  const album = fresh()
+  const operator = { role: 'reviewer', epoch: album.epoch, station: 'E' } as const
+  apply(album, 'lakeside-practice', { ...operator, action: 'expand' })
+  apply(album, 'lakeside-practice', { ...operator, action: 'capture', role: 'station' })
+  const photo = album.photos[0]!
+  const reviewedBytes = photo.bytes.slice()
+  assert.throws(() => apply(album, 'lakeside-practice', { ...operator, action: 'approve', id: photo.id }), /processed artist/)
+  apply(album, 'lakeside-practice', { ...operator, action: 'prepare-review', id: photo.id })
+  assert.ok(photo.thumb?.byteLength)
+  assert.equal(photo.printReceipt, undefined)
+  assert.equal(photo.approved, false)
+  assert.deepEqual(reviewedBytes, photo.bytes)
+  apply(album, 'lakeside-practice', { ...operator, action: 'approve', id: photo.id })
+  assert.equal(photo.approved, true)
+})

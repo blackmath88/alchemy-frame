@@ -164,7 +164,15 @@ try {
   const b = await launchPage(stationB.href)
   const op = await launchPage(operator.href)
   const screen = await launchPage(display.href)
-  const visitor = await launchPage(origin)
+  const visitorLink = links.find(url => url.searchParams.get('delivery') === 'companion')
+  assert.ok(visitorLink, 'Private launcher includes role-free visitor retrieval')
+  const visitor = await launchPage(visitorLink.href)
+  const e = await launchPage(links.find(url => url.searchParams.get('station') === 'E').href)
+  const media = await visitor.request.get(origin + '/scenery/gate.mp4', {headers:{range:'bytes=0-31'}})
+  assert.equal(media.status(),206)
+  assert.equal((await media.body()).length,32)
+  assert.match(media.headers()['content-type'], /video\/mp4/)
+  assert.equal((await visitor.request.get(origin + '/scenery/gate.mp4', {headers:{range:'bytes=999999999999-'}})).status(),416)
   const call = (page, path, params) =>
     page.evaluate(
       async ([path, params]) => {
@@ -188,7 +196,7 @@ try {
   const wall = op.locator('.festival-control')
   await wall.getByText(/1 stage displays? checked in/).waitFor({timeout:15000})
   for (const id of ['A','B']) {
-    await wall.locator('article').filter({hasText:'Station ' + id}).getByText(/1 connected/).waitFor({timeout:15000})
+    await wall.locator('article').filter({has:op.getByRole('link',{name:'Open station '+id,exact:true})}).getByText(/1 connected/).waitFor({timeout:15000})
   }
   const draftA = await capture(a)
   await a.getByRole('button', { name: 'Save', exact: true }).click()
@@ -198,6 +206,7 @@ try {
   const [row] = (await state(op)).body.photos
   assert.equal(row.digest, hash(captured))
   assert.equal(row.mime, 'image/png')
+  assert.equal(row.captureInput, 'local-replay')
   assert.equal((await state(b)).body.photos.length, 0)
   assert.equal((await state(screen)).body.photos.length, 0)
   assert.equal((await state(visitor)).status, 403)
@@ -209,14 +218,24 @@ try {
     approved: true,
   }
   assert.equal((await call(a, '/api/frame/moderate', decision)).status, 403)
-  assert.equal((await call(op, '/api/frame/moderate', decision)).status, 200)
+  const artistDraft = await capture(e)
+  await e.getByRole('button', {name:'Save',exact:true}).click()
+  await e.getByAltText(/Saved photograph/).waitFor()
+  assert.equal((await state(screen)).body.photos.length,0)
+  await op.getByRole('button',{name:'Approve for stage',exact:true}).click()
   await screen.getByAltText(/Approved photo/).waitFor()
   const approved = (await state(screen)).body.photos[0]
-  assert.equal(approved.digest, row.digest)
+  assert.equal(approved.station, 'E')
+  assert.equal(approved.digest, hash(Buffer.from(artistDraft.split(',')[1], 'base64')))
   assert.equal(approved.lastClaim, null)
   const claim = row.lastClaim.link
   const first = await visitor.request.get(claim)
   assert.deepEqual(await first.body(), captured)
+  await visitor.getByRole('textbox',{name:/claim|ticket/i}).fill(claim)
+  await visitor.getByRole('button',{name:'Retrieve original',exact:true}).click()
+  assert.equal(await visitor.getByAltText('Claimed original').getAttribute('src'), draftA)
+  await op.getByRole('button',{name:'Withdraw from stage',exact:true}).click()
+  await screen.getByAltText(/Approved photo/).waitFor({state:'detached'})
   const draftB = await capture(b)
   assert.notEqual(draftB, draftA)
   await b.getByRole('button', { name: 'Save', exact: true }).click()
@@ -230,7 +249,9 @@ try {
   const newOp = await launchPage(
     links.find(url => url.searchParams.get('view') === 'operator').href,
   )
-  assert.equal((await state(newOp)).body.photos.length, 2)
+  const restoredRows = (await state(newOp)).body.photos
+  assert.equal(restoredRows.length, 3)
+  assert.equal(restoredRows.find(photo => photo.id === row.id && photo.station === row.station)?.captureInput, 'local-replay')
   const restored = await visitor.request.get(claim)
   assert.equal(restored.headers()['content-type'].split(';')[0], 'image/png')
   assert.deepEqual(await restored.body(), captured)
@@ -255,7 +276,7 @@ try {
     Buffer.from(shown.split(',')[1], 'base64'),
   )
   console.log(
-    'Passed browser camera 157×93, quota retry, retake, reload, claim and downloads; two station contexts, operator, display, visitor, grant rotation and SQLite restart.',
+    'Passed browser camera 157×93, quota retry, retake, reload, claim and downloads; three station contexts including artist E, operator, display, visitor, grant rotation and SQLite restart.',
   )
 } finally {
   await browser.close()

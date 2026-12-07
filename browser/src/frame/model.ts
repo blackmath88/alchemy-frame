@@ -28,12 +28,16 @@ export type StationId = typeof StationLiteral.Type
 export const RoleLiteral = Schema.Literals(['station', 'reviewer', 'visitor'])
 export type RoleId = typeof RoleLiteral.Type
 
+export const CapturedSourceKind = Schema.Literals(['local-replay', 'webcam', 'generated'])
+export type CapturedSourceKind = typeof CapturedSourceKind.Type
+
 export const BoothStage = defineTaggedUnion({
   Ready: {},
   CountingDown: { remaining: Schema.Number },
   ReviewDraft: {
     seq: Schema.Number,
     station: StationLiteral,
+    captureInput: Schema.optional(CapturedSourceKind),
     imageDataUrl: Schema.String,
     digest: Schema.String,
     maybeWebcamPngBase64: Schema.Option(Schema.String),
@@ -41,6 +45,7 @@ export const BoothStage = defineTaggedUnion({
   SavingDraft: {
     seq: Schema.Number,
     station: StationLiteral,
+    captureInput: Schema.optional(CapturedSourceKind),
     imageDataUrl: Schema.String,
     digest: Schema.String,
   },
@@ -123,6 +128,7 @@ export type VolumeContractPreview = typeof VolumeContractPreview.Type
 // STRUCTS
 
 export const PhotoRecord = Schema.Struct({
+  captureInput: Schema.optional(CapturedSourceKind),
   mime: Schema.optional(Schema.String),
   width: Schema.optional(Schema.Number),
   height: Schema.optional(Schema.Number),
@@ -238,7 +244,12 @@ export type FiveAxisRow = typeof FiveAxisRow.Type
 // ROOT MODEL
 
 export const Model = Schema.Struct({
-  surface: Schema.Literals(['landing', 'product', 'how', 'central', 'stage', 'claim']),
+  surface: Schema.Literals(['landing', 'product', 'how', 'central', 'stage', 'claim', 'overview', 'setup', 'album', 'printing']),
+  kiosk: Schema.Boolean,
+  labHost: Schema.Boolean,
+  companionDelivery: Schema.Boolean,
+  companionRoute: Schema.Boolean,
+  previewStation: Schema.Option(StationLiteral),
   presence: Schema.Option(Schema.Struct({ stations: Schema.Array(Schema.String), displays: Schema.Number })),
   campaignCounts: Schema.Option(Schema.Array(Schema.Struct({ tenant: Schema.String, saved: Schema.Number, approved: Schema.Number, exampleSeq: Schema.Number }))),
   chapter: Chapter,
@@ -252,6 +263,7 @@ export const Model = Schema.Struct({
   runtimeBackend: RuntimeBackend,
   companion: CompanionConnection,
   camera: CameraState,
+  requestingCamera: Schema.Boolean,
   status: ActivityStatus,
   album: AlbumSnapshot,
   composer: ComposerConfig,

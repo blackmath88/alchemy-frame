@@ -34,7 +34,9 @@ import {
 
 import { landing, how, worldHeading, howButton, central, campaignDesk } from './worldViews.ts'
 import { worldOf, worldUrl, activations, tenantFor, stationNames } from './worlds.ts'
-import { AttachFixturePreview } from './command.ts'
+import { experienceExplainer } from './experienceExplainer.ts'
+import { eventShell, eventUrl, festivalWorkspace, birthdayAlbum, setupWorkspace, printingWorkspace, visitorWorkspace, stageWorkspace } from './eventApp.ts'
+import { AttachScenicPreview, AttachFixturePreview } from './command.ts'
 
 // SHARED HELPERS
 
@@ -147,7 +149,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
       h.div(
         [h.Class('booth-brand-group')],
         [
-          isFestival && model.runtimeBackend._tag !== 'LocalCompanion'
+          isFestival && model.kiosk && model.runtimeBackend._tag !== 'LocalCompanion'
             ? h.div(
                 [h.Class('station-switcher'), h.AriaLabel('Switch booth station')],
                 Array.map(availableStations, s =>
@@ -174,6 +176,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
             [
               h.Class(isLiveWebcam ? 'ctrl-ghost is-live' : 'ctrl-ghost'),
               h.AriaPressed(isLiveWebcam ? 'true' : 'false'),
+              h.Disabled(model.requestingCamera),
               h.OnClick(Message.ClickedToggleCamera()),
             ],
             [
@@ -233,8 +236,12 @@ function boothViewfinder(
         ],
       ),
     Synthetic: () => h.div([h.Class('fixture-feed')], [
-      h.keyed('img')(model.selectedStation + nextSeq, [h.OnMount(AttachFixturePreview({ loop: worldOf(model) === 'festival', station: model.selectedStation, seq: nextSeq })), h.Alt('Synthetic camera preview')]),
-      h.div([h.Class('viewfinder-hud-top')], [h.span([h.Class('hud-chip')], ['Synthetic fixture · ' + (worldOf(model) === 'festival' ? stationNames[model.selectedStation] : 'Studio camera')]), h.span([h.Class('hud-chip')], ['Shot ' + String(nextSeq).padStart(2,'0')])]),
+      worldOf(model) === 'campaign' ? h.keyed('img')(model.selectedStation + nextSeq, [h.OnMount(AttachFixturePreview({ loop: worldOf(model) === 'festival', station: model.selectedStation, seq: nextSeq })), h.Alt('Synthetic camera preview')]) : h.keyed('video')('scenic-' + model.selectedStation, [
+        h.Class('scenic-replay'),h.Muted(true),h.Playsinline(true),h.AriaLabel('Moving scenic camera'),
+        h.OnMount(AttachScenicPreview({source: worldOf(model) === 'birthday' ? 'birthday' : model.selectedStation})),
+      ]),
+      worldOf(model) === 'campaign' ? h.empty : h.p([h.Class('replay-failure'),h.Role('status')], ['Scenic replay unavailable. Enable the webcam to use another input.']),
+      h.div([h.Class('viewfinder-hud-top')], [h.span([h.Class('hud-chip')], [worldOf(model) === 'campaign' ? 'Synthetic fixture · Studio camera' : 'Scenic replay']), h.span([h.Class('hud-chip')], ['Shot ' + String(nextSeq).padStart(2,'0')])]),
     ]),
     Unavailable: ({reason}) =>
       h.div(
@@ -243,7 +250,7 @@ function boothViewfinder(
 
           h.div(
             [h.Class('camera-fallback-pill'), h.Role('status')],
-            ['Camera unavailable. ' + reason, h.button([h.Class('btn-outline'), h.OnClick(Message.SelectedFixtureInput())], ['Use synthetic fixture'])],
+            ['Camera unavailable. ' + reason, h.button([h.Class('btn-outline'), h.OnClick(Message.SelectedFixtureInput())], [worldOf(model) === 'campaign' ? 'Use synthetic fixture' : 'Use scenic replay'])],
           ),
         ],
       ),
@@ -578,25 +585,6 @@ function boothTrace(model: Model, h: HtmlBuilder<Message>): Html {
   ])
 }
 
-function festivalOverview(model: Model, h: HtmlBuilder<Message>): Html {
-  const connected = model.companion._tag === 'Connected' && model.companion.principal?.role === 'operator'
-  const presence = Option.getOrUndefined(model.presence)
-  const origin = connected ? 'Private companion' : 'This browser profile'
-  return h.section([h.Class('festival-control')], [
-    h.h2([], ['Festival control room']),
-    h.p([], [origin + ' · ' + (presence ? presence.displays + (presence.displays === 1 ? ' stage display' : ' stage displays') + ' checked in during the last 20 seconds.' : 'Waiting for display check-ins.')]),
-    h.div([h.Class('station-wall')], (['A','B','C','D','E'] as const).map(id => {
-      const photos = model.album.photos.filter(p => p.station === id)
-      const last = photos.at(-1)
-      const clients = presence?.stations.filter(s => s === id).length
-      return h.article([], [h.strong([], ['Station ' + id]), h.h3([], [stationNames[id]]),
-        last ? h.img([h.Src(Option.getOrElse(last.maybeThumbDataUrl, () => last.imageDataUrl)), h.Alt('Latest saved photo at station ' + id)]) : h.p([], ['No saved photo']),
-        h.p([], [photos.length + ' saved · ' + (clients === undefined ? 'Presence unavailable' : clients + ' connected')])])
-    })),
-    h.button([h.Class('btn-outline'),h.OnClick(Message.RequestedRefreshAlbum())], ['Refresh booth photos']),
-  ])
-}
-
 function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
   const stageView = BoothStage.match<Html>(model.boothStage, {
     Ready: () => boothViewfinder(model, Option.none(), h),
@@ -613,6 +601,21 @@ function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
         },
       ),
   })
+
+  if (worldOf(model) !== 'campaign') {
+    const festival = worldOf(model) === 'festival'
+    const observer = model.companion._tag === 'Connected' && model.companion.principal?.role === 'operator'
+    const inactive = festival && model.selectedStation === 'E' && !model.album.expanded && !observer
+    const title = festival ? stationNames[model.selectedStation] : 'Leni’s Birthday'
+    const stationPhotos = model.album.photos.filter(p => p.station === model.selectedStation)
+    const last = stationPhotos.at(-1)
+    return h.section([h.Id('booth-display'),h.Class('booth-instrument product-booth'),h.AriaLabel('Photo booth display')], [
+      h.header([h.Class('camera-title')],[h.div([], [h.p([], [festival ? (model.selectedStation === 'E' ? 'Artist booth E' : 'Photo booth ' + model.selectedStation) : 'Family photo booth']), h.h1([], [title])]),h.img([h.Src('./worlds/' + (festival?'festival':'birthday') + '.svg'),h.Alt('')])]),
+      observer ? h.div([h.Class('station-observer')], [h.h2([], ['Operator view']), last ? h.img([h.Src(last.imageDataUrl),h.Alt('Latest saved photo at station '+model.selectedStation)]) : h.p([], ['No saved photographs yet.']), h.p([], ['Open the private link issued to this station to capture photographs.'])]) :
+        inactive ? h.p([], ['Waiting for the organiser to register the artist booth.']) : h.div([], [boothTopBar(model,h),stageView]),
+      h.p([h.Class('guest-status'),h.Role('status')],[model.status._tag === 'Failed' || model.status.message.startsWith('Exported ') ? model.status.message : '']),
+    ])
+  }
 
   return h.main(
     [h.Class('booth-shell ' + worldOf(model))],
@@ -861,7 +864,7 @@ function operatorEventsScreen(model: Model, h: HtmlBuilder<Message>): Html {
     [
       runtimeBoundaryRow(model, h),
 
-      worldOf(model) === 'festival' ? festivalOverview(model,h) : h.empty,
+      worldOf(model) === 'festival' ? h.a([h.Href(eventUrl(model,'overview'))], ['Open festival overview']) : h.empty,
 
       // Event Mode, Station Picker & Multi-Client Launch
       h.section(
@@ -2128,7 +2131,7 @@ function operatorInfraScreen(model: Model, h: HtmlBuilder<Message>): Html {
 }
 
 function operatorShell(model: Model, h: HtmlBuilder<Message>): Html {
-  return h.main(
+  return h.section(
     [h.Class('operator-shell')],
     [
       operatorTopBar(model, h),
@@ -2149,6 +2152,21 @@ export const view = (
   if (model.surface === 'landing') { return { title: 'FRAME · Three worlds', body: landing(h) } }
   if (model.surface === 'how') { return { title: 'How it works · ' + eventBadgeText(model), body: how(model,h) } }
   if (model.surface === 'central') { return { title: 'Cola Coca · Central overview', body: central(model,h) } }
+  if (worldOf(model) !== 'campaign') {
+    const stage = model.surface === 'stage'
+    const visitor = model.surface === 'claim'
+    const explainer = model.kiosk || stage ? h.empty : experienceExplainer(model,h)
+    const pending = model.companionRoute && model.companion._tag !== 'Connected' && !visitor
+    const content = pending
+      ? h.section([h.Class('connection-notice')], [h.h1([], ['Private event session']),h.p([h.Role('status')], [model.companion._tag === 'Unavailable' ? 'This link could not authenticate. Open the current private link issued for this client.' : 'Connecting to the companion…'])])
+      : stage ? stageWorkspace(model,h) : visitor ? visitorWorkspace(model,h)
+      : model.surface === 'album' ? birthdayAlbum(model,h)
+      : model.surface === 'overview' ? festivalWorkspace(model,h,festivalMapSvg(model,h))
+      : model.surface === 'setup' ? setupWorkspace(model,h,runtimeBoundaryRow(model,h))
+      : model.surface === 'printing' ? printingWorkspace(model,h)
+      : model.workspaceMode._tag === 'GuestBooth' ? guestBoothScreen(model,h) : operatorShell(model,h)
+    return {title:'FRAME · ' + eventBadgeText(model), body:eventShell(model,h,content,pending ? h.empty : explainer)}
+  }
   if (model.surface === 'stage' || model.surface === 'claim') {
     const stage = model.surface === 'stage'
     const title = stage ? 'Public stage' : 'Claim a photograph'

@@ -1,4 +1,5 @@
 // Host-independent transaction. All accepted changes commit together on either host.
+import type { CapturedSourceKind } from './model.ts'
 import { Effect } from 'effect'
 import { activations, campaignTenantAt } from './worlds.ts'
 
@@ -20,6 +21,7 @@ export type Action =
   | 'capture'
   | 'retry'
   | 'conflict'
+  | 'prepare-review'
   | 'process'
   | 'approve'
   | 'withdraw'
@@ -34,6 +36,7 @@ export type Photo = {
   station: Station
   seq: number
   bytes: Uint8Array
+  captureInput?: CapturedSourceKind
   original?: OriginalMetadata
   thumb?: Uint8Array
   printReceipt?: string
@@ -138,6 +141,7 @@ function validPng(bytes: Uint8Array, metadata: OriginalMetadata) {
 }
 
 export interface Input {
+  captureInput?: CapturedSourceKind
   original?: OriginalMetadata & { bytes: Uint8Array }
   action: Action
   role: Role
@@ -209,6 +213,7 @@ export function apply(album: Album, scope: string, command: Input): Album {
         station,
         seq,
         bytes,
+        ...(command.captureInput ? {captureInput: command.captureInput} : {}),
         ...(command.original
           ? {
               original: {
@@ -232,8 +237,10 @@ export function apply(album: Album, scope: string, command: Input): Album {
   } else if (action === 'pause' || action === 'resume') {
     album.consumer = action === 'resume'
     receipt = 'Print consumer ' + (album.consumer ? 'ready' : 'paused')
-  } else if (action === 'process') {
-    if (!album.consumer)
+  } else if (action === 'process' || action === 'prepare-review') {
+    if (action === 'prepare-review' && (!selected || selected.station !== 'E' || campaignTenant))
+      throw Error('Select an artist photograph for review')
+    if (action === 'process' && !album.consumer)
       throw Error('Print consumer unavailable · queue retained')
     const photo = selected ?? album.photos.find(p => !p.thumb)
     if (!photo) throw Error('Queue empty')
@@ -247,20 +254,24 @@ export function apply(album: Album, scope: string, command: Input): Album {
       ),
     )
     photo.thumb = world.objects.get(keys.thumbnail(event, photo.id))!
-    world.objects.set(keys.original(event, photo.id), photo.bytes)
-    const layer = LocalLayer(world)
-    Effect.runSync(printPhoto(event, photo.id, 1).pipe(Effect.provide(layer)))
-    const completed = Effect.runSync(
-      processPrint(world.prints[0]).pipe(Effect.provide(layer)),
-    )
-    photo.printReceipt = new TextDecoder().decode(
-      world.objects.get(keys.print(event, completed.printId)),
-    )
-    receipt =
-      'Digital print completed · ' +
-      completed.printId +
-      ' · thumbnail ' +
-      digest(photo.thumb)
+    if (action === 'prepare-review') {
+      receipt = 'Prepared artist preview · ' + photo.id + ' · thumbnail ' + digest(photo.thumb)
+    } else {
+      world.objects.set(keys.original(event, photo.id), photo.bytes)
+      const layer = LocalLayer(world)
+      Effect.runSync(printPhoto(event, photo.id, 1).pipe(Effect.provide(layer)))
+      const completed = Effect.runSync(
+        processPrint(world.prints[0]).pipe(Effect.provide(layer)),
+      )
+      photo.printReceipt = new TextDecoder().decode(
+        world.objects.get(keys.print(event, completed.printId)),
+      )
+      receipt =
+        'Digital print completed · ' +
+        completed.printId +
+        ' · thumbnail ' +
+        digest(photo.thumb)
+    }
   } else {
     if (!selected) throw Error('Choose a capture')
     if (action === 'approve' && !campaignTenant && (selected.station !== 'E' || !selected.thumb))

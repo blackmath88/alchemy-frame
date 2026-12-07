@@ -29,6 +29,11 @@ export {
 
 export const makeSubscriptions = (channel?: BroadcastChannel) =>
   Subscription.make<Model, Message>()(entry => ({
+    eventRoute: entry({}, {
+      modelToDependencies: () => ({}),
+      dependenciesToStream: () => typeof window === 'undefined' ? Stream.empty :
+        Stream.fromEventListener(window, 'frame-event-route').pipe(Stream.map(() => Message.NavigatedEvent({search:location.search}))),
+    }),
     albumSync: entry(
       { scope: Schema.String },
       {
@@ -48,7 +53,7 @@ export const makeSubscriptions = (channel?: BroadcastChannel) =>
       { scope: Schema.String, station: Schema.String, stage: Schema.Boolean, booth: Schema.Boolean },
       {
         modelToDependencies: m => ({
-          scope: m.chapter._tag === 'Festival' && m.companion._tag === 'OfflineStatic' ? m.sessionScope : '',
+          scope: m.surface !== 'claim' && m.chapter._tag === 'Festival' && m.companion._tag === 'OfflineStatic' ? m.sessionScope : '',
           station: m.selectedStation, stage: m.surface === 'stage', booth: m.workspaceMode._tag === 'GuestBooth' && m.surface === 'product',
         }),
         dependenciesToStream: ({scope, station, stage, booth}) => scope ? browserPresence(scope, station, stage, booth) : Stream.empty,

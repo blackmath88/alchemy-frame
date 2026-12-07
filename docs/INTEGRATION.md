@@ -1,13 +1,14 @@
 # Static and local integration
 
-## Static Offline Embedding (Zero Network Calls)
+## Embedding the offline edition
 
-Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, `worlds/`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
+Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `scenery/`, `docs/`, `source/`, `provenance/`, `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, `worlds/`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
 
-The static `browser/dist/index.html` ships with `CSP connect-src 'none'`, makes zero network requests on load or during offline exploration, and never silently connects to a companion process.
+The static `browser/dist/index.html` ships with `CSP connect-src 'none'`, loads its scripts, clips and posters from the same static origin, and never silently connects to a companion process.
 
 Entry query parameters:
 - `./?mode=birthday` (persistent IndexedDB album) and `./?mode=birthday&store=device` (IndexedDB album)
+- `./?mode=festival` opens the organiser. `./?mode=festival&view=kiosk&station=A` opens a dedicated booth display.
 - `./?mode=festival&view=booth|composer|stage|operations|claim|receipts&station=A..E`
 - `./?mode=campaign&tenant=music|sports|retail` and `./?mode=campaign&view=central` (device-local simulation)
 

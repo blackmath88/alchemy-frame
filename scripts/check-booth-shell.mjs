@@ -17,7 +17,7 @@ try {
   const operator = await open('?mode=festival&view=operator')
   const wall = operator.locator('.festival-control')
   await wall.getByText(/1 stage displays? checked in/).waitFor()
-  for (const id of ['A','B']) await wall.locator('article').filter({hasText:'Station '+id}).getByText(/1 connected/).waitFor()
+  for (const id of ['A','B']) await wall.locator('article').filter({has:operator.getByRole('link',{name:'Open station '+id,exact:true})}).getByText(/1 connected/).waitFor()
   await station.bringToFront()
   const display = station.locator('#booth-display')
   await display.getByRole('button',{name:'Full screen',exact:true}).click()

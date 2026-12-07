@@ -5,6 +5,7 @@ import { Option, Schema } from 'effect'
 import { companionHeaders, sha256Hex } from './client.ts'
 import {
   ClientPrincipal,
+  type CapturedSourceKind,
   DEFAULT_FIVE_AXIS_ROWS,
   PrintCapability,
   type AlbumSnapshot,
@@ -97,6 +98,7 @@ export function mapCompanionStateToAlbum(raw: any): AlbumSnapshot {
           : undefined
         return {
           id: String(row.id),
+          captureInput: row.captureInput ?? undefined,
           mime: row.mime,
           width: row.width ?? undefined,
           height: row.height ?? undefined,
@@ -204,6 +206,7 @@ export async function captureCompanion(args: {
   event: 'birthday' | 'festival'
   station: StationId
   photoId?: string
+  captureInput?: CapturedSourceKind
   pngBase64?: string
   conflict?: boolean
 }): Promise<AlbumSnapshot> {

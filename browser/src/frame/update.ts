@@ -51,6 +51,10 @@ import { ReadCampaignCounts } from './campaign.ts'
 import { activationScope, activations, tenantOf } from './worlds.ts'
 
 export interface InitialRouteOptions {
+  readonly labHost?: boolean
+  readonly kiosk?: boolean
+  readonly companionDelivery?: boolean
+  readonly companionRoute?: boolean
   readonly surface?: Model['surface']
   readonly chapter: Chapter
   readonly workspaceMode: WorkspaceMode
@@ -69,7 +73,7 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
       ? Chapter.Festival()
       : Chapter.Birthday()
 
-  const viewParam = params.get('view') || 'booth'
+  const viewParam = params.get('view') || (modeParam === 'festival' && !params.has('station') ? 'overview' : 'booth')
   const workspaceMode =
     modeParam === 'vision' ||
     viewParam === 'composer' ||
@@ -77,7 +81,7 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
     viewParam === 'infra'
       ? WorkspaceMode.OperatorInfra()
       : viewParam === 'stage' ||
-          viewParam === 'operations' ||
+          (modeParam !== 'campaign' && ['overview','setup','printing'].includes(viewParam)) || viewParam === 'operations' ||
           viewParam === 'claim' ||
           viewParam === 'operator'
         ? WorkspaceMode.OperatorEvents()
@@ -94,6 +98,8 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
   const tenant = tenantOf(params.get('tenant'))
   const surface: Model['surface'] = !params.has('view') && !params.has('mode') && !params.has('station') && !params.has('ticket') && !params.has('store')
     ? 'landing' : viewParam === 'how' ? 'how' : campaign && viewParam === 'central' ? 'central'
+    : !campaign && (viewParam === 'album' || viewParam === 'printing' || viewParam === 'setup') ? viewParam
+    : !campaign && (viewParam === 'overview' || viewParam === 'operator') ? (modeParam === 'festival' ? 'overview' : 'setup')
     : viewParam === 'stage' ? 'stage' : viewParam === 'claim' ? 'claim' : 'product'
   const isBirthday = Chapter.guards.Birthday(chapter)
   const sessionScope = campaign ? activationScope(tenant) : isBirthday
@@ -106,6 +112,9 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
 
   return {
     surface,
+    kiosk: viewParam === 'kiosk' || params.get('kiosk') === '1',
+    companionDelivery: surface === 'claim' && params.get('delivery') === 'companion',
+    companionRoute: params.get('host') === 'companion',
     chapter,
     workspaceMode,
     sessionScope,
@@ -124,6 +133,11 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     : RuntimeBackend.BrowserMemory()
   return {
     surface: options.surface ?? 'product',
+    labHost: options.labHost ?? false,
+    kiosk: options.kiosk ?? false,
+    companionDelivery: options.companionDelivery ?? false,
+    companionRoute: options.companionRoute ?? false,
+    previewStation: Option.none(),
     campaignCounts: Option.none(),
     presence: Option.none(),
     chapter: options.chapter,
@@ -136,6 +150,7 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     runtimeBackend,
     companion: CompanionConnection.OfflineStatic(),
     camera: CameraState.Synthetic(),
+    requestingCamera: false,
     status: ActivityStatus.Idle({ message: 'Ready' }),
     album: emptyAlbum(),
     saveAttempt: 0,
@@ -195,6 +210,7 @@ function captureDraftCommand(model: Model) {
     station: model.selectedStation,
     seq: nextStationSeq(model),
     useWebcam: CameraState.guards.LiveWebcam(model.camera),
+    ...(model.sessionScope.startsWith('cola-coca/') ? {} : { scenic: model.chapter._tag === 'Birthday' ? 'birthday' as const : model.selectedStation }),
   })
 }
 
@@ -202,6 +218,7 @@ function captureDraftCommand(model: Model) {
 
 export const initFor = (options: InitialRouteOptions) => (): Update.Return<Model, Message> => {
   const model = createInitialModel(options)
+  if (model.surface === 'claim') return { model }
   if (model.surface === 'landing') { return { model } }
   if (model.surface === 'central') { return { model, commands: [ReadCampaignCounts()] } }
   return {
@@ -225,6 +242,28 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       commands: latestReceipt && isCompanionActive(model) && model.workspaceMode._tag === 'OperatorEvents' && latestReceipt !== model.album.receipts[0] ? [readAlbumCommand(model)] : [],
     }),
     LostPresence: () => ({model: {...model, presence: Option.none()}}),
+    NavigatedEvent: ({search}) => {
+      const route = parseInitialRoute(search)
+      if (route.sessionScope !== model.sessionScope || !route.surface) return {model}
+      const principal = model.companion._tag === 'Connected' ? model.companion.principal : undefined
+      const surface = principal?.role === 'station' ? 'product' : principal?.role === 'display' ? 'stage' : route.surface
+      const selectedStation = principal?.station ?? route.selectedStation
+      const clear = surface === 'claim' || surface === 'stage' || model.surface === 'claim' || model.surface === 'stage'
+      const next: Model = {...model, surface, selectedStation,
+        role: principal ? model.role : route.role,
+        workspaceMode: principal?.role === 'station' ? WorkspaceMode.GuestBooth() : route.workspaceMode,
+        kiosk: route.kiosk ?? false, companionDelivery: route.companionDelivery ?? false,
+        claimInput: route.initialTicket, maybeClaimedPhoto: Option.none(), previewStation: Option.none(),
+        album: clear ? emptyAlbum() : model.album,
+        boothStage: selectedStation !== model.selectedStation || model.boothStage._tag === 'CountingDown' ? BoothStage.Ready() : model.boothStage,
+        camera: CameraState.Synthetic(), requestingCamera: false, status: ActivityStatus.Ready({message: 'Ready'}),
+      }
+      const commands = []
+      if (model.camera._tag === 'LiveWebcam') commands.push(DisableWebcam())
+      if (clear && surface !== 'claim') commands.push(readAlbumCommand(next))
+      return {model:next, commands}
+    },
+    ToggledStationPreview: ({station}) => ({model: {...model, previewStation: Option.contains(model.previewStation, station) ? Option.none() : Option.some(station)}}),
     SelectedFixtureInput: () => ({ model: modifyFields(model, { camera: () => CameraState.Synthetic(), status: () => ActivityStatus.Ready({message: 'Synthetic fixture selected'}) }) }),
     ClickedHow: () => ({ model: modifyFields(model, { surface: () => 'how' as const }) }),
     ClickedCloseHow: () => ({ model: modifyFields(model, { surface: () => 'product' as const }) }),
@@ -409,7 +448,9 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       imageDataUrl,
       digest,
       maybeWebcamPngBase64,
-    }) => ({
+      captureInput,
+    }) => station !== model.selectedStation || model.surface !== 'product' || model.workspaceMode._tag !== 'GuestBooth'
+      ? { model } : ({
       model: modifyFields(model, {
         boothStage: () =>
           BoothStage.ReviewDraft({
@@ -418,6 +459,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
             imageDataUrl,
             digest,
             maybeWebcamPngBase64,
+            captureInput,
           }),
         status: () => ActivityStatus.Ready({ message: 'Review your photo' }),
       }),
@@ -446,6 +488,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
             station: draft.station,
             imageDataUrl: draft.imageDataUrl,
             digest: draft.digest,
+            captureInput: draft.captureInput,
           })
           if (isCompanionActive(model)) {
             return {
@@ -460,6 +503,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               commands: [
                 CaptureCompanionPhoto({
                   attempt,
+                  captureInput: draft.captureInput,
                   event: eventNameOf(model),
                   station: draft.station,
                   photoId:
@@ -488,6 +532,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
             commands: [
               AccessBrowserAlbum({
                 attempt,
+                captureInput: draft.captureInput,
                 scope: model.sessionScope,
                 persistent: isBrowserPersistent(model),
                 action: 'capture',
@@ -571,6 +616,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
 
     ClickedSelectFilmstripPhoto: ({ photoId }) => ({
       model: modifyFields(model, {
+        surface: old => old === 'album' ? 'product' : old,
         boothStage: () =>
           BoothStage.ReviewSaved({
             photoId,
@@ -601,7 +647,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
     CompletedAttachWebcamPreview: () => ({ model }),
 
-    RequestedRefreshAlbum: () => model.surface === 'landing' ? { model }
+    RequestedRefreshAlbum: () => model.surface === 'landing' || model.surface === 'claim' ? { model }
       : model.surface === 'central' ? { model, commands: [ReadCampaignCounts()] } : ({
       model: modifyFields(model, {
         status: () => ActivityStatus.Working({ message: 'Refreshing album…' }),
@@ -610,6 +656,9 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     SucceededLoadAlbum: ({ album, statusMessage, attempt }) => {
+      if (model.surface === 'claim') return { model }
+      if (model.surface === 'stage') album = {...album, receipts: [], photos: album.photos.filter(p => p.approved).map(p => ({...p,ticket:'',qrDataUrl:'',claimUrl:''}))}
+
       const stage = model.boothStage
       if (
         attempt !== undefined &&
@@ -693,6 +742,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
                   station: current.station,
                   imageDataUrl: current.imageDataUrl,
                   digest: current.digest,
+                  captureInput: current.captureInput,
                   maybeWebcamPngBase64: Option.fromUndefinedOr(
                     current.imageDataUrl.split(',')[1],
                   ),
@@ -827,6 +877,14 @@ export const update = (model: Model, message: Message): UpdateReturn =>
           }),
         ],
       }
+    },
+
+    ClickedPrepareArtist: ({photoId}) => {
+      if (isCompanionActive(model)) return {model}
+      return { model, commands: [AccessBrowserAlbum({
+        scope: model.sessionScope, persistent: isBrowserPersistent(model),
+        role: model.role, action: 'prepare-review', photoId, station: 'E', epoch: model.album.epoch, seq: 0,
+      })] }
     },
 
     ClickedProcessPrint: ({ photoId }) => {
@@ -1058,6 +1116,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }
       return {
         model: modifyFields(model, {
+          requestingCamera: () => true,
           status: () =>
             ActivityStatus.Working({
               message: 'Requesting local webcam access…',
@@ -1067,8 +1126,10 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }
     },
 
-    CompletedEnableCamera: ({ label }) => ({
+    CompletedEnableCamera: ({ label }) => model.surface !== 'product' || model.workspaceMode._tag !== 'GuestBooth' || !model.requestingCamera
+      ? {model, commands:[DisableWebcam()]} : ({
       model: modifyFields(model, {
+        requestingCamera: () => false,
         camera: () => CameraState.LiveWebcam({ label }),
         status: () =>
           ActivityStatus.Ready({
@@ -1089,6 +1150,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
 
     FailedEnableCamera: ({ reason }) => ({
       model: modifyFields(model, {
+        requestingCamera: () => false,
         camera: () => CameraState.Unavailable({ reason }),
         status: () => ActivityStatus.Failed({ message: reason }),
       }),
@@ -1102,7 +1164,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     ClickedRetrieveClaim: () => {
-      if (isCompanionActive(model)) {
+      if (model.companionDelivery || isCompanionActive(model)) {
         return {
           model: modifyFields(model, {
             status: () =>

@@ -63,3 +63,9 @@ The event poster and navigation sit beside an embedded booth. Camera consent, sh
 Print photo prepares the exact saved original as a single print sheet. The operator or guest chooses a destination in the system dialog. The digital spool has separate controls and receipts. Browser albums offer a local claim and download. Only companion-issued claims show a QR for a retrieval URL.
 
 The festival control room lists all five stations, latest saved images, station client counts and stage display counts. Browser rehearsal counts tabs on the same origin in the same event. The private companion derives roles from its grants and expires check-ins after 20 seconds. Thumbnails show saved photographs, not live webcam broadcasts. Reproduce the shell and multi-tab checks with scripts/check-booth-shell.mjs and the authenticated client checks with scripts/runtime-browser-check.mjs.
+
+## Birthday to Lakeside
+
+Open `?mode=birthday` to capture a frame, review it, save it and reopen it in Album. Open `?mode=festival` for the organiser view. The station links open the same booth configured for each input. Process a saved artist photo, approve it, then open Stage display. A visitor can redeem the ticket for their own original. The explainer beneath each application follows its actual operations and saved receipts.
+
+The offline edition runs in a single browser profile. The local companion supplies independent server-issued station and operator grants, a SQLite catalog and filesystem originals. Open its private launcher file for separate clients. See [local integration](INTEGRATION.md) and [camera provenance](CAMERA-SOURCES.md) for setup and supported inputs.

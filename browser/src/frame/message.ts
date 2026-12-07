@@ -3,6 +3,7 @@ import { defineMessageUnion } from 'foldkit/message'
 
 import {
   AlbumSnapshot,
+  CapturedSourceKind,
   Chapter,
   ClaimResult,
   ClientPrincipal,
@@ -26,6 +27,8 @@ export const Message = defineMessageUnion({
   FailedDisplayAction: { reason: Schema.String },
   RefreshedPresence: { stations: Schema.Array(Schema.String), displays: Schema.Number, latestReceipt: Schema.optional(Schema.String) },
   LostPresence: {},
+  NavigatedEvent: { search: Schema.String },
+  ToggledStationPreview: { station: StationLiteral },
   SelectedFixtureInput: {},
   ClickedHow: {},
   ClickedCloseHow: {},
@@ -46,6 +49,7 @@ export const Message = defineMessageUnion({
   ClickedCancelCountdown: {},
   TickedCountdown: {},
   CompletedCaptureDraft: {
+    captureInput: Schema.optional(CapturedSourceKind),
     seq: Schema.Number,
     station: StationLiteral,
     imageDataUrl: Schema.String,
@@ -77,6 +81,7 @@ export const Message = defineMessageUnion({
   ClickedRetryCapture: { photoId: Schema.String },
   ClickedConflictCapture: { photoId: Schema.String },
   ClickedRegisterArtistStation: {},
+  ClickedPrepareArtist: {photoId: Schema.String},
   ClickedProcessPrint: { photoId: Schema.String },
   ClickedToggleConsumer: {},
   ClickedApprovePhoto: { photoId: Schema.String, station: StationLiteral },

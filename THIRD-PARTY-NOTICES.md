@@ -23,3 +23,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Scenic replay originals
+
+The six MP4 loops and their JPEG posters in `browser/public/scenery/` were rendered for FRAME from CC0 HDR panoramas by Poly Haven contributors. Camera sources, author credits and processing steps are documented in [Camera inputs](docs/CAMERA-SOURCES.md). The [source manifest](provenance/scenic-sources.json) identifies the exact original downloads. [Poly Haven licence](https://polyhaven.com/license).

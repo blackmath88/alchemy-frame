@@ -21,17 +21,18 @@ import { type Photo, type Action, type Album, type Input } from './domain.ts'
 import { Message } from './message.ts'
 import {
   ComposerConfig,
+  CapturedSourceKind,
   RoleLiteral,
   StationLiteral,
   configSignature,
   type AlbumSnapshot,
   type PhotoRecord,
 } from './model.ts'
+import { CaptureInput, ScenicId, captureInputLayer, mountScenicReplay, type BoothInput } from './cameraSources.ts'
 import { renderQrDataUrl } from './qr.ts'
 import { exportOriginal } from './storage.ts'
 import {
   attachWebcamToVideo,
-  captureWebcamPngBase64,
   detachWebcamFromVideo,
   startWebcam,
   decodeDraft,
@@ -65,6 +66,7 @@ export function albumToSnapshot(album: Album, scope: string): AlbumSnapshot {
     const claimUrl = '?' + params.toString()
     return {
       id: p.id,
+      captureInput: p.captureInput,
       station: p.station,
       seq: p.seq,
       ...(p.original
@@ -106,6 +108,7 @@ const BrowserActionSchema = Schema.Literals([
   'capture',
   'retry',
   'conflict',
+  'prepare-review',
   'process',
   'approve',
   'withdraw',
@@ -137,6 +140,15 @@ export const AttachFixturePreview = Mount.define('AttachFixturePreview', {
     }
     return Message.CompletedAttachWebcamPreview()
   }),
+})
+
+export const AttachScenicPreview = Mount.define('AttachScenicPreview', {
+  args: { source: ScenicId },
+  messages: [Message.CompletedAttachWebcamPreview],
+  execute: ({ element, source }) => Effect.acquireRelease(
+    Effect.sync(() => mountScenicReplay(element, source)),
+    release => Effect.sync(release),
+  ).pipe(Effect.as(Message.CompletedAttachWebcamPreview())),
 })
 
 export const AttachWebcamPreview = Mount.define('AttachWebcamPreview', {
@@ -208,32 +220,37 @@ export const CaptureDraftPhoto = Command.define('CaptureDraftPhoto', {
     station: StationLiteral,
     seq: Schema.Number,
     useWebcam: Schema.Boolean,
+    scenic: Schema.optional(ScenicId),
   },
   messages: [Message.CompletedCaptureDraft, Message.FailedCaptureDraft],
-  execute: ({ station, seq, useWebcam }) =>
-    Effect.tryPromise({
-      try: async () => {
-        const base64 = useWebcam
-          ? await captureWebcamPngBase64()
-          : document.querySelector<HTMLImageElement>('.fixture-feed img')?.src.split(',')[1] || fixturePng(station, seq)
-        if (!base64) throw Error('Camera could not capture a PNG frame')
-        const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
-        return Message.CompletedCaptureDraft({
-          seq,
-          station,
-          imageDataUrl: 'data:image/png;base64,' + base64,
-          digest: await sha256Hex(bytes),
-          maybeWebcamPngBase64: Option.some(base64),
-        })
-      },
-      catch: error =>
-        Message.FailedCaptureDraft({ error: toErrorMessage(error) }),
-    }).pipe(Effect.catch(msg => Effect.succeed(msg))),
+  execute: ({ station, seq, useWebcam, scenic }) => {
+    const input: BoothInput = useWebcam ? {kind:'local-webcam'}
+      : scenic ? {kind:'local-replay', source:scenic} : {kind:'generated'}
+    return Effect.gen(function* () {
+      const camera = yield* CaptureInput
+      const png = yield* camera.framePng
+      const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0))
+      const digest = yield* Effect.tryPromise({
+        try: () => sha256Hex(bytes),
+        catch: error => ({reason: toErrorMessage(error)}),
+      })
+      return Message.CompletedCaptureDraft({
+        seq, station, digest,
+        captureInput: input.kind === 'local-webcam' ? 'webcam' : input.kind,
+        imageDataUrl: 'data:image/png;base64,' + png,
+        maybeWebcamPngBase64: Option.some(png),
+      })
+    }).pipe(
+      Effect.provide(captureInputLayer(input)),
+      Effect.catch(error => Effect.succeed(Message.FailedCaptureDraft({error: error.reason}))),
+    )
+  },
 })
 
 export const AccessBrowserAlbum = Command.define('AccessBrowserAlbum', {
   args: {
     attempt: Schema.optional(Schema.Number),
+    captureInput: Schema.optional(CapturedSourceKind),
     scope: Schema.String,
     persistent: Schema.Boolean,
     action: BrowserActionSchema,
@@ -247,6 +264,7 @@ export const AccessBrowserAlbum = Command.define('AccessBrowserAlbum', {
   messages: [Message.SucceededLoadAlbum, Message.FailedLoadAlbum],
   execute: ({
     attempt,
+    captureInput,
     scope,
     persistent,
     action,
@@ -266,6 +284,7 @@ export const AccessBrowserAlbum = Command.define('AccessBrowserAlbum', {
             ? undefined
             : {
                 action: action as Action,
+                captureInput,
                 ...(pngBase64
                   ? { original: await decodeDraft(pngBase64) }
                   : {}),
@@ -420,6 +439,7 @@ export const RefreshCompanionAlbum = Command.define('RefreshCompanionAlbum', {
 export const CaptureCompanionPhoto = Command.define('CaptureCompanionPhoto', {
   args: {
     attempt: Schema.optional(Schema.Number),
+    captureInput: Schema.optional(CapturedSourceKind),
     event: Schema.Literals(['birthday', 'festival']),
     station: StationLiteral,
     photoId: Schema.String,
@@ -427,7 +447,7 @@ export const CaptureCompanionPhoto = Command.define('CaptureCompanionPhoto', {
     maybePngBase64: Schema.Option(Schema.String),
   },
   messages: [Message.SucceededLoadAlbum, Message.FailedLoadAlbum],
-  execute: ({ attempt, event, station, photoId, conflict, maybePngBase64 }) =>
+  execute: ({ attempt, captureInput, event, station, photoId, conflict, maybePngBase64 }) =>
     Effect.tryPromise({
       try: async () => {
         const pngBase64 = Option.getOrUndefined(maybePngBase64)
@@ -437,7 +457,7 @@ export const CaptureCompanionPhoto = Command.define('CaptureCompanionPhoto', {
           event,
           station,
           ...(photoId ? { photoId } : {}),
-          ...(pngBase64 ? { pngBase64 } : {}),
+          ...(pngBase64 ? { pngBase64, captureInput } : {}),
           conflict,
         })
         return Message.SucceededLoadAlbum({

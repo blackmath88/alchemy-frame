@@ -11,7 +11,7 @@ import {
 } from 'foldkit/scene'
 import test from 'node:test'
 
-import { AttachFixturePreview, AccessBrowserAlbum, CaptureDraftPhoto } from '../src/frame/command.ts'
+import { AttachScenicPreview, AccessBrowserAlbum, CaptureDraftPhoto } from '../src/frame/command.ts'
 import {
   Message,
   createInitialModel,
@@ -27,14 +27,14 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
   scene(
     { update, view },
     given(initial),
-    Mount.resolve(AttachFixturePreview, Message.CompletedAttachWebcamPreview()),
+    Mount.resolve(AttachScenicPreview, Message.CompletedAttachWebcamPreview()),
     // Default landing is an uncluttered photo booth — zero engineering admin chrome
     expect(text('FRAME')).toExist(),
     expect(text('Leni’s Birthday')).toExist(),
     expect(role('button', { name: 'Take photo' })).toExist(),
     expect(role('button', { name: 'Instant' })).toExist(),
     expect(role('button', { name: '3s' })).toExist(),
-    expect(role('button', { name: 'Open operator workspace' })).toExist(),
+    expect(role('link', { name: 'Event setup' })).toExist(),
     expect(text('Infrastructure Composer')).toBeAbsent(),
     expect(text('BROWSER ONLY · MEMORY')).toBeAbsent(),
     // Trigger 3s countdown and cancel cleanly
@@ -57,7 +57,7 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
     ),
     expect(role('button', { name: 'Retake' })).toExist(),
     expect(role('button', { name: 'Save' })).toExist(),
-    Mount.expectEnded(AttachFixturePreview),
+    Mount.expectEnded(AttachScenicPreview),
     // Commit original -> reveals Saved status, Digital queue off, Get Photo (QR), and Download
     click(role('button', { name: 'Save' })),
     Command.resolve(
@@ -93,11 +93,9 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
     expect(text('Digital queue off')).toExist(),
     expect(role('button', { name: 'Get photo' })).toExist(),
     expect(role('link', { name: 'Download' })).toExist(),
-    // Deliberate Operator button opens Event & Operations with Back to Booth
-    click(role('button', { name: 'Open operator workspace' })),
-    expect(role('button', { name: '← Back to Booth' })).toExist(),
-    expect(role('button', { name: 'Event & Operations' })).toExist(),
-    expect(role('button', { name: 'Infrastructure & Research' })).toExist(),
+    // Event-level navigation stays outside the working booth.
+    expect(role('link', {name:'Album'})).toExist(),
+    expect(role('link', {name:'← All worlds'})).toExist(),
   )
 })
 
@@ -143,23 +141,15 @@ test('Foldkit scene: Infrastructure & Research renders interactive SVG Resource 
   )
 })
 
-test('Foldkit scene: Operator Event & Operations renders 5-Station Festival Map, Moderation Desk, and QR Claim Verification', () => {
-  const initial = createInitialModel(
-    parseInitialRoute('?mode=festival&view=operator'),
-  )
-
-  scene(
-    { update, view },
-    given(initial),
-    expect(text('5-Station Festival Grounds Map')).toExist(),
-    expect(text('St A')).toExist(),
-    expect(text('St E')).toExist(),
-    expect(text('Artist Lounge')).toExist(),
-    expect(text('Stage Moderation Desk')).toExist(),
-    expect(text('QR Claim Verification')).toExist(),
-    // Return to Booth switches seamlessly back to Guest Photo Booth
-    click(role('button', { name: '← Back to Booth' })),
-    Mount.resolve(AttachFixturePreview, Message.CompletedAttachWebcamPreview()),
-    expect(role('button', { name: 'Take photo' })).toExist(),
+test('Foldkit scene: festival overview exposes all five stations, artist review, stage, visitor and print desk', () => {
+  const initial = createInitialModel(parseInitialRoute('?mode=festival'))
+  scene({update,view},given(initial),
+    expect(role('heading', {name:'Festival overview'})).toExist(),
+    expect(role('link', {name:'Open station A'})).toExist(),
+    expect(role('link', {name:'Open station E'})).toExist(),
+    expect(role('button', {name:'Register artist booth'})).toExist(),
+    expect(role('link', {name:'Visitor website'})).toExist(),
+    expect(role('link', {name:'Printing'})).toExist(),
+    expect(role('button', {name:'Take photo'})).toBeAbsent(),
   )
 })

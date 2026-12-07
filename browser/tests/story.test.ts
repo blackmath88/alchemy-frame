@@ -393,7 +393,7 @@ test('Foldkit story: festival map projection reflects 5 stations and SVG QR gene
 })
 
 test('only the current save attempt can acknowledge the exact draft record', () => {
-  const start = createInitialModel(parseInitialRoute('?mode=festival'))
+  const start = createInitialModel(parseInitialRoute('?mode=festival&view=booth&station=A'))
   const draft = update(
     start,
     Message.CompletedCaptureDraft({

@@ -162,6 +162,7 @@ export function createCompanionRuntime({
       stationA: `http://127.0.0.1:${browserPort}/?mode=festival&view=booth&station=A`,
       stationB: `http://127.0.0.1:${browserPort}/?mode=festival&view=booth&station=B`,
       stage: `http://127.0.0.1:${browserPort}/?mode=festival&view=stage`,
+      visitor: `http://127.0.0.1:${port}/?mode=festival&view=claim&delivery=companion`,
       composer: `http://127.0.0.1:${browserPort}/?mode=festival&view=composer`,
     }),
     rebindAfterApply: (cfg, applied) =>
@@ -220,6 +221,7 @@ export async function main() {
       grant(event, 'station', station)
     grant(event, 'operator')
     grant(event, 'display')
+    links.push(event + ' visitor ' + origin + '/?mode=' + event + '&view=claim&delivery=companion')
   }
   function grant(event, role, station) {
     const key = randomBytes(32).toString('base64url')
