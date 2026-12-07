@@ -266,6 +266,12 @@ export async function main() {
     scopeLookup,
   })
 
+  if (process.env.FRAME_BIRTHDAY_AUTH_STUDY === '1') {
+    const { createAccountStudy } = await import('./auth-study/study.mjs')
+    runtime.accountStudy = await createAccountStudy(origin, event =>
+      Boolean(catalog.db.prepare('SELECT 1 FROM birthday_events WHERE id=?').get(event)))
+  }
+
   const server = HttpServer.serve(application(catalog, origin, runtime)).pipe(
     Layer.provide(
       NodeHttpServer.layer(

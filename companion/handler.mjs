@@ -19,7 +19,7 @@ import { originalMetadata } from './catalog.mjs'
 import { runFiveAxisComparison } from './comparison.mjs'
 import { ippGetPrinterAttributes, ippPrintJob, ippValidateJob } from './ipp.mjs'
 import { nasFixture, usbFixture } from './mount-contract.mjs'
-import { birthdayRoutes } from './parties.mjs'
+import { birthdayRoutes, boundedBytes } from './parties.mjs'
 import { syntheticPng } from './png.mjs'
 import { normalizeStackConfig } from './workspace.mjs'
 
@@ -218,6 +218,18 @@ export function application(catalog, origin, runtime) {
         }
       }
 
+      if (url.pathname.startsWith('/api/frame/account-study/')) {
+        if (!runtime?.accountStudy) return json({ code: 'StudyDisabled' }, 404)
+        const principal = catalog.scopes.get(secret)
+        const body = ['GET', 'HEAD'].includes(req.method) ? undefined :
+          yield* boundedBytes(req, 16_384).pipe(Effect.catch(() => Effect.succeed(null)))
+        if (body === null) return json({ code: 'TooLarge' }, 413)
+        const web = new Request(url, { method: req.method, headers: req.headers, body })
+        const response = yield* Effect.promise(() => runtime.accountStudy(web,
+          principal?.event === 'birthday' && principal.role === 'operator'))
+        response.headers.set('cache-control', 'no-store')
+        return HttpServerResponse.fromWeb(response)
+      }
       if (parties && parts[0] === 'api' && parts[1] === 'frame' && parts[2] === 'parties')
         return yield* parties({ req, parts, secret, headers, json })
 
