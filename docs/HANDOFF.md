@@ -73,6 +73,7 @@ The offline edition runs in a single browser profile. The local companion suppli
 ## Birthday parties
 
 The [Birthday integration notes](BIRTHDAY-PARTIES.md) describe the new recipe, mobile invitation, approved wall, family archive and optional local Better Auth service. The existing Birthday event remains the default album. The [built-app receipt](evidence/birthday-party/receipt.json) records exact original and decorated output digests, native plan rows and tested viewport widths. Guest capture used Chromium’s generated device. Printing stopped at the system print boundary. Phone reachability and persistent cross-device accounts remain open.
+
 ## Festival grounds, monitor wall and embedded application
 
 The Birthday and Lakeside share a FRAME viewport with its own navigation, standalone link and application fullscreen control. The Lab comparison below it follows the selected original through Capture, Save, Process and Deliver. Select one of six scaling dimensions to compare the two compositions and open the corresponding row of the existing five-axis engineering comparison. An operation receipt appears on a step only when its operation and photograph match. The architectural examples and recorded engineering comparison have separate labels.
@@ -83,3 +84,8 @@ The [browser receipt](evidence/lab-shell/browser-receipt.json) and [Playwright c
 
 Reproduce with the pinned dependency trees, `npm ci` in the repository root, and `npm run build`. Serve `browser/dist` on loopback, set `FRAME_ACCEPTANCE_URL` to that URL and run `node docs/evidence/lab-shell/check.mjs`.
 
+## Optional festival publication and AV research
+
+The website and mobile web app read the same approved feed. Local Chromium contexts verified publication and withdrawal, scoped access, original and festival-edition downloads, a shirt preview and a synthetic receipt. A separate static run exercised ticket-bound guest intake, explicit review, a website-only second event and the proposed venue network. [Services and integration seams](AV-FESTIVAL-INTEGRATION.md) · [Browser receipt](evidence/festival-publication/receipt.json)
+
+The Bitfocus 5.1.4 study generated a Distilled reader from the official local router's schema and exercised scoped reads against that router. Its inventory entry is synthetic. OBS evidence covers an authenticated protocol fixture. A separate native Alchemy display resource demonstrated create, no-op, configuration update, drift repair and release of a local descriptor. [AV research and boundaries](AV-RESEARCH.md)

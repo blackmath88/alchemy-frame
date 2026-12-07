@@ -42,7 +42,11 @@
     "birthday-recurring-albums",
     "birthday-client-side-decorations",
     "birthday-recipe-native-plan",
-    "birthday-optional-local-session-study"
+    "birthday-optional-local-session-study",
+    "festival-approved-publication",
+    "browser-ticket-guest-contribution",
+    "approved-festival-overlay-download",
+    "synthetic-festival-merchandise-receipt"
   ],
   "scaling": {
     "volume": "station grants A-E within shared topology (0 workflow diff lines)",
@@ -83,7 +87,8 @@
     "evidence/v2/frame-v2-comparison.json",
     "evidence/v2/lifecycle-receipt.json",
     "evidence/v2/browser-original.json",
-    "evidence/v2/birthday-to-festival.json"
+    "evidence/v2/birthday-to-festival.json",
+    "docs/evidence/festival-publication/receipt.json"
   ],
   "limitations": [
     "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
