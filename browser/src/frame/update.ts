@@ -1,5 +1,5 @@
-import { Array, Option } from 'effect'
-import type { Update } from 'foldkit'
+import { Array, Effect, Option } from 'effect'
+import { Command, type Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
 import {
@@ -51,6 +51,8 @@ import { ReadCampaignCounts } from './campaign.ts'
 import { activationScope, activations, tenantOf } from './worlds.ts'
 
 export interface InitialRouteOptions {
+  readonly applicationOnly?: boolean
+  readonly festivalPerspective?: Model['festivalPerspective']
   readonly labHost?: boolean
   readonly kiosk?: boolean
   readonly companionDelivery?: boolean
@@ -112,6 +114,8 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
 
   return {
     surface,
+    applicationOnly: params.get('shell') === 'application',
+    festivalPerspective: params.get('perspective') === 'wall' ? 'wall' : 'grounds',
     kiosk: viewParam === 'kiosk' || params.get('kiosk') === '1',
     companionDelivery: surface === 'claim' && params.get('delivery') === 'companion',
     companionRoute: params.get('host') === 'companion',
@@ -133,6 +137,10 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     : RuntimeBackend.BrowserMemory()
   return {
     surface: options.surface ?? 'product',
+    applicationOnly: options.applicationOnly ?? false,
+    applicationExpanded: false,
+    festivalPerspective: options.festivalPerspective ?? 'grounds',
+    scalingDimension: 'volume',
     labHost: options.labHost ?? false,
     kiosk: options.kiosk ?? false,
     companionDelivery: options.companionDelivery ?? false,
@@ -231,8 +239,32 @@ export const initFor = (options: InitialRouteOptions) => (): Update.Return<Model
 
 export type UpdateReturn = Update.Return<Model, Message>
 
+const ToggleApplicationFullscreen = Command.define('ToggleApplicationFullscreen', {
+  messages: [Message.CompletedDisplayAction, Message.ExpandedApplicationWindow],
+  execute: Effect.tryPromise({
+    try: async () => {
+      const viewport = document.getElementById('frame-application')
+      if (!viewport || !document.fullscreenEnabled) return Message.ExpandedApplicationWindow()
+      if (document.fullscreenElement === viewport) {
+        await document.exitFullscreen()
+      } else {
+        await viewport.requestFullscreen()
+      }
+      return Message.CompletedDisplayAction()
+    },
+    catch: () => Message.ExpandedApplicationWindow(),
+  }).pipe(Effect.catch(message => Effect.succeed(message))),
+})
+
 export const update = (model: Model, message: Message): UpdateReturn =>
   Message.match<UpdateReturn>(message, {
+    RequestedApplicationFullscreen: () => model.applicationExpanded
+      ? {model: modifyFields(model, {applicationExpanded: () => false})}
+      : {model, commands: [ToggleApplicationFullscreen()]},
+    ExpandedApplicationWindow: () => ({model: modifyFields(model, {applicationExpanded: () => true})}),
+    DismissedApplicationWindow: () => ({model: modifyFields(model, {applicationExpanded: () => false})}),
+    CompletedAttachMonitor: () => ({model}),
+    SelectedScalingDimension: ({dimension}) => ({model: modifyFields(model, {scalingDimension: () => dimension})}),
     RequestedBoothFullscreen: () => ({model, commands: [ToggleBoothFullscreen()]}),
     RequestedPrintDialog: () => model.boothStage._tag === 'ReviewSaved' ? {model, commands: [OpenPrintDialog()]} : {model},
     CompletedDisplayAction: () => ({model}),
@@ -250,6 +282,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       const selectedStation = principal?.station ?? route.selectedStation
       const clear = surface === 'claim' || surface === 'stage' || model.surface === 'claim' || model.surface === 'stage'
       const next: Model = {...model, surface, selectedStation,
+        festivalPerspective: route.festivalPerspective ?? 'grounds',
+        applicationOnly: route.applicationOnly ?? false,
         role: principal ? model.role : route.role,
         workspaceMode: principal?.role === 'station' ? WorkspaceMode.GuestBooth() : route.workspaceMode,
         kiosk: route.kiosk ?? false, companionDelivery: route.companionDelivery ?? false,

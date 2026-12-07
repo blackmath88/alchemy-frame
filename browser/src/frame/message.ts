@@ -10,6 +10,7 @@ import {
   ComposerConfig,
   CountdownMode,
   FiveAxisRow,
+  ScalingDimension,
   PlanPreview,
   RoleLiteral,
   StationLiteral,
@@ -21,6 +22,11 @@ import {
 // MESSAGE
 
 export const Message = defineMessageUnion({
+  RequestedApplicationFullscreen: {},
+  ExpandedApplicationWindow: {},
+  DismissedApplicationWindow: {},
+  SelectedScalingDimension: { dimension: ScalingDimension },
+  CompletedAttachMonitor: {},
   RequestedBoothFullscreen: {},
   RequestedPrintDialog: {},
   CompletedDisplayAction: {},

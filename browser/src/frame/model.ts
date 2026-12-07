@@ -22,6 +22,8 @@ export const CountdownMode = defineTaggedUnion({
 })
 export type CountdownMode = typeof CountdownMode.Type
 
+export const FestivalPerspective = Schema.Literals(['grounds', 'wall'])
+export const ScalingDimension = Schema.Literals(['volume', 'shape', 'connectivity', 'time', 'governance', 'lifecycle'])
 export const StationLiteral = Schema.Literals(['A', 'B', 'C', 'D', 'E'])
 export type StationId = typeof StationLiteral.Type
 
@@ -247,6 +249,10 @@ export const Model = Schema.Struct({
   surface: Schema.Literals(['landing', 'product', 'how', 'central', 'stage', 'claim', 'overview', 'setup', 'album', 'printing']),
   kiosk: Schema.Boolean,
   labHost: Schema.Boolean,
+  applicationOnly: Schema.Boolean,
+  applicationExpanded: Schema.Boolean,
+  festivalPerspective: FestivalPerspective,
+  scalingDimension: ScalingDimension,
   companionDelivery: Schema.Boolean,
   companionRoute: Schema.Boolean,
   previewStation: Schema.Option(StationLiteral),
