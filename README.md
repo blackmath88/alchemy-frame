@@ -2,7 +2,7 @@
 
 Infrastructure for experiences.
 
-A standalone, local-first photo experience built with **Effect + Foldkit + native Alchemy** that scales from a fictional birthday to a five-station festival without rewriting the core capture workflow. Global · Cola Coca is a fictional campaign concept, not an operating global service.
+One application. Three worlds. **The Birthday** is a private photo booth with a persistent album. **Lakeside Festival** adds five camera stations, a shared catalog, moderation, a public stage and optional digital printing. **Cola Coca Global Campaign** runs three fictional activations on one device. Each world has a **How it works** view with its workflow, resources and evidence.
 
 ## Quick Start (Offline Static Browser Build)
 
@@ -39,17 +39,13 @@ Or start only the standalone companion in a separate terminal:
 FRAME_ROOT="$(mktemp -d)" npm run companion
 ```
 
-When using the Foldkit UI on `http://127.0.0.1:41820/`, click **Connect local companion** in the runtime boundary banner to switch explicitly from browser-only storage (Memory / IndexedDB) to the live companion (SQLite + filesystem + native Alchemy). Browser and companion state are strictly separate — there is no implicit migration.
+## Run the festival with independent clients
 
-## Launching Two Independent Clients (Birthday → Festival)
+Build the browser bundle first. The companion prints the path to a private client file. Open its Foldkit links in separate browser profiles for station A, station B, the operator and the stage. These links use the companion port and supply a rotating grant. Each tab adopts its server-issued identity. The station saves originals, the operator moderates, and the stage refreshes its approved feed. A visitor can use a scoped claim until expiry or revocation. Browser-only routes open separate synthetic workspaces.
 
-With `npm run start:local` running, open two independent browser windows or tabs side-by-side:
-- Station A capture booth: `http://127.0.0.1:41820/?mode=festival&view=booth&station=A`
-- Station B capture booth: `http://127.0.0.1:41820/?mode=festival&view=booth&station=B`
-- Festival Stage & Moderation: `http://127.0.0.1:41820/?mode=festival&view=stage`
-- Infrastructure Composer: `http://127.0.0.1:41820/?mode=festival&view=composer`
+## Reproduce the browser checks
 
-The companion also prints private rotating bearer links at `http://127.0.0.1:41819/<event>/<role>#<grant>` for standalone scoped clients. Visitor QR claims survive SQLite restarts until expiry (5 minutes) or operator revocation; station/operator/display grants rotate on restart.
+With Chrome installed, run `npm ci` in the repository root for the pinned Playwright driver. After `npm run build`, run `node scripts/runtime-browser-check.mjs` for the independent clients, generated video, quota failure and grant rotation. With the local UI running, `npm run test:originals` checks a full browser restart and download. `node scripts/check-worlds.mjs` exercises all worlds and writes desktop and mobile screenshots. Set `FRAME_ACCEPTANCE_URL` to select another loopback UI.
 
 ## Surfaces & Capabilities (V2)
 
@@ -60,7 +56,7 @@ The companion also prints private rotating bearer links at `http://127.0.0.1:418
 | Stage & Moderation | Interactive 5-Station Festival Map SVG (`A–E`), artist lounge registration, stage display gallery, operator approve/withdraw, claim revoke/expire, print spool queue | Synthetic browser roles vs companion bearer grants clearly badged |
 | QR Claim & Retrieval | SVG QR code + scoped claim link returning exact byte-for-byte original PNG/BMP, expiry/revocation/cross-event refusal | Loopback / same-profile only; not reachable from external LAN phones |
 | Album & Receipts | Plan vs Runtime vs Receipt discrepancy inspector, paired 5-axis Manual Effect vs Native Alchemy comparison (`0` workflow diff lines), sanitized V1 + V2 evidence links | V1 evidence files remain immutable |
-| Global · Cola Coca | Music, sports, and retail campaign recipes | Concept only — not an operating service |
+| Global · Cola Coca | Music, Sports and Retail albums, activation review, atomic count projections and central overview | One browser profile. Regional IAM and distributed services are design studies |
 
 ## Evidence & Documentation
 

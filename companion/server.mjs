@@ -1,7 +1,7 @@
 import { Effect, Layer, Scope } from 'effect'
 import * as HttpServer from 'effect/http/HttpServer'
 import { randomBytes } from 'node:crypto'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { resolve, join, dirname } from 'node:path'
@@ -42,7 +42,10 @@ export function createCompanionRuntime({
   let ippHandle = null
   let ippScope = null
   const receipts = [
-    `alchemy.apply · initial ${activeConfig.profile}/${activeConfig.printCapability} · ops:[${initialApplied.operations.join(',') || 'noop'}]`,
+    {
+      event: activeConfig.profile,
+      line: `alchemy.apply · initial ${activeConfig.profile}/${activeConfig.printCapability} · ops:[${initialApplied.operations.join(',') || 'noop'}]`,
+    },
   ]
   const seqCounters = new Map()
   const latestClaims = new Map()
@@ -104,27 +107,57 @@ export function createCompanionRuntime({
           },
     getScopeKey: (event, role, station) =>
       scopeLookup.get(`${event}:${role}:${station ?? ''}`),
+    rotateGrant: (event, role, station) => {
+      const slot = event + ':' + role + ':' + (station ?? '')
+      const former = scopeLookup.get(slot)
+      const principal = catalog.scopes.get(former)
+      if (!principal) throw Error('missing')
+      const key = randomBytes(32).toString('base64url')
+      catalog.scopes.delete(former)
+      catalog.scopes.set(key, principal)
+      scopeLookup.set(slot, key)
+      return key
+    },
     nextSeq: (event, station) => {
       const key = `${event}:${station}`
-      const next = (seqCounters.get(key) ?? 0) + 1
+      const last = catalog
+        .listPhotos(event, station)
+        .reduce(
+          (n, row) => Math.max(n, Number(/_(\d+)$/.exec(row.id)?.[1]) || 0),
+          0,
+        )
+      const next = Math.max(last, seqCounters.get(key) ?? 0) + 1
       seqCounters.set(key, next)
       return next
     },
     recordClaim: (event, station, photoId, claim) => {
       latestClaims.set(`${event}:${station}:${photoId}`, claim)
     },
-    getLatestClaim: (event, station, photoId) =>
-      latestClaims.get(`${event}:${station}:${photoId}`) ?? null,
+    getLatestClaim: (event, station, photoId) => {
+      const claim = latestClaims.get(`${event}:${station}:${photoId}`)
+      if (!claim) return null
+      const expires = catalog.claimExpiry(event, claim.token)
+      return expires > catalog.clock() ? { ...claim, expires } : null
+    },
     recordPrintReceipt: (event, station, photoId, receipt) => {
       printReceipts.set(`${event}:${station}:${photoId}`, receipt)
     },
     getPrintReceipt: (event, station, photoId) =>
       printReceipts.get(`${event}:${station}:${photoId}`) ?? null,
-    addReceipt: line => {
-      receipts.unshift(line)
+    addReceipt: (line, event = activeConfig.profile, station) => {
+      receipts.unshift({ line, event, station })
       if (receipts.length > 60) receipts.length = 60
     },
-    getReceipts: () => [...receipts],
+    getReceipts: principal =>
+      receipts
+        .filter(
+          r =>
+            r.event === principal.event &&
+            (principal.role === 'operator' ||
+              (principal.role === 'station' &&
+                r.station === principal.station)),
+        )
+        .map(r => r.line),
     getPublicLinkHints: () => ({
       stationA: `http://127.0.0.1:${browserPort}/?mode=festival&view=booth&station=A`,
       stationB: `http://127.0.0.1:${browserPort}/?mode=festival&view=booth&station=B`,
@@ -162,10 +195,10 @@ export async function main() {
   const port = parseLoopbackPort(process.env.FRAME_PORT, 41819)
   const browserPort = parseLoopbackPort(process.env.FRAME_BROWSER_PORT, 41820)
   const initialConfig = normalizeStackConfig({
-    profile: 'festival',
+    profile: process.env.FRAME_PROFILE === 'birthday' ? 'birthday' : 'festival',
     printCapability: 'file-spool',
     qrClaim: true,
-    stationCount: 5,
+    stationCount: process.env.FRAME_PROFILE === 'birthday' ? 1 : 5,
     storageBackend: 'local-filesystem',
   })
 
@@ -192,6 +225,25 @@ export async function main() {
     const key = randomBytes(32).toString('base64url')
     scopes.set(key, { event, role, station })
     scopeLookup.set(`${event}:${role}:${station ?? ''}`, key)
+    const view =
+      role === 'station' ? 'booth' : role === 'display' ? 'stage' : 'operator'
+    links.push(
+      event +
+        ' ' +
+        role +
+        ' ' +
+        (station ?? '') +
+        ' ' +
+        origin +
+        '/?mode=' +
+        event +
+        '&host=companion&view=' +
+        view +
+        '&station=' +
+        (station ?? 'A') +
+        '#grant=' +
+        key,
+    )
     links.push(
       [
         event,
@@ -225,7 +277,13 @@ export async function main() {
               browserPort + ')',
             )
             console.log('Local operator links (private). Data directory:', root)
-            console.log(links.join('\n'))
+            const privateDirectory = mkdtempSync(join(root, 'clients-'))
+            const clientFile = join(privateDirectory, 'links.txt')
+            writeFileSync(clientFile, links.join('\n'), {
+              mode: 0o600,
+              flag: 'wx',
+            })
+            console.log('Private client links:', clientFile)
           })
           return listener
         },

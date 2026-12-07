@@ -585,6 +585,8 @@ button:disabled {
 }
 
 .filmstrip {
+  max-width: min(100%, 32vw);
+  overflow-x: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -596,6 +598,7 @@ button:disabled {
 }
 
 .filmstrip-thumb {
+  flex-shrink: 0;
   padding: 2px;
   background: var(--surface);
   border: 1px solid var(--line-strong);

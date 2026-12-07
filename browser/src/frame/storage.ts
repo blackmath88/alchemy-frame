@@ -44,9 +44,10 @@ export async function transact(
     let next: Album
     request.onsuccess = () => {
       try {
+        const upgrade = request.result?.version !== 2
         const album = checked(request.result ?? fresh())
         next = change ? change(album) : album
-        if (change || !request.result) {
+        if (change || upgrade) {
           store.put(next, key)
           if (tenants.some(tenant => activationScope(tenant) === key)) {
             store.put({ saved: next.photos.length, approved: next.photos.filter(photo => photo.approved).length, exampleSeq: next.photos.filter(photo => photo.approved).at(-1)?.seq ?? 0 }, ['counts', key])
@@ -61,4 +62,35 @@ export async function transact(
     tx.onabort = () => reject(tx.error ?? Error('Storage write aborted'))
     tx.onerror = () => reject(tx.error)
   })
+}
+
+export async function exportOriginal(photoId: string, imageDataUrl: string) {
+  const picker = (
+    window as Window & {
+      showDirectoryPicker?: (options: {
+        mode: string
+      }) => Promise<FileSystemDirectoryHandle>
+    }
+  ).showDirectoryPicker
+  if (!picker)
+    throw Error('Folder selection unavailable in this browser. Use Download.')
+  const folder = await picker.call(window, { mode: 'readwrite' })
+  const match = /^data:image\/(png|bmp);base64,(.+)$/.exec(imageDataUrl)
+  if (!match) throw Error('Original unavailable for export')
+  const filename =
+    photoId.replace(/[^a-zA-Z0-9_.-]/g, '_') +
+    '-' +
+    crypto.randomUUID() +
+    '.' +
+    match[1]
+  const file = await folder.getFileHandle(filename, { create: true })
+  const writer = await file.createWritable()
+  try {
+    await writer.write(Uint8Array.from(atob(match[2]!), c => c.charCodeAt(0)))
+    await writer.close()
+  } catch (error) {
+    await writer.abort().catch(() => undefined)
+    throw error
+  }
+  return filename
 }

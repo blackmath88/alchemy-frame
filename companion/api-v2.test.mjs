@@ -56,12 +56,22 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
   })
   const handler = toWebHandler(application(catalog, origin, runtime))
 
-  const api = async (path, method = 'GET', body) => {
+  const api = async (
+    path,
+    method = 'GET',
+    body,
+    key = ['/api/frame/capture', '/api/frame/print'].includes(path)
+      ? 'k-festival-station-E'
+      : 'k-festival-operator',
+  ) => {
     const res = await handler(
       new Request(new URL(path, origin), {
         method,
         body: body ? JSON.stringify(body) : undefined,
-        headers: body ? { 'content-type': 'application/json' } : {},
+        headers: {
+          authorization: 'Bearer ' + key,
+          ...(body ? { 'content-type': 'application/json' } : {}),
+        },
       }),
     )
     return { status: res.status, data: await res.json() }
@@ -86,6 +96,106 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
     const pngBytes = Buffer.from(await originalRes.arrayBuffer())
     assert.equal(pngBytes[0], 0x89)
     assert.equal(pngBytes[1], 0x50) // PNG header
+
+    const capture = {
+      event: 'festival',
+      station: 'E',
+      photoId: cap.data.photoId,
+      pngBase64: pngBytes.toString('base64'),
+    }
+    assert.equal(
+      (await api('/api/frame/capture', 'POST', capture)).data.digest,
+      cap.data.digest,
+    )
+    for (const key of [
+      '',
+      'revoked',
+      'k-festival-station-A',
+      'k-birthday-station-A',
+      'k-festival-display',
+    ]) {
+      assert.equal(
+        (await api('/api/frame/capture', 'POST', capture, key)).status,
+        403,
+      )
+      const photo = await handler(
+        new Request(new URL(cap.data.previewUrl, origin), {
+          headers: { authorization: 'Bearer ' + key },
+        }),
+      )
+      assert.ok([403, 404].includes(photo.status))
+    }
+    const station = 'k-festival-station-A'
+    const read = (path, key) => api(path, 'GET', undefined, key)
+    assert.deepEqual(
+      (await read('/api/frame/state?event=festival', station)).data.photos,
+      [],
+    )
+    assert.equal(
+      (await read('/api/frame/state?event=birthday', station)).status,
+      403,
+    )
+    assert.equal(
+      (await read('/api/frame/state?event=festival', 'k-festival-operator'))
+        .data.photos.length,
+      1,
+    )
+    assert.equal(
+      (
+        await api(
+          '/api/frame/moderate',
+          'POST',
+          { ...capture, approved: true },
+          station,
+        )
+      ).status,
+      403,
+    )
+    assert.equal(
+      (
+        await api(
+          '/api/frame/alchemy/release',
+          'POST',
+          { role: 'operator' },
+          station,
+        )
+      ).status,
+      403,
+    )
+    assert.equal(
+      (
+        await api('/api/frame/alchemy/plan', 'POST', {
+          profile: 'birthday',
+          printCapability: 'none',
+        })
+      ).status,
+      403,
+    )
+    const rotation = { event: 'festival', role: 'station', station: 'A' }
+    assert.equal(
+      (await api('/api/frame/rotate-grant', 'POST', rotation, station)).status,
+      403,
+    )
+    const rotated = await api('/api/frame/rotate-grant', 'POST', rotation)
+    assert.equal(rotated.status, 200)
+    assert.equal(
+      (await read('/api/frame/state?event=festival', rotated.data.grant))
+        .status,
+      200,
+    )
+    assert.equal(
+      (await read('/api/frame/state?event=festival', station)).status,
+      403,
+    )
+    const foreignHost = await handler(
+      new Request(new URL('/api/frame/status', origin), {
+        headers: {
+          host: 'invalid.example',
+          authorization: 'Bearer k-festival-operator',
+        },
+      }),
+    )
+    assert.equal(foreignHost.status, 403)
 
     // 3. File-spool print
     const printFile = await api('/api/frame/print', 'POST', {

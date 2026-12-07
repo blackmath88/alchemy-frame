@@ -34,7 +34,7 @@ import {
 
 import { landing, how, worldHeading, howButton, central, campaignDesk } from './worldViews.ts'
 import { worldOf, worldUrl, activations, tenantFor, stationNames } from './worlds.ts'
-import { capture, toDataUrl } from '../core/image.ts'
+import { AttachFixturePreview } from './command.ts'
 
 // SHARED HELPERS
 
@@ -83,7 +83,7 @@ function boothFilmstrip(
     model.album.photos,
     p => p.station === model.selectedStation,
   )
-  const recent = stationPhotos.slice(-4).reverse()
+  const recent = stationPhotos.slice().reverse()
   const selectedId = Option.getOrElse(activePhotoId, () => '')
 
   return Array.match(recent, {
@@ -94,7 +94,7 @@ function boothFilmstrip(
       ),
     onNonEmpty: list =>
       h.div(
-        [h.Class('filmstrip'), h.AriaLabel('Recent photos in this session')],
+        [h.Class('filmstrip'), h.AriaLabel('Saved photos at this station')],
         [
           ...Array.map(list, photo =>
             h.keyed('button')(
@@ -189,7 +189,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
               isLiveWebcam ? 'Stop webcam' : 'Enable webcam',
             ],
           ),
-          h.button(
+          model.companion._tag === 'Connected' && model.companion.principal?.role !== 'operator' ? h.empty : h.button(
             [
               h.Class('ctrl-ghost'),
               h.AriaLabel('Open operator workspace'),
@@ -243,7 +243,7 @@ function boothViewfinder(
         ],
       ),
     Synthetic: () => h.div([h.Class('fixture-feed')], [
-      h.img([h.Src(toDataUrl(capture(38 + ('ABCDE'.indexOf(model.selectedStation) * 58), nextSeq))), h.Alt('Synthetic camera preview')]),
+      h.keyed('img')(model.selectedStation + nextSeq, [h.OnMount(AttachFixturePreview({ loop: worldOf(model) === 'festival', station: model.selectedStation, seq: nextSeq })), h.Alt('Synthetic camera preview')]),
       h.div([h.Class('viewfinder-hud-top')], [h.span([h.Class('hud-chip')], ['Synthetic fixture · ' + (worldOf(model) === 'festival' ? stationNames[model.selectedStation] : 'Studio camera')]), h.span([h.Class('hud-chip')], ['Shot ' + String(nextSeq).padStart(2,'0')])]),
     ]),
     Unavailable: ({reason}) =>
@@ -420,7 +420,7 @@ function boothDraftReview(
           ),
           h.span(
             [h.Class('review-hint mono-quiet')],
-            [`Preview #${draft.seq} · ${draft.digest} · Not saved yet`],
+            [`Photo #${draft.seq} · Not saved yet`],
           ),
         ],
       ),
@@ -454,7 +454,7 @@ function boothSavedReview(
             ],
             ['Print'],
           )
-        : h.span([h.Class('tag tag-neutral')], ['Digital print off']),
+        : h.span([h.Class('tag tag-neutral')], ['Printing is off']),
   })
 
   return h.div(
@@ -535,7 +535,7 @@ function boothSavedReview(
               ),
               h.span(
                 [h.Class('tag tag-live')],
-                [`Saved · ${photo.digest}`],
+                [`Saved to your album · #${photo.seq}`],
               ),
               printControl,
               h.button([h.Class('btn-outline'), h.OnClick(Message.ClickedExportPhoto({photoId: photo.id}))], ['Export to folder']),
@@ -591,7 +591,7 @@ function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
       h.div([], [worldHeading(model,h), worldOf(model) === 'festival' && model.runtimeBackend._tag !== 'LocalCompanion'
         ? h.details([h.Class('code-fold')], [h.summary([], ['Station map']),festivalMapSvg(model,h)]) : h.empty]), h.div([h.Class('booth-instrument')], [
         h.h2([], [model.boothStage._tag === 'ReviewSaved' ? 'Your photograph' : model.boothStage._tag === 'ReviewDraft' || model.boothStage._tag === 'SavingDraft' ? 'Keep this shot?' : 'Photo booth']),
-        stageView, h.p([h.Class('guest-status'), h.Role('status')], [model.status._tag !== 'Idle' ? model.status.message : '']),
+        stageView, h.p([h.Class('guest-status'), h.Role('status')], [model.status._tag === 'Failed' || model.status.message.startsWith('Exported ') ? model.status.message : '']),
       ]),
     ])],
   )

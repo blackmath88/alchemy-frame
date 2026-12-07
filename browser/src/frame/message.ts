@@ -5,6 +5,7 @@ import {
   AlbumSnapshot,
   Chapter,
   ClaimResult,
+  ClientPrincipal,
   ComposerConfig,
   CountdownMode,
   FiveAxisRow,
@@ -22,9 +23,6 @@ export const Message = defineMessageUnion({
   SelectedFixtureInput: {},
   ClickedHow: {},
   ClickedCloseHow: {},
-  ClickedExportPhoto: { photoId: Schema.String },
-  CompletedFolderExport: {},
-  FailedFolderExport: { reason: Schema.String },
   LoadedCampaignCounts: { counts: Schema.Array(Schema.Struct({ tenant: Schema.String, saved: Schema.Number, approved: Schema.Number, exampleSeq: Schema.Number })) },
   FailedCampaignCounts: { reason: Schema.String },
   // Workspace & event navigation
@@ -53,16 +51,23 @@ export const Message = defineMessageUnion({
   ClickedSaveDraft: {},
   ClickedGuestPrint: { photoId: Schema.String },
   ClickedToggleQr: {},
+  ClickedExportPhoto: { photoId: Schema.String },
+  CompletedExportPhoto: { filename: Schema.String },
+  FailedExportPhoto: { error: Schema.String },
   ClickedSelectFilmstripPhoto: { photoId: Schema.String },
   CompletedAttachWebcamPreview: {},
 
   // Album & Operator operations
   RequestedRefreshAlbum: {},
   SucceededLoadAlbum: {
+    attempt: Schema.optional(Schema.Number),
     album: AlbumSnapshot,
     statusMessage: Schema.String,
   },
-  FailedLoadAlbum: { error: Schema.String },
+  FailedLoadAlbum: {
+    error: Schema.String,
+    attempt: Schema.optional(Schema.Number),
+  },
   ClickedRetryCapture: { photoId: Schema.String },
   ClickedConflictCapture: { photoId: Schema.String },
   ClickedRegisterArtistStation: {},
@@ -118,6 +123,7 @@ export const Message = defineMessageUnion({
   // Local Companion opt-in connection
   ClickedConnectCompanion: {},
   SucceededConnectCompanion: {
+    principal: Schema.optional(ClientPrincipal),
     origin: Schema.String,
     album: AlbumSnapshot,
     plan: PlanPreview,

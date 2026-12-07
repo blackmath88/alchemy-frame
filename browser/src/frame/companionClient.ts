@@ -1,9 +1,10 @@
 // Thin loopback HTTP adapter for the local FRAME companion (/api/frame/*).
 // NEVER called automatically on static build load; invoked only when the user
 // explicitly clicks "Connect local companion" or runs companion actions.
-import { Option } from 'effect'
-
+import { Option, Schema } from 'effect'
+import { companionHeaders, sha256Hex } from './client.ts'
 import {
+  ClientPrincipal,
   DEFAULT_FIVE_AXIS_ROWS,
   PrintCapability,
   type AlbumSnapshot,
@@ -23,6 +24,7 @@ async function fetchJson(path: string, init?: RequestInit): Promise<any> {
   const response = await fetch(path, {
     ...init,
     headers: {
+      ...companionHeaders(),
       ...(init?.body ? { 'content-type': 'application/json' } : {}),
       ...(init?.headers ?? {}),
     },
@@ -95,18 +97,22 @@ export function mapCompanionStateToAlbum(raw: any): AlbumSnapshot {
           : undefined
         return {
           id: String(row.id),
+          mime: row.mime,
+          width: row.width ?? undefined,
+          height: row.height ?? undefined,
+          byteLength: row.length,
           station: (['A', 'B', 'C', 'D', 'E'].includes(row.station)
             ? row.station
             : 'A') as StationId,
-          seq: idx + 1,
-          digest: String(row.digest || ''),
+          seq: Number(/_(\d+)$/.exec(row.id)?.[1]) || idx + 1,
+          digest: 'sha256:' + String(row.digest || ''),
           imageDataUrl: String(row.previewUrl || ''),
           maybeThumbDataUrl: Option.none(),
           maybePrintReceipt: printReceipt ? Option.some(printReceipt) : Option.none(),
           ticket: claimToken,
           claimUrl: claimLink,
           qrDataUrl: qr,
-          expires: Date.now() + 300_000,
+          expires: Number(row.lastClaim?.expires ?? 0),
           revoked: false,
           approved: Boolean(row.approved),
           host: 'companion',
@@ -124,8 +130,41 @@ export function mapCompanionStateToAlbum(raw: any): AlbumSnapshot {
   }
 }
 
-export async function connectCompanion(event: 'birthday' | 'festival'): Promise<{
+async function readPrivateAlbum(event: 'birthday' | 'festival') {
+  const state = await fetchJson('/api/frame/state?event=' + event)
+  await Promise.all(
+    state.photos.map(
+      async (row: {
+        previewUrl: string
+        digest: string
+        mime: string
+        length: number
+      }) => {
+        const response = await fetch(row.previewUrl, {
+          headers: companionHeaders(),
+        })
+        if (!response.ok)
+          throw Error('Original unavailable (' + response.status + ')')
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        if (
+          bytes.length !== row.length ||
+          (await sha256Hex(bytes)) !== 'sha256:' + row.digest
+        )
+          throw Error('Companion original failed its integrity check')
+        let binary = ''
+        for (const byte of bytes) binary += String.fromCharCode(byte)
+        row.previewUrl = 'data:' + row.mime + ';base64,' + btoa(binary)
+      },
+    ),
+  )
+  return state
+}
+
+export async function connectCompanion(
+  event: 'birthday' | 'festival',
+): Promise<{
   origin: string
+  principal: ClientPrincipal
   album: AlbumSnapshot
   plan: PlanPreview
   virtualIppActive: boolean
@@ -133,7 +172,7 @@ export async function connectCompanion(event: 'birthday' | 'festival'): Promise<
   comparisonRows: ReadonlyArray<FiveAxisRow>
 }> {
   const status = await fetchJson('/api/frame/status')
-  const state = await fetchJson(`/api/frame/state?event=${event}`)
+  const state = await readPrivateAlbum(event)
   const plan = mapCompanionPlan(status.lastPlan, {
     sentinelRetained: Boolean(status.retention?.sentinelRetained),
     outputs: status.lastOutputs,
@@ -144,6 +183,7 @@ export async function connectCompanion(event: 'birthday' | 'festival'): Promise<
       ? Option.some(status.virtualIpp.loopbackPort)
       : Option.none()
   return {
+    principal: Schema.decodeUnknownSync(ClientPrincipal)(status.principal),
     origin: String(status.origin || 'http://127.0.0.1:41819'),
     album: mapCompanionStateToAlbum(state),
     plan,
@@ -156,7 +196,7 @@ export async function connectCompanion(event: 'birthday' | 'festival'): Promise<
 export async function fetchCompanionState(
   event: 'birthday' | 'festival',
 ): Promise<AlbumSnapshot> {
-  const state = await fetchJson(`/api/frame/state?event=${event}`)
+  const state = await readPrivateAlbum(event)
   return mapCompanionStateToAlbum(state)
 }
 

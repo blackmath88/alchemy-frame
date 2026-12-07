@@ -109,7 +109,7 @@ export function how(model: Model, h: H) {
           h.p([], [model.plan.edges.map(edge => edge.join(' → ')).join(' · ')]), ...model.plan.outputsSummary.map(line => h.p([], [line]))]),
       h.h3([], ['Recent receipts']), h.p([], [model.album.receipts.slice(0,3).join(' · ') || 'No activity receipts in this session.']),
       link('Recorded native lifecycle ↗',source + 'evidence/v2/lifecycle-receipt.json',h),
-      world !== 'campaign' ? h.p([], [link('Open advanced composer',worldUrl(world,'composer'),h)]) : h.empty,
+      world !== 'campaign' && (!companion || (model.companion._tag === 'Connected' && model.companion.principal?.role === 'operator')) ? h.p([], [link('Open advanced composer',worldUrl(world,'composer') + (companion ? '&host=companion' : ''),h)]) : h.empty,
     ]),
   ])
 }

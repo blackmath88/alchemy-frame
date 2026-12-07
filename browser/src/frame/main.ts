@@ -42,6 +42,17 @@ export const makeSubscriptions = (channel?: BroadcastChannel) =>
           ).pipe(Stream.map(() => Message.RequestedRefreshAlbum())),
       },
     ),
+    stageRefresh: entry(
+      { connectedDisplay: Schema.Boolean },
+      {
+        modelToDependencies: model => ({
+          connectedDisplay: model.surface === 'stage' && model.runtimeBackend._tag === 'LocalCompanion',
+        }),
+        dependenciesToStream: ({ connectedDisplay }) => connectedDisplay
+          ? Stream.tick('2 seconds').pipe(Stream.drop(1), Stream.map(() => Message.RequestedRefreshAlbum()))
+          : Stream.empty,
+      },
+    ),
     countdown: entry(
       { countingDown: Schema.Boolean },
       {

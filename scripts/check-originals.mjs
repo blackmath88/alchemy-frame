@@ -40,7 +40,7 @@ try {
     const stored = await tab.getByRole('img', { name: /Saved photograph/i }).getAttribute('src')
     assert.ok(photoBytes(stored).equals(draft), 'Stored bytes differ from the reviewed capture')
     const pending = tab.waitForEvent('download')
-    await tab.getByRole('link', { name: 'Download', exact: true }).click()
+    await tab.getByRole('link', { name: 'Download original', exact: true }).click()
     const download = await pending
     assert.match(download.suggestedFilename(), /\.png$/i)
     assert.ok((await readFile(await download.path())).equals(draft), 'Download changed the original')

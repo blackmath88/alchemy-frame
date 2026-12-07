@@ -15,6 +15,7 @@ import {
   verifyRetentionSentinel,
 } from './alchemy-ops.mjs'
 import { benchmarkModule } from './benchmark.mjs'
+import { originalMetadata } from './catalog.mjs'
 import { runFiveAxisComparison } from './comparison.mjs'
 import { ippGetPrinterAttributes, ippPrintJob, ippValidateJob } from './ipp.mjs'
 import { nasFixture, usbFixture } from './mount-contract.mjs'
@@ -129,7 +130,9 @@ export function application(catalog, origin, runtime) {
     const url = new URL(req.url, origin)
     const parts = url.pathname.split('/').slice(1)
     const [event, action, id, station] = parts
-    const secret = req.headers.authorization?.replace(/^Bearer /, '')
+    const secret = /^Bearer ([A-Za-z0-9_-]+)$/.exec(
+      req.headers.authorization ?? '',
+    )?.[1]
     const headers = {
       'cache-control': 'no-store',
       'referrer-policy': 'no-referrer',
@@ -186,42 +189,104 @@ export function application(catalog, origin, runtime) {
         const sub = parts[2] || ''
         const sub2 = parts[3] || ''
 
+        const principal = catalog.scopes.get(secret)
+        if (!principal)
+          return json({ error: 'Scoped client grant required' }, 403)
+        const requireScope = (event, roles, station) => {
+          if (
+            principal.event !== event ||
+            !roles.includes(principal.role) ||
+            (station &&
+              principal.role === 'station' &&
+              principal.station !== station)
+          )
+            throw Error('denied')
+        }
+        const activeEvent = runtime.getConfig().profile
+        const isActiveOperator =
+          principal.event === activeEvent && principal.role === 'operator'
+        if (
+          [
+            'alchemy',
+            'ipp-attributes',
+            'volume-contract',
+            'comparison',
+          ].includes(sub)
+        ) {
+          requireScope(activeEvent, ['operator'])
+        }
+        if (req.method === 'POST' && sub === 'rotate-grant') {
+          requireScope(principal.event, ['operator'])
+          const body = yield* decodeJsonBody(
+            req,
+            Schema.Struct({
+              event: EventSchema,
+              role: Schema.Literals(['station', 'display', 'operator']),
+              station: Schema.optional(StationSchema),
+            }),
+          )
+          requireScope(body.event, ['operator'])
+          if ((body.role === 'station') !== Boolean(body.station))
+            return json({ error: 'Invalid grant scope' }, 400)
+          return json({
+            grant: runtime.rotateGrant(body.event, body.role, body.station),
+          })
+        }
+
         if (req.method === 'GET' && sub === 'status') {
+          if (!isActiveOperator)
+            return json({
+              ok: true,
+              mode: 'local-companion',
+              origin,
+              principal,
+              ...(principal.event === activeEvent
+                ? { lastPlan: runtime.getLastPlan() }
+                : {}),
+            })
           const retention = yield* verifyRetentionSentinel(runtime.root)
           return json({
             ok: true,
             mode: 'local-companion',
+            principal,
             origin,
             browserPort: runtime.browserPort,
             companionPort: runtime.port,
             config: runtime.getConfig(),
             lastPlan: runtime.getLastPlan(),
             lastOutputs: runtime.getLastOutputs(),
-            virtualIpp: runtime.getVirtualIppSummary(),
+            virtualIpp: { ...runtime.getVirtualIppSummary(), jobs: [] },
             retention,
             stations: STATIONS,
-            receipts: runtime.getReceipts(),
+            receipts: runtime.getReceipts(principal),
             links: runtime.getPublicLinkHints(),
           })
         }
 
         if (req.method === 'GET' && sub === 'state') {
-          const ev =
-            url.searchParams.get('event') === 'birthday'
-              ? 'birthday'
-              : 'festival'
-          const photos = catalog.listPhotos(ev).map(row => ({
-            ...row,
-            previewUrl: `/api/frame/photo/${ev}/${row.station}/${encodeURIComponent(row.id)}`,
-            lastClaim: runtime.getLatestClaim(ev, row.station, row.id),
-            printReceipt: runtime.getPrintReceipt(ev, row.station, row.id),
-          }))
+          const ev = url.searchParams.get('event')
+          requireScope(ev, ['station', 'display', 'operator'])
+          const photos = catalog
+            .listPhotos(ev, principal.station, principal.role === 'display')
+            .map(row => ({
+              ...row,
+              ...originalMetadata(
+                catalog.readOriginalBytes(ev, row.station, row.id).bytes,
+              ),
+              previewUrl: `/api/frame/photo/${ev}/${row.station}/${encodeURIComponent(row.id)}`,
+              lastClaim:
+                principal.role === 'display'
+                  ? null
+                  : runtime.getLatestClaim(ev, row.station, row.id),
+              printReceipt:
+                principal.role === 'display'
+                  ? null
+                  : runtime.getPrintReceipt(ev, row.station, row.id),
+            }))
           return json({
             event: ev,
-            config: runtime.getConfig(),
             photos,
-            receipts: runtime.getReceipts(),
-            virtualIpp: runtime.getVirtualIppSummary(),
+            receipts: runtime.getReceipts(principal),
           })
         }
 
@@ -230,32 +295,44 @@ export function application(catalog, origin, runtime) {
           if (!['birthday', 'festival'].includes(ev) || !STATIONS.includes(st)) {
             return HttpServerResponse.empty({ status: 404, headers })
           }
-          const { bytes } = catalog.readOriginalBytes(ev, st, photoId)
+          requireScope(ev, ['operator', 'station', 'display'], st)
+          const bytes =
+            principal.role === 'display'
+              ? catalog.stagePhoto(secret, ev, st, photoId)
+              : catalog.readOriginalBytes(ev, st, photoId).bytes
           return HttpServerResponse.uint8Array(bytes, {
-            contentType: 'image/png',
+            contentType: originalMetadata(bytes).mime,
             headers,
           })
         }
 
         if (req.method === 'POST' && sub === 'capture') {
           const body = yield* decodeJsonBody(req, CaptureBodySchema)
-          const grantKey = runtime.getScopeKey(
-            body.event,
-            'station',
-            body.station,
-          )
+          requireScope(body.event, ['station'], body.station)
+          const grantKey = secret
           const seq = body.seq ?? runtime.nextSeq(body.event, body.station)
           const photoId =
             body.photoId || `${body.event}_${body.station}_${String(seq).padStart(4, '0')}`
           const hue =
-            38 +
-            STATIONS.indexOf(body.station) * 58 +
-            (body.conflict ? 30 : 0)
-          const bytes = body.pngBase64
-            ? Buffer.from(body.pngBase64, 'base64')
-            : syntheticPng(hue, seq)
+            38 + STATIONS.indexOf(body.station) * 58 + (body.conflict ? 30 : 0)
+          const bytes =
+            body.pngBase64 !== undefined
+              ? Buffer.from(body.pngBase64, 'base64')
+              : body.photoId && !body.conflict
+                ? catalog.readOriginalBytes(body.event, body.station, photoId)
+                    .bytes
+                : syntheticPng(hue, seq)
+          const metadata = originalMetadata(bytes)
+          if (
+            metadata.mime !== 'image/png' ||
+            !metadata.width ||
+            !metadata.height
+          )
+            throw Error('invalid upload')
           const digest = catalog.save(grantKey, body.event, photoId, bytes)
-          const claimToken = catalog.claim(grantKey, body.event, photoId)
+          const claimToken =
+            runtime.getLatestClaim(body.event, body.station, photoId)?.token ??
+            catalog.claim(grantKey, body.event, photoId)
           const claimUrl = new URL(
             `/${body.event}/original/${claimToken}`,
             origin,
@@ -268,6 +345,8 @@ export function application(catalog, origin, runtime) {
           runtime.recordClaim(body.event, body.station, photoId, claimObj)
           runtime.addReceipt(
             `companion.capture · ${body.event}/${body.station}/${photoId} · sha256:${digest.slice(0, 12)}`,
+            body.event,
+            body.station,
           )
           return json({
             event: body.event,
@@ -275,6 +354,7 @@ export function application(catalog, origin, runtime) {
             photoId,
             seq,
             digest,
+            ...metadata,
             claim: claimObj,
             previewUrl: `/api/frame/photo/${body.event}/${body.station}/${encodeURIComponent(photoId)}`,
           })
@@ -282,18 +362,22 @@ export function application(catalog, origin, runtime) {
 
         if (req.method === 'POST' && sub === 'print') {
           const body = yield* decodeJsonBody(req, PrintBodySchema)
-          const grantKey = runtime.getScopeKey(
-            body.event,
-            'station',
-            body.station,
-          )
+          requireScope(activeEvent, ['station', 'operator'], body.station)
+          requireScope(body.event, ['station', 'operator'], body.station)
+          const grantKey =
+            principal.role === 'operator'
+              ? runtime.getScopeKey(body.event, 'station', body.station)
+              : secret
           if (body.simulateWrongBinding) {
+            requireScope(activeEvent, ['operator'])
             const check = yield* runWrongBindingCheck(
               runtime.root,
               catalog.originalsRoot,
             )
             runtime.addReceipt(
               `companion.print · wrong-binding negative control · ${check.outcome} (${check.error})`,
+              body.event,
+              body.station,
             )
             return json(check, 503)
           }
@@ -303,6 +387,8 @@ export function application(catalog, origin, runtime) {
             if (!ipp) {
               runtime.addReceipt(
                 `companion.print · virtual-ipp unbound · wrong-binding`,
+                body.event,
+                body.station,
               )
               return json(
                 {
@@ -329,6 +415,8 @@ export function application(catalog, origin, runtime) {
             runtime.recordPrintReceipt(body.event, body.station, body.photoId, result)
             runtime.addReceipt(
               `companion.print · virtual-ipp job #${result.jobId} · ${body.photoId} · sha256:${result.digest.slice(0, 12)}`,
+              body.event,
+              body.station,
             )
             return json(result)
           }
@@ -336,13 +424,16 @@ export function application(catalog, origin, runtime) {
           runtime.recordPrintReceipt(body.event, body.station, body.photoId, result)
           runtime.addReceipt(
             `companion.print · file-spool · ${body.photoId} · job:${result.job.slice(0, 12)}`,
+            body.event,
+            body.station,
           )
           return json(result)
         }
 
         if (req.method === 'POST' && sub === 'moderate') {
           const body = yield* decodeJsonBody(req, ModerateBodySchema)
-          const opKey = runtime.getScopeKey(body.event, 'operator')
+          requireScope(body.event, ['operator'])
+          const opKey = secret
           catalog.moderate(
             opKey,
             body.event,
@@ -352,37 +443,43 @@ export function application(catalog, origin, runtime) {
           )
           runtime.addReceipt(
             `companion.moderate · ${body.approved ? 'approved' : 'withdrawn'} · ${body.event}/${body.station}/${body.photoId}`,
+            body.event,
+            body.station,
           )
           return json({ approved: body.approved })
         }
 
         if (req.method === 'POST' && sub === 'claim') {
           const body = yield* decodeJsonBody(req, ClaimCreateBodySchema)
-          const grantKey = runtime.getScopeKey(
-            body.event,
-            'station',
-            body.station,
-          )
+          requireScope(body.event, ['station'], body.station)
+          const grantKey = secret
           const claimToken = catalog.claim(grantKey, body.event, body.photoId)
           const link = new URL(`/${body.event}/original/${claimToken}`, origin).href
           const claimObj = { token: claimToken, link, qr: qrDataUrl(link) }
           runtime.recordClaim(body.event, body.station, body.photoId, claimObj)
           runtime.addReceipt(
             `companion.claim · minted scoped link · ${body.event}/${body.station}/${body.photoId}`,
+            body.event,
+            body.station,
           )
           return json(claimObj)
         }
 
         if (req.method === 'DELETE' && sub === 'claim') {
           const body = yield* decodeJsonBody(req, ClaimRevokeBodySchema)
-          const opKey = runtime.getScopeKey(body.event, 'operator')
+          requireScope(body.event, ['operator'])
+          const opKey = secret
           catalog.revoke(opKey, body.event, body.token)
-          runtime.addReceipt(`companion.claim · revoked token · ${body.event}`)
+          runtime.addReceipt(
+            `companion.claim · revoked token · ${body.event}`,
+            body.event,
+          )
           return json({ revoked: true })
         }
 
         if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'plan') {
           const body = yield* decodeJsonBody(req, ComposerConfigSchema)
+          requireScope(body.profile, ['operator'])
           const cfg = normalizeStackConfig(body)
           const plan = yield* planStack(runtime.root, cfg, {
             stage: runtime.stage,
@@ -396,6 +493,7 @@ export function application(catalog, origin, runtime) {
 
         if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'apply') {
           const body = yield* decodeJsonBody(req, ComposerConfigSchema)
+          requireScope(body.profile, ['operator'])
           const cfg = normalizeStackConfig(body)
           const applied = yield* applyStack(runtime.root, cfg, {
             stage: runtime.stage,
@@ -621,14 +719,16 @@ export function application(catalog, origin, runtime) {
           qr: qrDataUrl(link),
         })
       }
-      if (req.method === 'GET' && action === 'original')
-        return HttpServerResponse.uint8Array(catalog.retrieve(event, id), {
-          contentType: 'application/octet-stream',
+      if (req.method === 'GET' && action === 'original') {
+        const bytes = catalog.retrieve(event, id)
+        return HttpServerResponse.uint8Array(bytes, {
+          contentType: originalMetadata(bytes).mime,
           headers: {
             ...headers,
             'content-disposition': 'attachment; filename="frame-photo.png"',
           },
         })
+      }
       if (req.method === 'DELETE' && action === 'claim') {
         catalog.revoke(secret, event, id)
         return json({ revoked: true })

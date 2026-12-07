@@ -26,10 +26,7 @@ console.log(`  Data root:     ${root}`)
 console.log(`  Companion API: http://127.0.0.1:${companionPort}/`)
 console.log(`  Foldkit UI:    http://127.0.0.1:${browserPort}/`)
 console.log(
-  `  Two clients:   http://127.0.0.1:${browserPort}/?mode=festival&view=booth&station=A`,
-)
-console.log(
-  `                 http://127.0.0.1:${browserPort}/?mode=festival&view=stage`,
+  '  Open a station, operator or stage link from the private client file printed by the companion.',
 )
 console.log('Press Ctrl-C to stop both processes cleanly.\n')
 

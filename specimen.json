@@ -18,7 +18,7 @@
     "url": "http://127.0.0.1:41819/",
     "portEnv": "FRAME_PORT",
     "defaultPort": 41819,
-    "access": "private rotating links printed by process plus loopback /api/frame/* operator API"
+    "access": "Loopback HTTP; rotating event, station and operator grants from the private launcher file"
   },
   "capabilities": [
     "capture",
@@ -28,7 +28,10 @@
     "digital-file-spool",
     "virtual-ipp-loopback",
     "interactive-infrastructure-composer",
-    "native-alchemy-plan-apply-drift-release"
+    "native-alchemy-plan-apply-drift-release",
+    "persistent-original-readback",
+    "festival-scoped-clients",
+    "local-campaign-approval-and-aggregation"
   ],
   "scaling": {
     "volume": "station grants A-E within shared topology (0 workflow diff lines)",
@@ -70,7 +73,7 @@
     "evidence/v2/lifecycle-receipt.json"
   ],
   "limitations": [
-    "Global campaign concept only",
+    "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
     "No physical hardware, physical printers, system CUPS queues, OS mount management, or phone/LAN proof",
     "Browser synthetic roles and same-profile storage",
     "40-photo browser bound",

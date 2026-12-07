@@ -10,6 +10,7 @@ import {
   ConnectLocalCompanion,
   DisableWebcam,
   EnableWebcam,
+  ExportPhoto,
   IntroduceCompanionDrift,
   ModerateCompanionPhoto,
   PreviewCompanionAlchemyPlan,
@@ -45,7 +46,7 @@ import {
 } from './model.ts'
 import { buildOfflinePlan } from './projection.ts'
 
-import { ReadCampaignCounts, ExportOriginal } from './campaign.ts'
+import { ReadCampaignCounts } from './campaign.ts'
 import { activationScope, activations, tenantOf } from './worlds.ts'
 
 export interface InitialRouteOptions {
@@ -135,6 +136,7 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     camera: CameraState.Synthetic(),
     status: ActivityStatus.Idle({ message: 'Ready' }),
     album: emptyAlbum(),
+    saveAttempt: 0,
     composer,
     plan: buildOfflinePlan(composer, 'unapplied', sig),
     maybeSelectedGraphNode: Option.some('workspace'),
@@ -217,14 +219,6 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     ClickedCloseHow: () => ({ model: modifyFields(model, { surface: () => 'product' as const }) }),
     LoadedCampaignCounts: ({ counts }) => ({ model: modifyFields(model, { campaignCounts: () => Option.some(counts), status: () => ActivityStatus.Ready({message: 'Counts updated'}) }) }),
     FailedCampaignCounts: ({ reason }) => ({ model: modifyFields(model, { campaignCounts: () => Option.none(), status: () => ActivityStatus.Failed({ message: reason }) }) }),
-    ClickedExportPhoto: ({ photoId }) => {
-      const photo = model.album.photos.find(item => item.id === photoId)
-      if (!photo) { return { model } }
-      const extension = photo.imageDataUrl.startsWith('data:image/bmp') ? 'bmp' : 'png'
-      return { model, commands: [ExportOriginal({url: photo.imageDataUrl, filename: photo.id.replace(/[^a-z0-9_-]/gi, '_') + '.' + extension})] }
-    },
-    CompletedFolderExport: () => ({ model: modifyFields(model, {status: () => ActivityStatus.Ready({message: 'Exported original to selected folder'})}) }),
-    FailedFolderExport: ({ reason }) => ({ model: modifyFields(model, {status: () => ActivityStatus.Failed({message: reason})}) }),
     ClickedOpenOperator: () => ({
       model: modifyFields(model, {
         workspaceMode: () => WorkspaceMode.OperatorEvents(),
@@ -252,7 +246,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     SelectedChapter: ({ chapter }) => {
-      const persistent = !Chapter.guards.Birthday(chapter)
+      const persistent = true
       const composer = initialComposerFor(chapter, persistent)
       const nextBackend = isCompanionActive(model)
         ? model.runtimeBackend
@@ -270,6 +264,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       const sig = configSignature(composer)
       const nextModel = modifyFields(model, {
         chapter: () => chapter,
+        album: () => emptyAlbum(),
+        maybeClaimedPhoto: () => Option.none(),
         boothStage: () => BoothStage.Ready(),
         sessionScope: () => nextScope,
         selectedStation: () => nextStation,
@@ -335,6 +331,16 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     ClickedShutter: () => {
+      if (CameraState.guards.Unavailable(model.camera))
+        return {
+          model: {
+            ...model,
+            status: ActivityStatus.Failed({
+              message:
+                'Camera unavailable. Select the fixture camera to continue.',
+            }),
+          },
+        }
       if (BoothStage.guards.CountingDown(model.boothStage)) {
         return { model }
       }
@@ -423,6 +429,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     ClickedSaveDraft: () =>
       BoothStage.match<UpdateReturn>(model.boothStage, {
         ReviewDraft: draft => {
+          const attempt = model.saveAttempt + 1
           const savingStage = BoothStage.SavingDraft({
             seq: draft.seq,
             station: draft.station,
@@ -433,6 +440,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
             return {
               model: modifyFields(model, {
                 boothStage: () => savingStage,
+                saveAttempt: () => attempt,
                 status: () =>
                   ActivityStatus.Working({
                     message: 'Saving original to companion SQLite…',
@@ -440,12 +448,19 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               }),
               commands: [
                 CaptureCompanionPhoto({
+                  attempt,
                   event: eventNameOf(model),
                   station: draft.station,
-                  photoId: '',
+                  photoId:
+                    eventNameOf(model) +
+                    '_' +
+                    draft.station +
+                    '_' +
+                    String(draft.seq).padStart(4, '0'),
                   conflict: false,
-                  useWebcam: CameraState.guards.LiveWebcam(model.camera),
-                  maybePngBase64: draft.maybeWebcamPngBase64,
+                  maybePngBase64: Option.fromUndefinedOr(
+                    draft.imageDataUrl.split(',')[1],
+                  ),
                 }),
               ],
             }
@@ -453,6 +468,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
           return {
             model: modifyFields(model, {
               boothStage: () => savingStage,
+              saveAttempt: () => attempt,
               status: () =>
                 ActivityStatus.Working({
                   message: 'Saving original to browser store…',
@@ -460,6 +476,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
             }),
             commands: [
               AccessBrowserAlbum({
+                attempt,
                 scope: model.sessionScope,
                 persistent: isBrowserPersistent(model),
                 action: 'capture',
@@ -468,6 +485,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
                 epoch: model.album.epoch,
                 photoId: '',
                 seq: draft.seq,
+                pngBase64: draft.imageDataUrl.split(',')[1],
               }),
             ],
           }
@@ -550,6 +568,26 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }),
     }),
 
+    ClickedExportPhoto: ({ photoId }) => {
+      const photo = model.album.photos.find(p => p.id === photoId)
+      return photo
+        ? {
+            model,
+            commands: [
+              ExportPhoto({ photoId, imageDataUrl: photo.imageDataUrl }),
+            ],
+          }
+        : { model }
+    },
+    CompletedExportPhoto: ({ filename }) => ({
+      model: {
+        ...model,
+        status: ActivityStatus.Ready({ message: 'Exported ' + filename }),
+      },
+    }),
+    FailedExportPhoto: ({ error }) => ({
+      model: { ...model, status: ActivityStatus.Failed({ message: error }) },
+    }),
     CompletedAttachWebcamPreview: () => ({ model }),
 
     RequestedRefreshAlbum: () => model.surface === 'landing' ? { model }
@@ -560,25 +598,50 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       commands: [readAlbumCommand(model)],
     }),
 
-    SucceededLoadAlbum: ({ album, statusMessage }) => {
+    SucceededLoadAlbum: ({ album, statusMessage, attempt }) => {
+      const stage = model.boothStage
+      if (
+        attempt !== undefined &&
+        (!BoothStage.guards.SavingDraft(stage) || attempt !== model.saveAttempt)
+      )
+        return { model }
+      if (BoothStage.guards.SavingDraft(stage)) {
+        if (attempt === undefined) return { model }
+        const suffix = String(stage.seq).padStart(4, '0')
+        const id = isCompanionActive(model)
+          ? [eventNameOf(model), stage.station, suffix].join('_')
+          : [model.sessionScope, stage.station, suffix].join('.')
+        const saved = album.photos.find(
+          p => p.id === id && p.station === stage.station,
+        )
+        if (
+          !saved ||
+          saved.digest !== stage.digest ||
+          saved.imageDataUrl !== stage.imageDataUrl
+        ) {
+          return update(
+            model,
+            Message.FailedLoadAlbum({
+              attempt,
+              error:
+                'Could not verify the saved original. Your draft is ready to retry.',
+            }),
+          )
+        }
+        return {
+          model: {
+            ...model,
+            album,
+            boothStage: BoothStage.ReviewSaved({
+              photoId: id,
+              showQr: model.composer.qrClaimEnabled,
+            }),
+            status: ActivityStatus.Ready({ message: statusMessage }),
+          },
+        }
+      }
       const nextStage = BoothStage.match<BoothStage>(model.boothStage, {
-        SavingDraft: draft => {
-          const stationPhotos = Array.filter(
-            album.photos,
-            p => p.station === draft.station,
-          )
-          const maybeSaved = Option.orElse(Array.last(stationPhotos), () =>
-            Array.last(album.photos),
-          )
-          return Option.match(maybeSaved, {
-            onNone: () => BoothStage.Ready(),
-            onSome: saved =>
-              BoothStage.ReviewSaved({
-                photoId: saved.id,
-                showQr: model.composer.qrClaimEnabled,
-              }),
-          })
-        },
+        SavingDraft: draft => draft,
         ReviewSaved: saved => {
           const stillPresent = Option.isSome(
             Array.findFirst(album.photos, p => p.id === saved.photoId),
@@ -598,15 +661,36 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }
     },
 
-    FailedLoadAlbum: ({ error }) => ({
-      model: modifyFields(model, {
-        boothStage: current =>
-          BoothStage.guards.SavingDraft(current)
-            ? BoothStage.Ready()
-            : current,
-        status: () => ActivityStatus.Failed({ message: error }),
-      }),
-    }),
+    FailedLoadAlbum: ({ error, attempt }) => {
+      if (
+        attempt !== undefined &&
+        (!BoothStage.guards.SavingDraft(model.boothStage) ||
+          attempt !== model.saveAttempt)
+      )
+        return { model }
+      if (
+        attempt === undefined &&
+        BoothStage.guards.SavingDraft(model.boothStage)
+      )
+        return { model }
+      return {
+        model: modifyFields(model, {
+          boothStage: current =>
+            BoothStage.guards.SavingDraft(current)
+              ? BoothStage.ReviewDraft({
+                  seq: current.seq,
+                  station: current.station,
+                  imageDataUrl: current.imageDataUrl,
+                  digest: current.digest,
+                  maybeWebcamPngBase64: Option.fromUndefinedOr(
+                    current.imageDataUrl.split(',')[1],
+                  ),
+                })
+              : current,
+          status: () => ActivityStatus.Failed({ message: error }),
+        }),
+      }
+    },
 
     ClickedRetryCapture: ({ photoId }) => {
       if (isCompanionActive(model)) {
@@ -623,7 +707,6 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               station: model.selectedStation,
               photoId,
               conflict: false,
-              useWebcam: false,
               maybePngBase64: Option.none(),
             }),
           ],
@@ -671,7 +754,6 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               station: model.selectedStation,
               photoId,
               conflict: true,
-              useWebcam: false,
               maybePngBase64: Option.none(),
             }),
           ],
@@ -952,6 +1034,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     ClickedToggleCamera: () => {
+      if (model.sessionScope.startsWith('cola-coca/')) return { model }
+      if (CameraState.guards.Unavailable(model.camera)) return {model: {...model, camera: CameraState.Synthetic(), status: ActivityStatus.Ready({message: 'Fixture camera selected'})}}
       if (CameraState.guards.LiveWebcam(model.camera)) {
         return {
           model: modifyFields(model, {
@@ -1351,7 +1435,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }),
     }),
 
-    ClickedConnectCompanion: () => ({
+    ClickedConnectCompanion: () => model.sessionScope.startsWith('cola-coca/') ? { model } : ({
       model: modifyFields(model, {
         companion: () => CompanionConnection.Connecting(),
         status: () =>
@@ -1364,6 +1448,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
 
     SucceededConnectCompanion: ({
+      principal,
       origin,
       album,
       plan,
@@ -1377,9 +1462,21 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }
       return {
         model: modifyFields(model, {
+          surface: old => principal?.role === 'display' ? 'stage' : principal?.role === 'station' ? 'product' : old,
+          workspaceMode: old => principal?.role === 'station' ? WorkspaceMode.GuestBooth() : old,
+          selectedStation: old => principal?.station ?? old,
+          role: old =>
+            principal
+              ? principal.role === 'display'
+                ? 'visitor'
+                : principal.role === 'operator'
+                  ? 'reviewer'
+                  : 'station'
+              : old,
           runtimeBackend: () => RuntimeBackend.LocalCompanion({ origin }),
           companion: () =>
             CompanionConnection.Connected({
+              principal,
               origin,
               virtualIppActive,
               virtualIppPort,
@@ -1414,6 +1511,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       const nextModel = modifyFields(model, {
         runtimeBackend: () => nextBackend,
         companion: () => CompanionConnection.OfflineStatic(),
+        album: () => emptyAlbum(),
+        maybeClaimedPhoto: () => Option.none(),
         boothStage: () => BoothStage.Ready(),
         composer: () => nextComposer,
         plan: () =>

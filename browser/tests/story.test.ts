@@ -33,10 +33,10 @@ import { festivalMapOf, graphStateOf } from '../src/frame/projection.ts'
 import { renderQrSvg } from '../src/frame/qr.ts'
 
 const sampleSavedPhoto: PhotoRecord = {
-  id: 'leni-garden_A_0001',
+  id: 'lakeside-practice.A.0001',
   station: 'A',
   seq: 1,
-  digest: 'deadbeef',
+  digest: 'sha256:0123456789ab',
   imageDataUrl: 'data:image/bmp;base64,Qk0=',
   maybeThumbDataUrl: Option.none(),
   maybePrintReceipt: Option.none(),
@@ -122,12 +122,13 @@ test('Foldkit story: Guest Photo Booth runs 3-2-1 countdown, draft review, retak
     Command.resolve(
       AccessBrowserAlbum,
       Message.SucceededLoadAlbum({
+        attempt: 1,
         album: {
           ...emptyAlbum('saved-epoch'),
           photos: [sampleSavedPhoto],
-          receipts: ['stored · leni-garden_A_0001 · deadbeef'],
+          receipts: ['stored · lakeside-practice.A.0001 · deadbeef'],
         },
-        statusMessage: 'stored · leni-garden_A_0001 · deadbeef',
+        statusMessage: 'stored · lakeside-practice.A.0001 · deadbeef',
       }),
     ),
     model(m => {
@@ -235,14 +236,14 @@ test('Foldkit story: composer previews plan without auto-applying, tracks drift/
 })
 
 test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in companion connection isolates state without implicit migration', () => {
-  const initial = createInitialModel(parseInitialRoute('?mode=birthday&store=memory'))
+  const initial = createInitialModel(parseInitialRoute('?mode=birthday'))
 
   story(
     update,
     given(initial),
     model(m => {
       assert.ok(WorkspaceMode.guards.GuestBooth(m.workspaceMode))
-      assert.equal(m.runtimeBackend._tag, 'BrowserMemory')
+      assert.equal(m.runtimeBackend._tag, 'BrowserIndexedDb')
       assert.equal(m.companion._tag, 'OfflineStatic')
       assert.equal(m.camera._tag, 'Synthetic')
     }),
@@ -389,4 +390,52 @@ test('Foldkit story: festival map projection reflects 5 stations and SVG QR gene
   )
   assert.match(qr, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
   assert.match(qr, /<path fill="#111214" d="M/)
+})
+
+test('only the current save attempt can acknowledge the exact draft record', () => {
+  const start = createInitialModel(parseInitialRoute('?mode=festival'))
+  const draft = update(
+    start,
+    Message.CompletedCaptureDraft({
+      seq: 1,
+      station: 'A',
+      imageDataUrl: sampleSavedPhoto.imageDataUrl,
+      digest: sampleSavedPhoto.digest,
+      maybeWebcamPngBase64: Option.none(),
+    }),
+  ).model
+  const saving = update(draft, Message.ClickedSaveDraft()).model
+  const acknowledge = (
+    attempt: number | undefined,
+    photos: Array<PhotoRecord>,
+  ) =>
+    Message.SucceededLoadAlbum({
+      attempt,
+      album: { ...emptyAlbum(), photos },
+      statusMessage: 'Stored',
+    })
+  assert.equal(
+    update(saving, acknowledge(undefined, [sampleSavedPhoto])).model,
+    saving,
+  )
+  const wrong = { ...sampleSavedPhoto, id: 'unrelated' }
+  const refused = update(saving, acknowledge(1, [wrong])).model
+  assert.deepEqual(refused.boothStage._tag, 'ReviewDraft')
+  const retry = update(refused, Message.ClickedSaveDraft()).model
+  assert.equal(update(retry, acknowledge(1, [sampleSavedPhoto])).model, retry)
+  assert.equal(
+    update(
+      retry,
+      Message.FailedLoadAlbum({ attempt: 1, error: 'late failure' }),
+    ).model,
+    retry,
+  )
+  const damaged = update(
+    retry,
+    acknowledge(2, [{ ...sampleSavedPhoto, imageDataUrl: 'changed' }]),
+  ).model
+  assert.equal(damaged.boothStage._tag, 'ReviewDraft')
+  const saved = update(retry, acknowledge(2, [sampleSavedPhoto, wrong])).model
+  assert.ok(BoothStage.guards.ReviewSaved(saved.boothStage))
+  assert.equal(saved.boothStage.photoId, sampleSavedPhoto.id)
 })

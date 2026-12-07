@@ -53,3 +53,7 @@ All pinned dependencies were preserved without incidental upgrades:
 - `npm test --prefix browser`: 8 tests passing (`tests/frame.test.ts`, `tests/story.test.ts`, `tests/scene.test.ts`).
 - `npm test --prefix companion`: 12 tests passing (`alchemy-ops.test.mjs`, `api-v2.test.mjs`, `catalog.test.mjs`, `comparison.test.mjs`, `handler.test.mjs`, `ipp.test.mjs` including real `/usr/bin/ipptool` loopback interoperability, `lifecycle.test.mjs`, `mount-contract.test.mjs`, `process.test.mjs`, `volume.test.mjs`).
 - `npm run build`: Static offline Vite bundle (`browser/dist/index.html`, `app.js`, `style.css`, `evidence/v1/*`, `evidence/v2/*`).
+
+### Three worlds
+
+The landing and world views use Foldkit. Named Commands perform camera capture, verified persistence and selected-folder export. A scoped Mount renders the station-specific fixture loop and owns its timer. A Subscription refreshes the connected stage. Browser IndexedDB and the companion HTTP client remain native adapters. The campaign adds activation-scoped domain rules and an atomic IndexedDB summary projection. Native Alchemy owns the local resource lifecycle in the companion. The campaign's regional services remain hypothetical.

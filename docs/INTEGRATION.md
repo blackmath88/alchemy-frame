@@ -2,14 +2,14 @@
 
 ## Static Offline Embedding (Zero Network Calls)
 
-Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
+Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, `worlds/`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
 
 The static `browser/dist/index.html` ships with `CSP connect-src 'none'`, makes zero network requests on load or during offline exploration, and never silently connects to a companion process.
 
 Entry query parameters:
-- `./?mode=birthday` (Memory album) and `./?mode=birthday&store=device` (IndexedDB album)
+- `./?mode=birthday` (persistent IndexedDB album) and `./?mode=birthday&store=device` (IndexedDB album)
 - `./?mode=festival&view=booth|composer|stage|operations|claim|receipts&station=A..E`
-- `./?mode=vision` (Global · Cola Coca concept chapter)
+- `./?mode=campaign&tenant=music|sports|retail` and `./?mode=campaign&view=central` (device-local simulation)
 
 ## Local Companion & Configurable Ports
 
@@ -21,7 +21,7 @@ FRAME_PORT=41819 FRAME_BROWSER_PORT=41820 npm run start:local
 
 - Default ports: `41820` (browser UI, `FRAME_BROWSER_PORT`) and `41819` (companion, `FRAME_PORT`).
 - `browser/vite.config.ts` proxies `/api/frame/*`, `/festival/original/*`, and `/birthday/original/*` to `http://127.0.0.1:${FRAME_PORT || 41819}`.
-- The companion binds `127.0.0.1` only, enforces loopback `Host` and `Origin` checks, serves the unified Foldkit UI on same-origin `GET /` when `browser/dist/app.js` is built, and keeps private rotating bearer links at `/<event>/<role>#<grant>`.
+- The companion binds `127.0.0.1` only, enforces loopback `Host` and `Origin` checks, serves the unified Foldkit UI on same-origin `GET /` when `browser/dist/app.js` is built, and writes private scoped launcher links into the owned runtime directory.
 - Do not include rotating bearer links, visitor claim tokens, or host directory paths in public manifests or screenshots.
 
 ## Nested-Prefix Static Acceptance

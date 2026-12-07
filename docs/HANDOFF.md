@@ -43,3 +43,15 @@ Redesigned the FRAME V2 browser product on `feat/frame-v2-playground` from an ad
 - **Companion Post-Release Re-Apply Fix**: Updated `companion/workspace.mjs` and `companion/handler.mjs` so re-applying after a clean Alchemy release (`.owner` retained, `profile.json` absent) safely re-adopts ownership (`['adopt', 'register']`) while preserving originals and still refusing foreign active directories with typed HTTP `409` (`unowned workspace`).
 
 Re-verified: `npm run typecheck` (0 errors), `npm test` (8 browser tests + 12 companion tests = 20/20 passing), `npm run build` (strictly offline static bundle with `CSP connect-src 'none'`), zero serif matches in `browser/src/`, and zero private paths/imports.
+
+## Capture and companion runtime verification, 7 December
+
+Starting revision `763d95b9edd2d0a161ddc95c119584624ff41981`. The browser persists the reviewed PNG, its dimensions and SHA-256, plus a separate low-resolution RGB derivative for the existing thumbnail pipeline. Version 1 IndexedDB rows retain their RGB originals and claim tickets during migration. A correlated save acknowledgement checks the record identity, digest and entire encoded image. The companion stores PNGs in its existing content-addressed filesystem and SQLite catalog. Its V2 endpoints now require a server-issued event/role/station grant. Role selection in the browser cannot grant server access. See companion/README.md for launch and test commands.
+
+Local Chromium acceptance used generated 157×93 camera video, quota failure and retry, reload, claim and browser downloads. Two station contexts used different synthetic inputs. Separate operator, stage and visitor contexts exercised scoped reads, moderation and retrieval, then the companion restarted against the same test root. Tests also cover stale acknowledgements, claim revocation and expiry, live grant rotation and the selected-folder writer contract. The native picker dialog and physical camera were outside this run. The production bundle, browser typecheck, browser tests and companion tests passed with the pinned dependency trees. Existing manual Effect comparison, native Alchemy lifecycle and virtual IPP tests were included.
+
+## Three worlds review
+
+The collection opens at the root. Birthday, Lakeside and Cola Coca share capture and review. The festival uses five generated looping camera scenes and a server-bound display feed. Campaign writes each activation album and its count projection in the same IndexedDB transaction. The central screen reads those projections. Its approved illustration is synthetic. Cross-region infrastructure is a design study.
+
+The reviewed-original flow informed the Foldkit Studio draft-save specimen. FRAME verifies its concrete contract against IndexedDB and the companion with digest, identity, encoded bytes and retry checks. Studio independently exercises the domain-neutral pattern. Product artwork and views were authored for this repository. Desktop and mobile screenshot pairs under docs/evidence/three-worlds are reproducible with scripts/check-worlds.mjs.

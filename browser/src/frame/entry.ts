@@ -3,14 +3,18 @@ import { Runtime } from 'foldkit'
 
 import {
   Model,
+  Message,
   initFor,
   makeSubscriptions,
   parseInitialRoute,
   update,
   view,
 } from './main.ts'
+import { acceptClientLink } from './client.ts'
 import { stopWebcam } from './webcam.ts'
 import '../style.css'
+
+acceptClientLink()
 
 const initialOptions = parseInitialRoute(location.search)
 const channel =
@@ -30,7 +34,12 @@ addEventListener(
 Runtime.run(
   Runtime.makeApplication({
     Model,
-    init: initFor(initialOptions),
+    init: () => {
+      const initialized = initFor(initialOptions)()
+      return new URLSearchParams(location.search).get('host') === 'companion'
+        ? update(initialized.model, Message.ClickedConnectCompanion())
+        : initialized
+    },
     update,
     view,
     subscriptions: makeSubscriptions(channel),

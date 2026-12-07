@@ -1,6 +1,7 @@
 import { Option } from 'effect'
 import {
   Command,
+  Mount,
   click,
   expect,
   given,
@@ -10,7 +11,7 @@ import {
 } from 'foldkit/scene'
 import test from 'node:test'
 
-import { AccessBrowserAlbum, CaptureDraftPhoto } from '../src/frame/command.ts'
+import { AttachFixturePreview, AccessBrowserAlbum, CaptureDraftPhoto } from '../src/frame/command.ts'
 import {
   Message,
   createInitialModel,
@@ -26,6 +27,7 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
   scene(
     { update, view },
     given(initial),
+    Mount.resolve(AttachFixturePreview, Message.CompletedAttachWebcamPreview()),
     // Default landing is an uncluttered photo booth — zero engineering admin chrome
     expect(text('FRAME')).toExist(),
     expect(text('Leni’s Birthday')).toExist(),
@@ -55,19 +57,21 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
     ),
     expect(role('button', { name: 'Retake' })).toExist(),
     expect(role('button', { name: 'Save' })).toExist(),
-    // Commit original -> reveals Saved status, Digital print off, Get Photo (QR), and Download
+    Mount.expectEnded(AttachFixturePreview),
+    // Commit original -> reveals Saved status, Printing is off, Get Photo (QR), and Download
     click(role('button', { name: 'Save' })),
     Command.resolve(
       AccessBrowserAlbum,
       Message.SucceededLoadAlbum({
+        attempt: 1,
         album: {
           ...emptyAlbum('booth-epoch'),
           photos: [
             {
-              id: 'leni-garden_A_0001',
+              id: 'leni-garden.A.0001',
               station: 'A',
               seq: 1,
-              digest: 'abcdef01',
+              digest: 'sha256:abcdef012345',
               imageDataUrl: 'data:image/bmp;base64,Qk0=',
               maybeThumbDataUrl: Option.none(),
               maybePrintReceipt: Option.none(),
@@ -80,13 +84,13 @@ test('Foldkit scene: Guest Photo Booth is the clean default landing screen with 
               host: 'browser',
             },
           ],
-          receipts: ['stored · leni-garden_A_0001 · abcdef01'],
+          receipts: ['stored · leni-garden.A.0001 · abcdef01'],
         },
-        statusMessage: 'stored · leni-garden_A_0001 · abcdef01',
+        statusMessage: 'stored · leni-garden.A.0001 · abcdef01',
       }),
     ),
-    expect(text('Saved · abcdef01')).toExist(),
-    expect(text('Digital print off')).toExist(),
+    expect(text('Saved to your album · #1')).toExist(),
+    expect(text('Printing is off')).toExist(),
     expect(role('button', { name: 'Get Photo (QR)' })).toExist(),
     expect(role('link', { name: 'Download' })).toExist(),
     // Deliberate Operator button opens Event & Operations with Back to Booth
@@ -155,6 +159,7 @@ test('Foldkit scene: Operator Event & Operations renders 5-Station Festival Map,
     expect(text('QR Claim Verification')).toExist(),
     // Return to Booth switches seamlessly back to Guest Photo Booth
     click(role('button', { name: '← Back to Booth' })),
+    Mount.resolve(AttachFixturePreview, Message.CompletedAttachWebcamPreview()),
     expect(role('button', { name: 'Take photo' })).toExist(),
   )
 })

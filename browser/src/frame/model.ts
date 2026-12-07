@@ -85,10 +85,18 @@ export const CameraState = defineTaggedUnion({
 })
 export type CameraState = typeof CameraState.Type
 
+export const ClientPrincipal = Schema.Struct({
+  event: Schema.Literals(['birthday', 'festival']),
+  role: Schema.Literals(['station', 'operator', 'display']),
+  station: Schema.optional(StationLiteral),
+})
+export type ClientPrincipal = typeof ClientPrincipal.Type
+
 export const CompanionConnection = defineTaggedUnion({
   OfflineStatic: {},
   Connecting: {},
   Connected: {
+    principal: Schema.optional(ClientPrincipal),
     origin: Schema.String,
     virtualIppActive: Schema.Boolean,
     virtualIppPort: Schema.Option(Schema.Number),
@@ -115,6 +123,10 @@ export type VolumeContractPreview = typeof VolumeContractPreview.Type
 // STRUCTS
 
 export const PhotoRecord = Schema.Struct({
+  mime: Schema.optional(Schema.String),
+  width: Schema.optional(Schema.Number),
+  height: Schema.optional(Schema.Number),
+  byteLength: Schema.optional(Schema.Number),
   id: Schema.String,
   station: StationLiteral,
   seq: Schema.Number,
@@ -231,6 +243,7 @@ export const Model = Schema.Struct({
   chapter: Chapter,
   workspaceMode: WorkspaceMode,
   boothStage: BoothStage,
+  saveAttempt: Schema.Number,
   countdownMode: CountdownMode,
   sessionScope: Schema.String,
   selectedStation: StationLiteral,

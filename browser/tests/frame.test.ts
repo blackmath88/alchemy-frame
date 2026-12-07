@@ -42,3 +42,66 @@ test('capture identity, invalid storage, old generations and revoked claims', ()
   original.bytes[0] = 0
   assert.throws(() => checked(a), /Invalid stored/)
 })
+
+test('v1 album migration retains the original bytes, ticket and epoch', () => {
+  const album = fresh()
+  apply(album, 'test', {
+    action: 'capture',
+    role: 'station',
+    station: 'A',
+    seq: 1,
+    epoch: album.epoch,
+  })
+  const old = structuredClone(album)
+  Object.assign(old, { version: 1 })
+  const migrated = checked(old)
+  assert.equal(migrated.version, 2)
+  assert.equal(migrated.epoch, album.epoch)
+  assert.deepEqual(
+    redeem(migrated, album.photos[0].ticket).bytes,
+    album.photos[0].bytes,
+  )
+})
+
+test('folder export writes only to the selected handle and finishes before reporting success', async () => {
+  const { exportOriginal } = await import('../src/frame/storage.ts')
+  const saved: Uint8Array[] = []
+  let selected = 0,
+    closed = false
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      async showDirectoryPicker(options: object) {
+        selected++
+        assert.deepEqual(options, { mode: 'readwrite' })
+        return {
+          async getFileHandle(name: string) {
+            assert.match(name, /^a_b-[-a-f0-9]+\.png$/)
+            return {
+              async createWritable() {
+                return {
+                  async write(value: Uint8Array) {
+                    saved.push(value)
+                  },
+                  async close() {
+                    closed = true
+                  },
+                }
+              },
+            }
+          },
+        }
+      },
+    },
+  })
+  try {
+    await exportOriginal('a/b', 'data:image/png;base64,AQID')
+    assert.equal(selected, 1)
+    assert.equal(closed, true)
+    assert.deepEqual(saved, [new Uint8Array([1, 2, 3])])
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'window', before)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})

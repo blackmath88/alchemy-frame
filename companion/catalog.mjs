@@ -22,6 +22,27 @@ import {
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const token = () => randomBytes(32).toString('base64url')
 
+export function originalMetadata(bytes) {
+  if (
+    bytes.length >= 33 &&
+    bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) &&
+    bytes.toString('ascii', 12, 16) === 'IHDR'
+  ) {
+    return {
+      mime: 'image/png',
+      width: bytes.readUInt32BE(16),
+      height: bytes.readUInt32BE(20),
+      length: bytes.length,
+    }
+  }
+  return {
+    mime: 'application/octet-stream',
+    width: null,
+    height: null,
+    length: bytes.length,
+  }
+}
+
 export class Catalog {
   constructor(root, { clock = Date.now, scopes, spool, volume } = {}) {
     this.clock = clock
@@ -112,6 +133,14 @@ export class Catalog {
     return value
   }
 
+  claimExpiry(event, value) {
+    return (
+      this.db
+        .prepare('SELECT expires FROM claims WHERE event=? AND secret=?')
+        .get(event, hash(value))?.expires ?? 0
+    )
+  }
+
   retrieve(event, value) {
     const row = this.db
       .prepare(
@@ -199,12 +228,12 @@ export class Catalog {
       .all(event)
   }
 
-  listPhotos(event) {
+  listPhotos(event, station, approvedOnly = false) {
     return this.db
       .prepare(
-        'SELECT event,station,id,digest,approved FROM photos WHERE event=? ORDER BY station,id',
+        'SELECT event,station,id,digest,approved FROM photos WHERE event=? AND (? IS NULL OR station=?) AND (?=0 OR approved=1) ORDER BY station,id',
       )
-      .all(event)
+      .all(event, station ?? null, station ?? null, Number(approvedOnly))
       .map(row => ({
         event: row.event,
         station: row.station,
