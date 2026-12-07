@@ -13,6 +13,8 @@
     "companion": "node scripts/companion.mjs",
     "start:local": "node scripts/start-local.mjs",
     "evidence:v2": "node companion/generate-v2-evidence.mjs",
+    "test:party": "node scripts/check-birthday-party.mjs",
+    "test:party-auth": "npm test --prefix companion/auth-study",
     "test:originals": "node scripts/check-originals.mjs"
   },
   "devDependencies": {

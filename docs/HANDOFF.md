@@ -69,3 +69,8 @@ The festival control room lists all five stations, latest saved images, station 
 Open `?mode=birthday` to capture a frame, review it, save it and reopen it in Album. Open `?mode=festival` for the organiser view. The station links open the same booth configured for each input. Process a saved artist photo, approve it, then open Stage display. A visitor can redeem the ticket for their own original. The explainer beneath each application follows its actual operations and saved receipts.
 
 The offline edition runs in a single browser profile. The local companion supplies independent server-issued station and operator grants, a SQLite catalog and filesystem originals. Open its private launcher file for separate clients. See [local integration](INTEGRATION.md) and [camera provenance](CAMERA-SOURCES.md) for setup and supported inputs.
+
+
+## Birthday parties
+
+The [Birthday integration notes](BIRTHDAY-PARTIES.md) describe the new recipe, mobile invitation, approved wall, family archive and optional local Better Auth service. The existing Birthday event remains the default album. The [built-app receipt](evidence/birthday-party/receipt.json) records exact original and decorated output digests, native plan rows and tested viewport widths. Guest capture used Chromium’s generated device. Printing stopped at the system print boundary. Phone reachability and persistent cross-device accounts remain open.

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "birthday",
+  "pins": {
+    "effect": "4.1.4 / 4.2.0",
+    "alchemy": "2.0.0-beta.87",
+    "foldkit": "0.170.0",
+    "playwright": "1.56.1"
+  },
+  "capability": "Guest contribution and approved wall",
+  "implementation": "Built Foldkit application and loopback companion",
+  "authority": "Birthday operator, guest invitation and display link",
+  "owner": "Birthday host",
+  "mode": "independent Chromium contexts; generated camera input",
+  "plan": {
+    "resources": [
+      {
+        "id": "workspace",
+        "action": "create"
+      },
+      {
+        "id": "catalog",
+        "action": "create"
+      }
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ]
+    ],
+    "outputs": [],
+    "provenance": "alchemy/Plan.make + Plan.describePlan (preview only, not applied)"
+  },
+  "runtime": {
+    "bindings": [
+      "SQLite",
+      "filesystem",
+      "Chromium synthetic getUserMedia",
+      "local scenic replay"
+    ],
+    "provenance": "Running built app"
+  },
+  "receipt": {
+    "operation": "guest capture, contribute twice, host download, decorate, select output, approve, withdraw, archive, restart and revoke",
+    "outcome": "verified",
+    "error": null,
+    "provenance": "scripts/check-birthday-party.mjs",
+    "bytes": 11197,
+    "originalSha256": "d26dfbb26e48719e817cae03ca37a5bb03d88d2bc6767d5ad99b6963d848a2b4",
+    "decoratedSha256": "94794d5ac1c0c35ade560e31e6bc43e8eba7da1ff4925a38b5262a636ee99e43",
+    "widths": [
+      320,
+      390,
+      1200
+    ]
+  },
+  "comparison": {
+    "staticApiRequests": [],
+    "externalRequests": [],
+    "print": "Intercepted system print call and compared chosen image bytes",
+    "qrReader": "macOS Core Image decoded the rendered invitation QR",
+    "physicalDevices": "Untested",
+    "reachability": "Loopback only"
+  }
+}
