@@ -1,0 +1,131 @@
+.birthday-party {
+  --party-accent: var(--world);
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 24px clamp(14px, 4vw, 42px) 80px;
+  font-family: var(--font-ui);
+  color: var(--ink, #17191b);
+  overflow-wrap: anywhere;
+}
+.birthday-party header {
+  background: var(--party-accent);
+  padding: clamp(18px, 4vw, 34px);
+  display: grid;
+  gap: 18px;
+}
+.birthday-party h1 {
+  font-size: clamp(2.1rem, 6vw, 4.8rem);
+  letter-spacing: -0.055em;
+  line-height: 1;
+  margin: 0;
+}
+.birthday-party h2 {
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  margin: 0 0 16px;
+  letter-spacing: -0.045em;
+}
+.birthday-party section {
+  padding: 22px 0;
+  border-bottom: 1px solid #b6b6b6;
+}
+.birthday-party a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.birthday-party fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.party-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid #ddd;
+  cursor: pointer;
+}
+.party-option input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 2px 0;
+  accent-color: #222;
+}
+.party-option small {
+  display: block;
+  margin-top: 3px;
+}
+.party-actions,
+.party-link-row,
+.party-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+}
+.birthday-party button,
+.party-actions a,
+.party-actions input {
+  box-sizing: border-box;
+  border: 1px solid #aaa;
+  background: white;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  padding: 8px 12px;
+  min-height: 42px;
+  max-width: 100%;
+}
+.birthday-party button {
+  cursor: pointer;
+}
+.birthday-party button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.birthday-party :focus-visible {
+  outline: 3px solid #145ea7;
+  outline-offset: 2px;
+}
+.party-cover,
+.party-preview,
+.party-wall {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  background: #151617;
+}
+.party-cover {
+  max-height: 30vh;
+  background: var(--party-accent);
+}
+.party-invite img {
+  width: 136px;
+  height: 136px;
+}
+.party-invite > div {
+  flex: 1 1 185px;
+}
+.party-link-row {
+  justify-content: space-between;
+}
+.party-notice {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+.party-notice:not(:empty) {
+  padding: 10px 0;
+}
+.party-notice:empty {
+  display: none;
+}
+
+.birthday-party button[aria-pressed='true'] {
+  background: var(--world);
+  border-color: var(--ink);
+}
