@@ -2,8 +2,8 @@ import { Option } from 'effect'
 import { scenicSources } from './cameraSources.ts'
 import { eventUrl } from './eventApp.ts'
 import type { Html, HtmlBuilder } from 'foldkit/html'
-import type { Message } from './message.ts'
-import type { Model, PhotoRecord } from './model.ts'
+import { Message } from './message.ts'
+import type { FiveAxisRow, Model, PhotoRecord } from './model.ts'
 import { worldOf } from './worlds.ts'
 
 type H = HtmlBuilder<Message>
@@ -93,6 +93,74 @@ function claimExplanation(model: Model, h: H): Html {
   ])
 }
 
+type Dimension = Model['scalingDimension']
+type ScalingLens = {
+  title: string
+  focus: 'Capture' | 'Save' | 'Process' | 'Deliver'
+  change: string
+  question: string
+  birthday: string
+  festival: string
+  axis: FiveAxisRow['axis']
+}
+const scalingLenses: Record<Dimension, ScalingLens> = {
+  volume: {title:'Volume', focus:'Capture', change:'Additional stations', question:'What if four more booths use the same album?',
+    birthday:'One booth supplies its station identity.', festival:'Five station identities share the registry and catalog. Adding a station requires no new storage resource.', axis:'volume'},
+  shape: {title:'Shape', focus:'Process', change:'Additional capability and resource', question:'What if a photograph needs a digital print job?',
+    birthday:'A saved original can go straight to the system print dialog.', festival:'A bound spool accepts digital jobs. The companion can create a spool resource and record a job receipt.', axis:'structural-capability'},
+  connectivity: {title:'Connectivity', focus:'Save', change:'Replaced implementation', question:'What if the next booth runs in another browser profile?',
+    birthday:'IndexedDB keeps the original on the device.', festival:'Independent clients need a shared store. The loopback companion writes files and indexes them in SQLite.', axis:'substitution'},
+  time: {title:'Time', focus:'Deliver', change:'Additional rule', question:'What if a guest comes back after the ticket expires?',
+    birthday:'The family can reopen a saved original from the local album.', festival:'Ticket retrieval checks the expiry already recorded on the photo. This rule needs no extra service.', axis:'authority'},
+  governance: {title:'Governance', focus:'Deliver', change:'New authority requirement', question:'Who may put a private photograph on the stage?',
+    birthday:'The guest chooses which shot to save.', festival:'A station may submit a photo. An operator approves its public display. The companion enforces separate grants.', axis:'authority'},
+  lifecycle: {title:'Lifecycle', focus:'Save', change:'Managed resource lifecycle', question:'What survives when the event workspace is released?',
+    birthday:'The device album lasts until its browser storage is cleared.', festival:'A managed companion can release resource registrations while retaining original files. The recorded lifecycle includes a retention check.', axis:'lifecycle'},
+}
+
+const glyphPaths: Record<string,string> = {
+  Capture:'M2 8h5l2-3h6l2 3h5v12H2z M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0z',
+  Save:'M4 6c0-4 16-4 16 0s-16 4-16 0z M4 6v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0',
+  Process:'M3 6h18v13H3z M3 6l9 7 9-7',
+  Deliver:'M3 20v-3c0-3 3-5 6-5s6 2 6 5v3z M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0z M17 7l4 4-4 4 M14 11h7',
+}
+
+function receiptStage(line: string): string | undefined {
+  const operation = line.split(' · ')[0]
+  if (['accepted','duplicate','companion.capture'].includes(operation!)) return 'Save'
+  if (['Prepared artist preview','Digital print completed','companion.print'].includes(operation!)) return 'Process'
+  if (['approve','withdraw','expire','revoke','companion.moderate','companion.revoke'].includes(operation!)) return 'Deliver'
+  return undefined
+}
+
+function scalingComparison(model: Model, journey: ReturnType<typeof photoJourney>, h: H): Html {
+  const lens = scalingLenses[model.scalingDimension]
+  const axis = model.comparisonRows.find(row => row.axis === lens.axis)
+  const receipts = journey.photo ? model.album.receipts.filter(line => relatesToPhoto(line, journey.photo!.id)) : []
+  return h.section([h.Class('ee-comparison'), h.AriaLabel('Birthday and Festival comparison')], [
+    h.div([h.Class('ee-lenses'),h.Role('group'),h.AriaLabel('Scaling dimension')], (Object.keys(scalingLenses) as Array<Dimension>).map(dimension =>
+      h.keyed('button')(dimension,[h.AriaPressed(dimension === model.scalingDimension ? 'true' : 'false'),h.OnClick(Message.SelectedScalingDimension({dimension}))],[scalingLenses[dimension].title]))),
+    h.div([h.Class('ee-question'),h.AriaLive('polite')], [h.h3([], [lens.question]), h.span([], [lens.focus + ' · ' + lens.change])]),
+    h.div([h.Class('ee-pair')], [
+      h.div([], [h.h4([], ['The Birthday']),h.p([], [lens.birthday])]),
+      h.div([], [h.h4([], ['Lakeside Festival']),h.p([], [lens.festival])]),
+    ]),
+    h.h3([h.Class('ee-track-label')], ['Shared workflow']),
+    h.ol([h.Class('ee-flow')], journey.stages.map(step => {
+      const recorded = receipts.find(line => receiptStage(line) === step.name)
+      return h.keyed('li')(step.name,[h.Class(step.name === lens.focus ? 'ee-focused' : '')], [
+        h.details([], [h.summary([], [
+          h.svg([h.Class('ee-glyph'),h.ViewBox('0 0 24 24'),h.AriaHidden(true)], [h.path([h.D(glyphPaths[step.name]!),h.Fill('none'),h.Stroke('currentColor'),h.StrokeWidth('1.6')])]),
+          h.strong([], [step.name]), h.span([], [step.value]),
+        ]), h.p([], [step.detail]), recorded ? h.p([h.Class('ee-bound-receipt')], ['Album receipt · ' + recorded]) : h.empty]),
+      ])
+    })),
+    axis ? h.details([h.Class('ee-fold')], [h.summary([], ['Engineering comparison · ' + axis.axis]),h.p([],['Recorded comparison for this dimension']),h.dl([h.Class('ee-readings')],[
+      datum(h,'Manual Effect',axis.manualEffect),datum(h,'Native Alchemy',axis.nativeAlchemy),datum(h,'Workflow diff',axis.workflowDiffLines + ' lines'),
+    ]),h.a([h.Href('./evidence/v2/frame-v2-comparison.json')],['Read the five-axis recording'])]) : h.empty,
+  ])
+}
+
 function composition(model: Model, h: H): Html {
   const festival = worldOf(model) === 'festival'
   const connected = model.runtimeBackend._tag === 'LocalCompanion'
@@ -134,6 +202,25 @@ function sourcePanel(h: H, companion: boolean): Html {
   ])
 }
 
+function monsterBoundary(model: Model, h: H): Html {
+  const focus = model.scalingDimension
+  const printing = focus === 'shape'
+  const stations = focus === 'volume' || focus === 'governance'
+  const managed = printing ? 'The companion’s digital spool' : stations ? 'The station-count setting on the event workspace' : 'The companion workspace and storage binding'
+  const action = printing ? 'Choose a physical printer and collect the paper' : stations ? 'Consent to capture and approve a photo for the stage' : 'Choose a storage location and a retention policy'
+  return h.figure([h.Class('ee-monster')], [
+    h.figcaption([], [
+      h.svg([h.ViewBox('0 0 32 32'),h.AriaHidden(true)], [
+        h.path([h.D('M16 16 4 9a14 14 0 1 1 0 14Z'),h.Fill('currentColor')]),
+        h.circle([h.Cx('18'),h.Cy('10'),h.R('2'),h.Fill('white')]),
+      ]), h.strong([], ['The Alchemy monster']),
+    ]),
+    h.dl([h.Class('ee-readings')], [
+      datum(h,'Can manage',managed), datum(h,'Needs a person',action),
+    ]),
+  ])
+}
+
 function lifecycle(model: Model, h: H): Html {
   const festival = worldOf(model) === 'festival'
   const connected = model.runtimeBackend._tag === 'LocalCompanion'
@@ -142,6 +229,7 @@ function lifecycle(model: Model, h: H): Html {
   const native = plan.source === 'native-alchemy-companion'
   return h.details([h.Class('ee-fold')], [
     h.summary([], ['Where does Alchemy enter?']),
+    monsterBoundary(model,h),
     h.p([], [festival ? 'Effect supplies the workflow with services. Manual wiring can bind five stations to the same catalog and spool. Native Alchemy adds a persisted resource plan, provider reconciliation, drift repair and release with retained originals.'
       : 'A browser and IndexedDB are enough for this birthday. Effect supplies the workflow with services. Alchemy becomes useful when the owner wants to manage the lifecycle of a companion workspace, catalog or print spool.']),
     h.p([], ['Camera permission, the print dialog and the physical equipment remain under the owner’s control.']),
@@ -155,7 +243,7 @@ function lifecycle(model: Model, h: H): Html {
     h.div([h.Class('ee-actions')], [
       canInspect ? h.a([h.Href(eventUrl(model,'composer',model.selectedStation))], ['Composer and five-axis comparison']) : h.empty,
       h.a([h.Href('./evidence/v2/lifecycle-receipt.json')], ['Recorded native lifecycle']),
-      model.labHost ? h.a([h.Href('../#/case/photo-booth/monster')], ['Meet the Alchemy monster']) : h.empty,
+      model.labHost ? h.a([h.Href('../#/case/photo-booth/monster'), h.Target('_top')], ['Meet the Alchemy monster']) : h.empty,
     ]),
   ])
 }
@@ -171,11 +259,10 @@ export function experienceExplainer(model: Model, h: H): Html {
   const receipt = photo ? trace.find(line => relatesToPhoto(line, photo.id)) : undefined
   return h.section([h.Id('experience-explainer'), h.Class('experience-explainer'), h.AriaLabel('Workflow and infrastructure')], [
     h.header([h.Class('ee-heading')], [
-      h.h2([], [festival ? 'One workflow, five booths' : 'Inside the birthday booth']),
+      h.div([], [h.p([h.Class('ee-lab-signature')], ['Alchemy Lab / Architecture']), h.h2([], [festival ? 'One workflow, five booths' : 'Inside the birthday booth'])]),
       h.p([], [photo ? 'Station ' + photo.station + ' · photograph ' + photo.seq + ' · ' + photo.id : festival ? 'Follow a photograph through the shared event.' : 'Follow a photograph from the shutter to the family album.']),
     ]),
-    h.ol([h.Class('ee-flow')], journey.stages.map(step =>
-      h.li([], [h.details([], [h.summary([], [h.strong([], [step.name]), h.span([], [step.value])]), h.p([], [step.detail])])]))),
+    scalingComparison(model, journey, h),
     h.div([h.Class('ee-current')], [
       h.p([], [h.strong([], ['Album']), ' · ' + storageName(model)]),
       h.p([], [h.strong([], [photo ? 'Photo receipt' : 'Latest album receipt']), ' · ' + (photo ? receipt ?? 'Outside the recent receipt window' : trace[0] ?? 'Awaiting the first album operation')]),

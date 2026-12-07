@@ -45,3 +45,30 @@
 .ee-current p {margin:0;font-size:.91rem}
 @media(max-width:700px) {.ee-current {grid-template-columns:1fr}}
 .ee-source {white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;padding:12px;background:#f1f3f4;color:#192a35;font-size:.87rem}
+
+.frame-exhibit>.experience-explainer {padding:clamp(18px,3vw,44px) clamp(6px,2vw,28px);margin:clamp(32px,5vw,76px) auto 0}
+.ee-heading .ee-lab-signature {font-size:.84rem;font-weight:650;letter-spacing:0;margin:0 0 8px}
+.ee-lenses {display:flex;flex-wrap:wrap;gap:0 16px;margin-top:24px;border-block:1px solid #c8cbd0}
+.ee-lenses button {padding:10px 1px;background:transparent;color:#3f454d;border:0;border-bottom:3px solid transparent;font:inherit;font-size:.9rem;cursor:pointer}
+.ee-lenses button[aria-pressed=true] {border-color:#cc3328;color:#ab291f;font-weight:700}
+.ee-question {margin:22px 0 14px}
+.ee-question h3 {margin:0 0 5px;font-size:clamp(1.2rem,2vw,1.7rem);letter-spacing:-.045em}
+.ee-question span,.ee-track-label {font-size:.85rem}
+.ee-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,40px);padding:14px 0;border-block:1px solid #c8cbd0}
+.ee-pair h4,.ee-pair p {margin:0}
+.ee-pair p {line-height:1.42;margin-top:5px;max-width:54ch}
+.ee-track-label {margin:18px 0 0}
+.ee-flow {margin:13px 0 20px}
+.ee-flow > li {border-color:#aeb3bb}
+.ee-flow > li::before {background:#60656f}
+.ee-flow > li.ee-focused {border-color:#cc3328}
+.ee-flow > li.ee-focused::before {background:#cc3328}
+.ee-glyph {width:26px;height:26px;margin-top:2px}
+.ee-flow .ee-bound-receipt {font: .8rem/1.45 ui-monospace,monospace;color:#174bad}
+.ee-comparison .ee-fold>a {display:inline-block;margin-bottom:14px}
+@media(max-width:480px){.ee-pair {font-size:.87rem}.ee-lenses {gap:0 12px}.ee-lenses button {font-size:.82rem}}
+
+.ee-monster {margin:0 0 14px;padding:12px 14px;background:#f2f3f5}
+.ee-monster figcaption {display:flex;align-items:center;gap:9px;margin:0 0 6px}
+.ee-monster svg {width:32px;height:32px}
+.ee-monster .ee-readings {margin:0}
