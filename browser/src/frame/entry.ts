@@ -13,6 +13,7 @@ import {
 import { acceptClientLink } from './client.ts'
 import { stopWebcam } from './webcam.ts'
 import { runParty } from '../core/party/app.ts'
+import { publicationRoute, runPublication } from './festival/surface.ts'
 import '../style.css'
 
 const partyRoute = new URLSearchParams(location.search).get('party')
@@ -64,7 +65,9 @@ addEventListener(
   { once: true },
 )
 
-Runtime.run(
+const publication = publicationRoute(location.search)
+if (publication) runPublication(publication, initialOptions.sessionScope, Boolean(initialOptions.companionRoute))
+else Runtime.run(
   Runtime.makeApplication({
     Model,
     init: () => {

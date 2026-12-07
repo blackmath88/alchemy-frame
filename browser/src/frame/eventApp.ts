@@ -113,6 +113,7 @@ export function stageWorkspace(model:Model,h:H) {
   const approved = model.album.photos.filter(p => p.approved)
   return h.section([h.Class('stage-workspace')], [
     displayTitle(h, 'Lakeside stage', 'Approved festival photographs'),
+    h.a([h.Target('_self'),h.Href(eventUrl(model,'stage')+'&publication=web')], ['Open festival website']),
     approved.length ? h.div([h.Class('stage-grid')], approved.slice().reverse().map(photo => h.keyed('figure')(photo.id,[], [
       h.img([h.Src(photo.imageDataUrl),h.Alt('Approved photo ' + photo.seq)]),
       h.figcaption([], [stationNames[photo.station] + ' · ' + photo.seq]),
@@ -270,6 +271,8 @@ export function festivalWorkspace(model:Model,h:H,map:Html) {
       !companion && Option.isNone(p.maybeThumbDataUrl) ? h.button([h.Class('btn-outline'),h.OnClick(Message.ClickedPrepareArtist({photoId:p.id}))], ['Process for review']) :
         h.button([h.Class('btn-dark'),h.OnClick(p.approved ? Message.ClickedWithdrawPhoto({photoId:p.id,station:p.station}) : Message.ClickedApprovePhoto({photoId:p.id,station:p.station}))],[p.approved?'Withdraw from stage':'Approve for stage']),
     ])) : [h.p([], ['Artist photographs arrive here for review before appearing on stage.'])]),
+    h.a([h.Target('_self'),h.Href(eventUrl(model,'stage') + (companion ? '&publication=network' : '&publication=web'))], [companion ? 'Explore the venue network' : 'Open festival website']),
+    h.details([h.Class('venue-map')], [h.summary([], ['Venue map']),map]),
     h.button([h.Class('text-control'),h.OnClick(Message.RequestedRefreshAlbum())], ['Refresh booth photos']),
     model.status._tag === 'Failed' ? h.p([h.Role('status')],[model.status.message]) : h.empty,
   ])
