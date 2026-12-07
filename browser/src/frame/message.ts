@@ -19,6 +19,14 @@ import {
 // MESSAGE
 
 export const Message = defineMessageUnion({
+  SelectedFixtureInput: {},
+  ClickedHow: {},
+  ClickedCloseHow: {},
+  ClickedExportPhoto: { photoId: Schema.String },
+  CompletedFolderExport: {},
+  FailedFolderExport: { reason: Schema.String },
+  LoadedCampaignCounts: { counts: Schema.Array(Schema.Struct({ tenant: Schema.String, saved: Schema.Number, approved: Schema.Number, exampleSeq: Schema.Number })) },
+  FailedCampaignCounts: { reason: Schema.String },
   // Workspace & event navigation
   ClickedOpenOperator: {},
   ClickedReturnToBooth: {},

@@ -45,7 +45,11 @@ import {
 } from './model.ts'
 import { buildOfflinePlan } from './projection.ts'
 
+import { ReadCampaignCounts, ExportOriginal } from './campaign.ts'
+import { activationScope, activations, tenantOf } from './worlds.ts'
+
 export interface InitialRouteOptions {
+  readonly surface?: Model['surface']
   readonly chapter: Chapter
   readonly workspaceMode: WorkspaceMode
   readonly sessionScope: string
@@ -84,20 +88,26 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
     ? (stationParam as StationId)
     : 'A'
 
+  const campaign = modeParam === 'campaign'
+  const tenant = tenantOf(params.get('tenant'))
+  const surface: Model['surface'] = !params.has('view') && !params.has('mode') && !params.has('station') && !params.has('ticket') && !params.has('store')
+    ? 'landing' : viewParam === 'how' ? 'how' : campaign && viewParam === 'central' ? 'central'
+    : viewParam === 'stage' ? 'stage' : viewParam === 'claim' ? 'claim' : 'product'
   const isBirthday = Chapter.guards.Birthday(chapter)
-  const sessionScope = isBirthday
+  const sessionScope = campaign ? activationScope(tenant) : isBirthday
     ? 'leni-garden'
     : 'lakeside-' + (params.get('session') || 'practice').slice(0, 48)
-  const persistent = !isBirthday || params.get('store') === 'device'
+  const persistent = campaign || !isBirthday || params.get('store') !== 'memory'
   const role: RoleId =
-    WorkspaceMode.guards.OperatorEvents(workspaceMode) ? 'reviewer' : 'station'
+    surface === 'claim' || surface === 'stage' ? 'visitor' : WorkspaceMode.guards.OperatorEvents(workspaceMode) ? 'reviewer' : 'station'
   const initialTicket = params.get('ticket') || ''
 
   return {
+    surface,
     chapter,
     workspaceMode,
     sessionScope,
-    selectedStation,
+    selectedStation: campaign ? activations[tenant].station : selectedStation,
     persistent,
     role,
     initialTicket,
@@ -111,6 +121,8 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     ? RuntimeBackend.BrowserIndexedDb()
     : RuntimeBackend.BrowserMemory()
   return {
+    surface: options.surface ?? 'product',
+    campaignCounts: Option.none(),
     chapter: options.chapter,
     workspaceMode: options.workspaceMode,
     boothStage: BoothStage.Ready(),
@@ -186,6 +198,8 @@ function captureDraftCommand(model: Model) {
 
 export const initFor = (options: InitialRouteOptions) => (): Update.Return<Model, Message> => {
   const model = createInitialModel(options)
+  if (model.surface === 'landing') { return { model } }
+  if (model.surface === 'central') { return { model, commands: [ReadCampaignCounts()] } }
   return {
     model,
     commands: [readAlbumCommand(model)],
@@ -198,6 +212,19 @@ export type UpdateReturn = Update.Return<Model, Message>
 
 export const update = (model: Model, message: Message): UpdateReturn =>
   Message.match<UpdateReturn>(message, {
+    SelectedFixtureInput: () => ({ model: modifyFields(model, { camera: () => CameraState.Synthetic(), status: () => ActivityStatus.Ready({message: 'Synthetic fixture selected'}) }) }),
+    ClickedHow: () => ({ model: modifyFields(model, { surface: () => 'how' as const }) }),
+    ClickedCloseHow: () => ({ model: modifyFields(model, { surface: () => 'product' as const }) }),
+    LoadedCampaignCounts: ({ counts }) => ({ model: modifyFields(model, { campaignCounts: () => Option.some(counts), status: () => ActivityStatus.Ready({message: 'Counts updated'}) }) }),
+    FailedCampaignCounts: ({ reason }) => ({ model: modifyFields(model, { campaignCounts: () => Option.none(), status: () => ActivityStatus.Failed({ message: reason }) }) }),
+    ClickedExportPhoto: ({ photoId }) => {
+      const photo = model.album.photos.find(item => item.id === photoId)
+      if (!photo) { return { model } }
+      const extension = photo.imageDataUrl.startsWith('data:image/bmp') ? 'bmp' : 'png'
+      return { model, commands: [ExportOriginal({url: photo.imageDataUrl, filename: photo.id.replace(/[^a-z0-9_-]/gi, '_') + '.' + extension})] }
+    },
+    CompletedFolderExport: () => ({ model: modifyFields(model, {status: () => ActivityStatus.Ready({message: 'Exported original to selected folder'})}) }),
+    FailedFolderExport: ({ reason }) => ({ model: modifyFields(model, {status: () => ActivityStatus.Failed({message: reason})}) }),
     ClickedOpenOperator: () => ({
       model: modifyFields(model, {
         workspaceMode: () => WorkspaceMode.OperatorEvents(),
@@ -525,7 +552,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
 
     CompletedAttachWebcamPreview: () => ({ model }),
 
-    RequestedRefreshAlbum: () => ({
+    RequestedRefreshAlbum: () => model.surface === 'landing' ? { model }
+      : model.surface === 'central' ? { model, commands: [ReadCampaignCounts()] } : ({
       model: modifyFields(model, {
         status: () => ActivityStatus.Working({ message: 'Refreshing album…' }),
       }),

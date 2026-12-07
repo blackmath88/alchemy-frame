@@ -1,5 +1,6 @@
 // Host-independent transaction. All accepted changes commit together on either host.
 import { Effect } from 'effect'
+import { activations, campaignTenantAt } from './worlds.ts'
 
 import {
   keys,
@@ -130,6 +131,10 @@ export function apply(album: Album, scope: string, command: Input): Album {
   if (role !== (isCapture ? 'station' : 'reviewer')) throw Error('Role refused')
   if (action === 'reset') return fresh()
   const selected = album.photos.find(p => p.id === command.id)
+  const campaignTenant = campaignTenantAt(scope)
+  if (campaignTenant && (station !== activations[campaignTenant].station || (selected && selected.station !== station))) {
+    throw Error('Station is outside this activation')
+  }
   const event = EventId(scope)
   const booth = BoothId(station)
   const hue = 38 + stations.indexOf(station) * 58
@@ -211,7 +216,7 @@ export function apply(album: Album, scope: string, command: Input): Album {
       digest(photo.thumb)
   } else {
     if (!selected) throw Error('Choose a capture')
-    if (action === 'approve' && (selected.station !== 'E' || !selected.thumb))
+    if (action === 'approve' && !campaignTenant && (selected.station !== 'E' || !selected.thumb))
       throw Error('Only a processed artist capture can reach the stage')
     if (action === 'approve' || action === 'withdraw')
       selected.approved = action === 'approve'

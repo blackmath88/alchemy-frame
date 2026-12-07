@@ -235,7 +235,7 @@ test('Foldkit story: composer previews plan without auto-applying, tracks drift/
 })
 
 test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in companion connection isolates state without implicit migration', () => {
-  const initial = createInitialModel(parseInitialRoute('?mode=birthday'))
+  const initial = createInitialModel(parseInitialRoute('?mode=birthday&store=memory'))
 
   story(
     update,
