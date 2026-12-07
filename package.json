@@ -12,6 +12,10 @@
     "preview": "npm run preview --prefix browser",
     "companion": "node scripts/companion.mjs",
     "start:local": "node scripts/start-local.mjs",
-    "evidence:v2": "node companion/generate-v2-evidence.mjs"
+    "evidence:v2": "node companion/generate-v2-evidence.mjs",
+    "test:originals": "node scripts/check-originals.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
   }
 }

@@ -88,6 +88,7 @@ export function how(model: Model, h: H) {
         h.li([], ['Input', h.strong([], [model.camera._tag === 'LiveWebcam' ? 'Consented camera' : model.camera._tag === 'Synthetic' ? 'Synthetic fixture' : 'Camera unavailable'])]),
         h.li([], ['Workflow', h.strong([], ['Capture → review → save'])]),
         h.li([], ['Originals', h.strong([], [storage])]),
+        h.li([], ['Printing', h.strong([], [world === 'campaign' ? 'Regional queue · design only' : model.composer.printCapability._tag === 'None' ? 'Off' : companion ? 'See current runtime binding' : 'Browser-local queue'])]),
         h.li([], ['Delivery',h.strong([], [world === 'campaign' ? 'Local download' : 'Album and claim'])]),
       ]),
       h.p([], [world === 'campaign' ? 'Three activation keys partition synthetic originals on this browser. A separate projection stores saved and approved counts together with each album write.' : companion ? 'The companion serves the event on loopback. The browser controls camera consent. Hardware and network delivery require their own setup.' : 'The browser runs the workflow and holds the album. The local companion provides a separate installation with filesystem originals, station clients and optional digital spooling.']),

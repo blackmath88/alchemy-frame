@@ -16,7 +16,7 @@ export const stationNames: Record<StationId, string> = {
 export const worlds = {
   birthday: { title: 'The Birthday', description: 'A garden party, one camera and a family album.', delta: 'One booth keeps the original in the selected browser store. Camera permission belongs to the guest and the browser.' },
   festival: { title: 'Lakeside Festival', description: 'A lakeshore venue with station booths and a public stage.', delta: 'Station identity, moderation and a digital print queue join the workflow. The connected companion can serve several clients from a shared event catalog.' },
-  campaign: { title: 'Cola Coca', description: 'Three regional activations for one fictional campaign.', delta: 'Each activation has its own local album. The central overview reads counts and the latest approved synthetic fixture setting. Regional identity services, distributed queues and retention enforcement are architectural targets.' },
+  campaign: { title: 'Cola Coca Global Campaign', description: 'Three regional activations for one fictional campaign.', delta: 'Each activation has its own local album. The central overview reads counts and the latest approved synthetic fixture setting. Regional identity services, distributed queues and retention enforcement are architectural targets.' },
 }
 export type World = keyof typeof worlds
 export function worldOf(model: Model): World {

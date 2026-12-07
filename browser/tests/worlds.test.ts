@@ -8,7 +8,7 @@ import { activationScope, activations, tenants, worldUrl } from '../src/frame/wo
 test('root opens the collection without loading an album; explicit legacy routes stay addressable', () => {
   const root = parseInitialRoute('')
   assert.equal(initFor(root)().commands, undefined)
-  scene({update, view},given(createInitialModel(root)),expect(text('The Birthday')).toExist(),expect(text('Lakeside Festival')).toExist(),expect(text('Cola Coca')).toExist(),expect(role('button',{name:'Take photo'})).toBeAbsent())
+  scene({update, view},given(createInitialModel(root)),expect(text('The Birthday')).toExist(),expect(text('Lakeside Festival')).toExist(),expect(text('Cola Coca Global Campaign')).toExist(),expect(role('button',{name:'Take photo'})).toBeAbsent())
   for (const world of ['birthday','festival','campaign'] as const) {
     const model = createInitialModel(parseInitialRoute(worldUrl(world,'how')))
     scene({update,view},given(model),expect(text('Follow a photograph')).toExist())
