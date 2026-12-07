@@ -21,7 +21,7 @@ import {
 import { emptyAlbum } from '../src/frame/model.ts'
 
 test('Foldkit scene: Guest Photo Booth is the clean default landing screen with countdown, review, retake, save, QR, and Operator navigation', () => {
-  const initial = createInitialModel(parseInitialRoute(''))
+  const initial = createInitialModel(parseInitialRoute('?mode=birthday'))
 
   scene(
     { update, view },
@@ -141,7 +141,7 @@ test('Foldkit scene: Infrastructure & Research renders interactive SVG Resource 
 
 test('Foldkit scene: Operator Event & Operations renders 5-Station Festival Map, Moderation Desk, and QR Claim Verification', () => {
   const initial = createInitialModel(
-    parseInitialRoute('?mode=festival&view=stage'),
+    parseInitialRoute('?mode=festival&view=operator'),
   )
 
   scene(

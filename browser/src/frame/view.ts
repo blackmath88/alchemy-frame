@@ -6,7 +6,7 @@ import {
   festivalMapSvg,
   frameMarkSvg,
   resourceGraphSvg,
-  studioViewfinderSvg,
+
 } from './diagrams.ts'
 import { Message } from './message.ts'
 import {
@@ -32,6 +32,10 @@ import {
   graphStateOf,
 } from './projection.ts'
 
+import { landing, how, worldHeading, howButton, central, campaignDesk } from './worldViews.ts'
+import { worldOf, worldUrl, activations, tenantFor, stationNames } from './worlds.ts'
+import { capture, toDataUrl } from '../core/image.ts'
+
 // SHARED HELPERS
 
 function nextStationSeqOf(model: Model): number {
@@ -46,6 +50,7 @@ function nextStationSeqOf(model: Model): number {
 }
 
 function eventBadgeText(model: Model): string {
+  if (worldOf(model) === 'campaign') { return 'Cola Coca · ' + activations[tenantFor(model)].title }
   return Chapter.match(model.chapter, {
     Birthday: () => 'Leni’s Birthday',
     Festival: () => `Lakeside Festival · Station ${model.selectedStation}`,
@@ -128,7 +133,7 @@ function boothFilmstrip(
 }
 
 function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
-  const isFestival = Chapter.guards.Festival(model.chapter)
+  const isFestival = worldOf(model) === 'festival'
   const isLiveWebcam = CameraState.guards.LiveWebcam(model.camera)
   const availableStations: ReadonlyArray<StationId> =
     model.album.expanded ||
@@ -144,17 +149,17 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
         [
           h.div(
             [h.Class('brand-lockup')],
-            [frameMarkSvg(h), h.span([h.Class('brand-wordmark')], ['FRAME'])],
+            [frameMarkSvg(h), h.a([h.Class('brand-wordmark'), h.Href('?')], ['FRAME'])],
           ),
           h.span([h.Class('event-badge')], [eventBadgeText(model)]),
-          isFestival
+          isFestival && model.runtimeBackend._tag !== 'LocalCompanion'
             ? h.div(
                 [h.Class('station-switcher'), h.AriaLabel('Switch booth station')],
                 Array.map(availableStations, s =>
                   h.keyed('button')(
                     s,
                     [
-                      h.Class('station-chip'),
+                      h.Class('station-chip'), h.AriaLabel('Station ' + s + ' · ' + stationNames[s]),
                       h.AriaPressed(
                         model.selectedStation === s ? 'true' : 'false',
                       ),
@@ -170,7 +175,8 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
       h.div(
         [h.Class('booth-top-controls')],
         [
-          h.button(
+          howButton(h),
+          worldOf(model) === 'campaign' ? h.empty : h.button(
             [
               h.Class(isLiveWebcam ? 'ctrl-ghost is-live' : 'ctrl-ghost'),
               h.AriaPressed(isLiveWebcam ? 'true' : 'false'),
@@ -180,7 +186,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
               h.span([
                 h.Class(isLiveWebcam ? 'status-dot is-live' : 'status-dot'),
               ]),
-              isLiveWebcam ? 'Camera: Webcam' : 'Camera: Synthetic',
+              isLiveWebcam ? 'Stop webcam' : 'Enable webcam',
             ],
           ),
           h.button(
@@ -189,7 +195,7 @@ function boothTopBar(model: Model, h: HtmlBuilder<Message>): Html {
               h.AriaLabel('Open operator workspace'),
               h.OnClick(Message.ClickedOpenOperator()),
             ],
-            ['Operator'],
+            [worldOf(model) === 'campaign' ? 'Review activation' : 'Operator'],
           ),
         ],
       ),
@@ -236,15 +242,18 @@ function boothViewfinder(
           h.div([h.Class('optical-brackets'), h.AriaHidden(true)]),
         ],
       ),
-    Synthetic: () => studioViewfinderSvg(model, nextSeq, h),
-    Unavailable: () =>
+    Synthetic: () => h.div([h.Class('fixture-feed')], [
+      h.img([h.Src(toDataUrl(capture(38 + ('ABCDE'.indexOf(model.selectedStation) * 58), nextSeq))), h.Alt('Synthetic camera preview')]),
+      h.div([h.Class('viewfinder-hud-top')], [h.span([h.Class('hud-chip')], ['Synthetic fixture · ' + (worldOf(model) === 'festival' ? stationNames[model.selectedStation] : 'Studio camera')]), h.span([h.Class('hud-chip')], ['Shot ' + String(nextSeq).padStart(2,'0')])]),
+    ]),
+    Unavailable: ({reason}) =>
       h.div(
         [h.Class('synthetic-fallback-wrap')],
         [
-          studioViewfinderSvg(model, nextSeq, h),
+
           h.div(
             [h.Class('camera-fallback-pill'), h.Role('status')],
-            ['Camera unavailable — using studio preview'],
+            ['Camera unavailable. ' + reason, h.button([h.Class('btn-outline'), h.OnClick(Message.SelectedFixtureInput())], ['Use synthetic fixture'])],
           ),
         ],
       ),
@@ -334,7 +343,7 @@ function boothViewfinder(
             [
               h.Class(isCountingDown ? 'shutter-btn is-counting' : 'shutter-btn'),
               h.AriaLabel('Take photo'),
-              h.Disabled(isCountingDown),
+              h.Disabled(isCountingDown || model.camera._tag === 'Unavailable'),
               h.OnClick(Message.ClickedShutter()),
             ],
             [h.span([h.Class('shutter-core')])],
@@ -427,7 +436,7 @@ function boothSavedReview(
 ): Html {
   const isWorking = ActivityStatus.guards.Working(model.status)
   const printEnabled = model.composer.printCapability._tag !== 'None'
-  const qrAvailable = model.composer.qrClaimEnabled && photo.qrDataUrl.length > 0
+  const qrAvailable = worldOf(model) !== 'campaign' && model.composer.qrClaimEnabled && photo.qrDataUrl.length > 0
 
   const printControl = Option.match(photo.maybePrintReceipt, {
     onSome: receipt =>
@@ -491,9 +500,7 @@ function boothSavedReview(
                           h.Class('btn-dark btn-full'),
                           h.Href(photo.imageDataUrl),
                           h.Download(
-                            photo.host === 'companion'
-                              ? `${photo.id}.png`
-                              : `${photo.id}.bmp`,
+                            photo.id + (photo.imageDataUrl.startsWith('data:image/bmp') ? '.bmp' : '.png'),
                           ),
                         ],
                         ['Download'],
@@ -531,6 +538,8 @@ function boothSavedReview(
                 [`Saved · ${photo.digest}`],
               ),
               printControl,
+              h.button([h.Class('btn-outline'), h.OnClick(Message.ClickedExportPhoto({photoId: photo.id}))], ['Export to folder']),
+              qrAvailable ? h.a([h.Class('btn-outline btn-link'), h.Href(photo.imageDataUrl), h.Download(photo.id + (photo.imageDataUrl.startsWith('data:image/bmp') ? '.bmp' : '.png'))], ['Download original']) : h.empty,
               qrAvailable
                 ? h.button(
                     [
@@ -545,9 +554,7 @@ function boothSavedReview(
                       h.Class('btn-outline btn-link'),
                       h.Href(photo.imageDataUrl),
                       h.Download(
-                        photo.host === 'companion'
-                          ? `${photo.id}.png`
-                          : `${photo.id}.bmp`,
+                        photo.id + (photo.imageDataUrl.startsWith('data:image/bmp') ? '.bmp' : '.png'),
                       ),
                     ],
                     ['Download'],
@@ -579,8 +586,14 @@ function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
   })
 
   return h.main(
-    [h.Class('booth-shell')],
-    [boothTopBar(model, h), stageView],
+    [h.Class('booth-shell ' + worldOf(model))],
+    [boothTopBar(model, h), h.div([h.Class('booth-layout')], [
+      h.div([], [worldHeading(model,h), worldOf(model) === 'festival' && model.runtimeBackend._tag !== 'LocalCompanion'
+        ? h.details([h.Class('code-fold')], [h.summary([], ['Station map']),festivalMapSvg(model,h)]) : h.empty]), h.div([h.Class('booth-instrument')], [
+        h.h2([], [model.boothStage._tag === 'ReviewSaved' ? 'Your photograph' : model.boothStage._tag === 'ReviewDraft' || model.boothStage._tag === 'SavingDraft' ? 'Keep this shot?' : 'Photo booth']),
+        stageView, h.p([h.Class('guest-status'), h.Role('status')], [model.status._tag !== 'Idle' ? model.status.message : '']),
+      ]),
+    ])],
   )
 }
 
@@ -637,6 +650,7 @@ function operatorTopBar(model: Model, h: HtmlBuilder<Message>): Html {
             ],
             ['Infrastructure & Research'],
           ),
+          howButton(h),
         ],
       ),
     ],
@@ -989,7 +1003,7 @@ function operatorEventsScreen(model: Model, h: HtmlBuilder<Message>): Html {
                     [h.Class(isCompanion ? 'tag tag-live' : 'tag tag-neutral')],
                     [
                       isCompanion
-                        ? 'COMPANION OPERATOR GRANT'
+                        ? 'SERVER-SCOPED SESSION'
                         : `SYNTHETIC BROWSER ROLE (${model.role})`,
                     ],
                   ),
@@ -2084,6 +2098,25 @@ export const view = (
   model: Model,
   h: HtmlBuilder<Message>,
 ): Document => {
+  if (model.surface === 'landing') { return { title: 'FRAME · Three worlds', body: landing(h) } }
+  if (model.surface === 'how') { return { title: 'How it works · ' + eventBadgeText(model), body: how(model,h) } }
+  if (model.surface === 'central') { return { title: 'Cola Coca · Central overview', body: central(model,h) } }
+  if (model.surface === 'stage' || model.surface === 'claim') {
+    const stage = model.surface === 'stage'
+    const title = stage ? 'Public stage' : 'Claim a photograph'
+    const photos = model.album.photos.filter(photo => photo.approved)
+    return { title, body: h.main([h.Class('world-page ' + worldOf(model))], [
+      h.a([h.Class('frame-home'),h.Href('?')], ['FRAME']), h.p([], [eventBadgeText(model)]), h.h1([], [title]),
+      stage ? h.div([h.Class('stage-grid')], photos.length ? photos.map(photo => h.keyed('figure')(photo.id,[],[h.img([h.Src(Option.getOrElse(photo.maybeThumbDataUrl, () => photo.imageDataUrl)),h.Alt('Approved photo ' + photo.seq)])])) : [h.p([], ['Approved photos appear here.'])])
+      : h.div([h.Class('claim-form-row')], [h.input([h.Class('text-input'),h.AriaLabel('Claim ticket'),h.Placeholder('Enter claim ticket'),h.Value(model.claimInput),h.OnInput(value => Message.UpdatedClaimInput({value}))]),
+        h.button([h.Class('btn-dark'),h.Disabled(!model.claimInput.trim()),h.OnClick(Message.ClickedRetrieveClaim())], ['Retrieve original']),
+        Option.match(model.maybeClaimedPhoto,{onNone: () => h.empty,onSome: photo => h.div([], [h.img([h.Class('claimed-img'),h.Src(photo.imageDataUrl),h.Alt('Claimed original')]),h.a([h.Href(photo.imageDataUrl),h.Download(photo.imageDataUrl.startsWith('data:image/bmp') ? 'original.bmp' : 'original.png')], ['Download original'])])})]),
+      h.p([h.Role('status')],[model.status.message]), h.a([h.Href(worldUrl(worldOf(model)))], ['Open booth']),
+    ]) }
+  }
+  if (worldOf(model) === 'campaign' && model.workspaceMode._tag !== 'GuestBooth') {
+    return {title:'Cola Coca · Activation review',body:campaignDesk(model,h)}
+  }
   const titleSuffix = WorkspaceMode.match(model.workspaceMode, {
     GuestBooth: () => eventBadgeText(model),
     OperatorEvents: () => 'Operator · Event & Operations',
