@@ -19,6 +19,7 @@ import { originalMetadata } from './catalog.mjs'
 import { runFiveAxisComparison } from './comparison.mjs'
 import { ippGetPrinterAttributes, ippPrintJob, ippValidateJob } from './ipp.mjs'
 import { nasFixture, usbFixture } from './mount-contract.mjs'
+import { birthdayRoutes } from './parties.mjs'
 import { syntheticPng } from './png.mjs'
 import { normalizeStackConfig } from './workspace.mjs'
 
@@ -112,6 +113,7 @@ function decodeJsonBody(req, schema) {
 }
 
 export function application(catalog, origin, runtime) {
+  const parties = runtime && birthdayRoutes(catalog, runtime, origin, qrDataUrl)
   const recentClients = new Map()
   const allowedOrigins = new Set([origin])
   if (runtime?.allowedOrigins) {
@@ -215,6 +217,9 @@ export function application(catalog, origin, runtime) {
           }
         }
       }
+
+      if (parties && parts[0] === 'api' && parts[1] === 'frame' && parts[2] === 'parties')
+        return yield* parties({ req, parts, secret, headers, json })
 
       // --- V2 Local Operator API (/api/frame/*) ---
       if (parts[0] === 'api' && parts[1] === 'frame' && runtime) {
