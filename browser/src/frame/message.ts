@@ -6,33 +6,55 @@ import {
   Chapter,
   ClaimResult,
   ComposerConfig,
+  CountdownMode,
   FiveAxisRow,
   PlanPreview,
   RoleLiteral,
   StationLiteral,
-  Surface,
   VolumeContractReceipt,
+  WorkspaceMode,
   WrongBindingReceipt,
 } from './model.ts'
 
 // MESSAGE
 
 export const Message = defineMessageUnion({
-  // Navigation & mode selection
+  // Workspace & event navigation
+  ClickedOpenOperator: {},
+  ClickedReturnToBooth: {},
+  SelectedWorkspaceMode: { mode: WorkspaceMode },
   SelectedChapter: { chapter: Chapter },
-  SelectedSurface: { surface: Surface },
   SelectedStation: { station: StationLiteral },
   SelectedRole: { role: RoleLiteral },
   SelectedBrowserStorage: { persistent: Schema.Boolean },
 
-  // Album & Booth operations
+  // Guest Photo Booth capture, countdown & review
+  SelectedCountdownMode: { mode: CountdownMode },
+  ClickedShutter: {},
+  ClickedCancelCountdown: {},
+  TickedCountdown: {},
+  CompletedCaptureDraft: {
+    seq: Schema.Number,
+    station: StationLiteral,
+    imageDataUrl: Schema.String,
+    digest: Schema.String,
+    maybeWebcamPngBase64: Schema.Option(Schema.String),
+  },
+  FailedCaptureDraft: { error: Schema.String },
+  ClickedRetake: {},
+  ClickedSaveDraft: {},
+  ClickedGuestPrint: { photoId: Schema.String },
+  ClickedToggleQr: {},
+  ClickedSelectFilmstripPhoto: { photoId: Schema.String },
+  CompletedAttachWebcamPreview: {},
+
+  // Album & Operator operations
   RequestedRefreshAlbum: {},
   SucceededLoadAlbum: {
     album: AlbumSnapshot,
     statusMessage: Schema.String,
   },
   FailedLoadAlbum: { error: Schema.String },
-  ClickedCapture: {},
   ClickedRetryCapture: { photoId: Schema.String },
   ClickedConflictCapture: { photoId: Schema.String },
   ClickedRegisterArtistStation: {},

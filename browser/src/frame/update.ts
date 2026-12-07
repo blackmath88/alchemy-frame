@@ -6,6 +6,7 @@ import {
   AccessBrowserAlbum,
   ApplyCompanionAlchemyPlan,
   CaptureCompanionPhoto,
+  CaptureDraftPhoto,
   ConnectLocalCompanion,
   DisableWebcam,
   EnableWebcam,
@@ -24,14 +25,16 @@ import {
 import { Message } from './message.ts'
 import {
   ActivityStatus,
+  BoothStage,
   CameraState,
   Chapter,
   CompanionConnection,
+  CountdownMode,
   DEFAULT_FIVE_AXIS_ROWS,
   RuntimeBackend,
   StorageBackend,
-  Surface,
   VolumeContractPreview,
+  WorkspaceMode,
   configSignature,
   emptyAlbum,
   initialComposerFor,
@@ -44,7 +47,7 @@ import { buildOfflinePlan } from './projection.ts'
 
 export interface InitialRouteOptions {
   readonly chapter: Chapter
-  readonly surface: Surface
+  readonly workspaceMode: WorkspaceMode
   readonly sessionScope: string
   readonly selectedStation: StationId
   readonly persistent: boolean
@@ -56,23 +59,23 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
   const params = new URLSearchParams(search)
   const modeParam = params.get('mode') || 'birthday'
   const chapter =
-    modeParam === 'festival'
+    modeParam === 'festival' || modeParam === 'vision'
       ? Chapter.Festival()
-      : modeParam === 'vision'
-        ? Chapter.Vision()
-        : Chapter.Birthday()
+      : Chapter.Birthday()
 
   const viewParam = params.get('view') || 'booth'
-  const surface =
-    viewParam === 'composer'
-      ? Surface.Composer()
-      : viewParam === 'stage' || viewParam === 'operations'
-        ? Surface.Stage()
-        : viewParam === 'claim'
-          ? Surface.Claim()
-          : viewParam === 'receipts'
-            ? Surface.Receipts()
-            : Surface.Booth()
+  const workspaceMode =
+    modeParam === 'vision' ||
+    viewParam === 'composer' ||
+    viewParam === 'receipts' ||
+    viewParam === 'infra'
+      ? WorkspaceMode.OperatorInfra()
+      : viewParam === 'stage' ||
+          viewParam === 'operations' ||
+          viewParam === 'claim' ||
+          viewParam === 'operator'
+        ? WorkspaceMode.OperatorEvents()
+        : WorkspaceMode.GuestBooth()
 
   const stationParam = params.get('station') || 'A'
   const selectedStation: StationId = (
@@ -86,12 +89,13 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
     ? 'leni-garden'
     : 'lakeside-' + (params.get('session') || 'practice').slice(0, 48)
   const persistent = !isBirthday || params.get('store') === 'device'
-  const role: RoleId = viewParam === 'operations' ? 'reviewer' : 'station'
+  const role: RoleId =
+    WorkspaceMode.guards.OperatorEvents(workspaceMode) ? 'reviewer' : 'station'
   const initialTicket = params.get('ticket') || ''
 
   return {
     chapter,
-    surface,
+    workspaceMode,
     sessionScope,
     selectedStation,
     persistent,
@@ -108,14 +112,16 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     : RuntimeBackend.BrowserMemory()
   return {
     chapter: options.chapter,
-    surface: options.surface,
+    workspaceMode: options.workspaceMode,
+    boothStage: BoothStage.Ready(),
+    countdownMode: CountdownMode.ThreeSeconds(),
     sessionScope: options.sessionScope,
     selectedStation: options.selectedStation,
     role: options.role,
     runtimeBackend,
     companion: CompanionConnection.OfflineStatic(),
     camera: CameraState.Synthetic(),
-    status: ActivityStatus.Idle({ message: 'Opening browser album…' }),
+    status: ActivityStatus.Idle({ message: 'Ready' }),
     album: emptyAlbum(),
     composer,
     plan: buildOfflinePlan(composer, 'unapplied', sig),
@@ -168,6 +174,14 @@ function readAlbumCommand(model: Model) {
   })
 }
 
+function captureDraftCommand(model: Model) {
+  return CaptureDraftPhoto({
+    station: model.selectedStation,
+    seq: nextStationSeq(model),
+    useWebcam: CameraState.guards.LiveWebcam(model.camera),
+  })
+}
+
 // INIT
 
 export const initFor = (options: InitialRouteOptions) => (): Update.Return<Model, Message> => {
@@ -184,6 +198,32 @@ export type UpdateReturn = Update.Return<Model, Message>
 
 export const update = (model: Model, message: Message): UpdateReturn =>
   Message.match<UpdateReturn>(message, {
+    ClickedOpenOperator: () => ({
+      model: modifyFields(model, {
+        workspaceMode: () => WorkspaceMode.OperatorEvents(),
+        role: () => 'reviewer',
+      }),
+    }),
+
+    ClickedReturnToBooth: () => ({
+      model: modifyFields(model, {
+        workspaceMode: () => WorkspaceMode.GuestBooth(),
+        role: () => 'station',
+      }),
+    }),
+
+    SelectedWorkspaceMode: ({ mode }) => ({
+      model: modifyFields(model, {
+        workspaceMode: () => mode,
+        role: current =>
+          WorkspaceMode.guards.OperatorEvents(mode)
+            ? 'reviewer'
+            : WorkspaceMode.guards.GuestBooth(mode)
+              ? 'station'
+              : current,
+      }),
+    }),
+
     SelectedChapter: ({ chapter }) => {
       const persistent = !Chapter.guards.Birthday(chapter)
       const composer = initialComposerFor(chapter, persistent)
@@ -203,6 +243,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       const sig = configSignature(composer)
       const nextModel = modifyFields(model, {
         chapter: () => chapter,
+        boothStage: () => BoothStage.Ready(),
         sessionScope: () => nextScope,
         selectedStation: () => nextStation,
         runtimeBackend: () => nextBackend,
@@ -212,29 +253,18 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         status: () =>
           ActivityStatus.Working({
             message: Chapter.match(chapter, {
-              Birthday: () => 'Switched to Birthday chapter',
-              Festival: () => 'Switched to Lakeside Festival chapter',
-              Vision: () => 'Viewing Global · Cola Coca concept chapter',
+              Birthday: () => 'Switched to Leni’s Birthday',
+              Festival: () => 'Switched to Lakeside Festival (A–E)',
             }),
           }),
       })
-      if (Chapter.guards.Vision(chapter)) {
-        return { model: nextModel }
-      }
       return { model: nextModel, commands: [readAlbumCommand(nextModel)] }
     },
-
-    SelectedSurface: ({ surface }) => ({
-      model: modifyFields(model, {
-        surface: () => surface,
-        role: current =>
-          Surface.guards.Stage(surface) ? 'reviewer' : current,
-      }),
-    }),
 
     SelectedStation: ({ station }) => ({
       model: modifyFields(model, {
         selectedStation: () => station,
+        boothStage: () => BoothStage.Ready(),
         role: () => 'station',
       }),
     }),
@@ -255,6 +285,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }
       const nextModel = modifyFields(model, {
         runtimeBackend: () => nextBackend,
+        boothStage: () => BoothStage.Ready(),
         composer: () => nextComposer,
         plan: () =>
           buildOfflinePlan(
@@ -272,42 +303,173 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       return { model: nextModel, commands: [readAlbumCommand(nextModel)] }
     },
 
-    RequestedRefreshAlbum: () => ({
-      model: modifyFields(model, {
-        status: () => ActivityStatus.Working({ message: 'Refreshing album…' }),
-      }),
-      commands: [readAlbumCommand(model)],
+    SelectedCountdownMode: ({ mode }) => ({
+      model: modifyFields(model, { countdownMode: () => mode }),
     }),
 
-    SucceededLoadAlbum: ({ album, statusMessage }) => ({
+    ClickedShutter: () => {
+      if (BoothStage.guards.CountingDown(model.boothStage)) {
+        return { model }
+      }
+      if (CountdownMode.guards.ThreeSeconds(model.countdownMode)) {
+        return {
+          model: modifyFields(model, {
+            boothStage: () => BoothStage.CountingDown({ remaining: 3 }),
+            status: () => ActivityStatus.Working({ message: 'Countdown…' }),
+          }),
+        }
+      }
+      return {
+        model: modifyFields(model, {
+          status: () => ActivityStatus.Working({ message: 'Capturing…' }),
+        }),
+        commands: [captureDraftCommand(model)],
+      }
+    },
+
+    ClickedCancelCountdown: () => ({
       model: modifyFields(model, {
-        album: () => album,
-        status: () => ActivityStatus.Ready({ message: statusMessage }),
+        boothStage: () => BoothStage.Ready(),
+        status: () => ActivityStatus.Ready({ message: 'Ready' }),
       }),
     }),
 
-    FailedLoadAlbum: ({ error }) => ({
+    TickedCountdown: () =>
+      BoothStage.match<UpdateReturn>(model.boothStage, {
+        CountingDown: ({ remaining }) => {
+          if (remaining > 1) {
+            return {
+              model: modifyFields(model, {
+                boothStage: () =>
+                  BoothStage.CountingDown({ remaining: remaining - 1 }),
+              }),
+            }
+          }
+          return {
+            model: modifyFields(model, {
+              boothStage: () => BoothStage.Ready(),
+              status: () => ActivityStatus.Working({ message: 'Capturing…' }),
+            }),
+            commands: [captureDraftCommand(model)],
+          }
+        },
+        Ready: () => ({ model }),
+        ReviewDraft: () => ({ model }),
+        SavingDraft: () => ({ model }),
+        ReviewSaved: () => ({ model }),
+      }),
+
+    CompletedCaptureDraft: ({
+      seq,
+      station,
+      imageDataUrl,
+      digest,
+      maybeWebcamPngBase64,
+    }) => ({
       model: modifyFields(model, {
+        boothStage: () =>
+          BoothStage.ReviewDraft({
+            seq,
+            station,
+            imageDataUrl,
+            digest,
+            maybeWebcamPngBase64,
+          }),
+        status: () => ActivityStatus.Ready({ message: 'Review your photo' }),
+      }),
+    }),
+
+    FailedCaptureDraft: ({ error }) => ({
+      model: modifyFields(model, {
+        boothStage: () => BoothStage.Ready(),
         status: () => ActivityStatus.Failed({ message: error }),
       }),
     }),
 
-    ClickedCapture: () => {
+    ClickedRetake: () => ({
+      model: modifyFields(model, {
+        boothStage: () => BoothStage.Ready(),
+        status: () => ActivityStatus.Ready({ message: 'Ready' }),
+      }),
+    }),
+
+    ClickedSaveDraft: () =>
+      BoothStage.match<UpdateReturn>(model.boothStage, {
+        ReviewDraft: draft => {
+          const savingStage = BoothStage.SavingDraft({
+            seq: draft.seq,
+            station: draft.station,
+            imageDataUrl: draft.imageDataUrl,
+            digest: draft.digest,
+          })
+          if (isCompanionActive(model)) {
+            return {
+              model: modifyFields(model, {
+                boothStage: () => savingStage,
+                status: () =>
+                  ActivityStatus.Working({
+                    message: 'Saving original to companion SQLite…',
+                  }),
+              }),
+              commands: [
+                CaptureCompanionPhoto({
+                  event: eventNameOf(model),
+                  station: draft.station,
+                  photoId: '',
+                  conflict: false,
+                  useWebcam: CameraState.guards.LiveWebcam(model.camera),
+                  maybePngBase64: draft.maybeWebcamPngBase64,
+                }),
+              ],
+            }
+          }
+          return {
+            model: modifyFields(model, {
+              boothStage: () => savingStage,
+              status: () =>
+                ActivityStatus.Working({
+                  message: 'Saving original to browser store…',
+                }),
+            }),
+            commands: [
+              AccessBrowserAlbum({
+                scope: model.sessionScope,
+                persistent: isBrowserPersistent(model),
+                action: 'capture',
+                role: 'station',
+                station: draft.station,
+                epoch: model.album.epoch,
+                photoId: '',
+                seq: draft.seq,
+              }),
+            ],
+          }
+        },
+        Ready: () => ({ model }),
+        CountingDown: () => ({ model }),
+        SavingDraft: () => ({ model }),
+        ReviewSaved: () => ({ model }),
+      }),
+
+    ClickedGuestPrint: ({ photoId }) => {
       if (isCompanionActive(model)) {
+        const target = Array.findFirst(model.album.photos, p => p.id === photoId)
+        const station = Option.match(target, {
+          onNone: () => model.selectedStation,
+          onSome: p => p.station,
+        })
         return {
           model: modifyFields(model, {
             status: () =>
               ActivityStatus.Working({
-                message: `Capturing on companion station ${model.selectedStation}…`,
+                message: `Submitting ${photoId} to spool…`,
               }),
           }),
           commands: [
-            CaptureCompanionPhoto({
+            PrintCompanionPhoto({
               event: eventNameOf(model),
-              station: model.selectedStation,
-              photoId: '',
-              conflict: false,
-              useWebcam: CameraState.guards.LiveWebcam(model.camera),
+              station,
+              photoId,
             }),
           ],
         }
@@ -316,23 +478,107 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         model: modifyFields(model, {
           status: () =>
             ActivityStatus.Working({
-              message: `Capturing on browser station ${model.selectedStation}…`,
+              message: 'Submitting to digital file spool…',
             }),
         }),
         commands: [
           AccessBrowserAlbum({
             scope: model.sessionScope,
             persistent: isBrowserPersistent(model),
-            action: 'capture',
-            role: 'station',
+            action: 'process',
+            role: 'reviewer',
             station: model.selectedStation,
             epoch: model.album.epoch,
-            photoId: '',
-            seq: nextStationSeq(model),
+            photoId,
+            seq: 0,
           }),
         ],
       }
     },
+
+    ClickedToggleQr: () =>
+      BoothStage.match<UpdateReturn>(model.boothStage, {
+        ReviewSaved: saved => ({
+          model: modifyFields(model, {
+            boothStage: () =>
+              BoothStage.ReviewSaved({
+                photoId: saved.photoId,
+                showQr: !saved.showQr,
+              }),
+          }),
+        }),
+        Ready: () => ({ model }),
+        CountingDown: () => ({ model }),
+        ReviewDraft: () => ({ model }),
+        SavingDraft: () => ({ model }),
+      }),
+
+    ClickedSelectFilmstripPhoto: ({ photoId }) => ({
+      model: modifyFields(model, {
+        boothStage: () =>
+          BoothStage.ReviewSaved({
+            photoId,
+            showQr: model.composer.qrClaimEnabled,
+          }),
+      }),
+    }),
+
+    CompletedAttachWebcamPreview: () => ({ model }),
+
+    RequestedRefreshAlbum: () => ({
+      model: modifyFields(model, {
+        status: () => ActivityStatus.Working({ message: 'Refreshing album…' }),
+      }),
+      commands: [readAlbumCommand(model)],
+    }),
+
+    SucceededLoadAlbum: ({ album, statusMessage }) => {
+      const nextStage = BoothStage.match<BoothStage>(model.boothStage, {
+        SavingDraft: draft => {
+          const stationPhotos = Array.filter(
+            album.photos,
+            p => p.station === draft.station,
+          )
+          const maybeSaved = Option.orElse(Array.last(stationPhotos), () =>
+            Array.last(album.photos),
+          )
+          return Option.match(maybeSaved, {
+            onNone: () => BoothStage.Ready(),
+            onSome: saved =>
+              BoothStage.ReviewSaved({
+                photoId: saved.id,
+                showQr: model.composer.qrClaimEnabled,
+              }),
+          })
+        },
+        ReviewSaved: saved => {
+          const stillPresent = Option.isSome(
+            Array.findFirst(album.photos, p => p.id === saved.photoId),
+          )
+          return stillPresent ? saved : BoothStage.Ready()
+        },
+        Ready: () => model.boothStage,
+        CountingDown: () => model.boothStage,
+        ReviewDraft: () => model.boothStage,
+      })
+      return {
+        model: modifyFields(model, {
+          album: () => album,
+          boothStage: () => nextStage,
+          status: () => ActivityStatus.Ready({ message: statusMessage }),
+        }),
+      }
+    },
+
+    FailedLoadAlbum: ({ error }) => ({
+      model: modifyFields(model, {
+        boothStage: current =>
+          BoothStage.guards.SavingDraft(current)
+            ? BoothStage.Ready()
+            : current,
+        status: () => ActivityStatus.Failed({ message: error }),
+      }),
+    }),
 
     ClickedRetryCapture: ({ photoId }) => {
       if (isCompanionActive(model)) {
@@ -350,6 +596,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               photoId,
               conflict: false,
               useWebcam: false,
+              maybePngBase64: Option.none(),
             }),
           ],
         }
@@ -397,6 +644,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               photoId,
               conflict: true,
               useWebcam: false,
+              maybePngBase64: Option.none(),
             }),
           ],
         }
@@ -434,7 +682,8 @@ export const update = (model: Model, message: Message): UpdateReturn =>
           model: modifyFields(model, {
             status: () =>
               ActivityStatus.Ready({
-                message: 'Artist lounge station E is already scoped by companion grants.',
+                message:
+                  'Artist lounge station E is already scoped by companion grants.',
               }),
           }),
         }
@@ -606,7 +855,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         return {
           model: modifyFields(model, {
             status: () =>
-              ActivityStatus.Working({ message: `Revoking claim token…` }),
+              ActivityStatus.Working({ message: 'Revoking claim token…' }),
           }),
           commands: [
             RevokeCompanionClaim({ event: eventNameOf(model), token }),
@@ -616,7 +865,9 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       return {
         model: modifyFields(model, {
           status: () =>
-            ActivityStatus.Working({ message: `Revoking ticket for ${photoId}…` }),
+            ActivityStatus.Working({
+              message: `Revoking ticket for ${photoId}…`,
+            }),
         }),
         commands: [
           AccessBrowserAlbum({
@@ -654,7 +905,9 @@ export const update = (model: Model, message: Message): UpdateReturn =>
 
     ClickedResetAlbum: () => ({
       model: modifyFields(model, {
-        status: () => ActivityStatus.Working({ message: 'Resetting browser album…' }),
+        boothStage: () => BoothStage.Ready(),
+        status: () =>
+          ActivityStatus.Working({ message: 'Resetting browser album…' }),
       }),
       commands: [
         AccessBrowserAlbum({
@@ -684,7 +937,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         model: modifyFields(model, {
           status: () =>
             ActivityStatus.Working({
-              message: 'Requesting local webcam access (explicit user opt-in)…',
+              message: 'Requesting local webcam access…',
             }),
         }),
         commands: [EnableWebcam()],
@@ -706,7 +959,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
         camera: () => CameraState.Synthetic(),
         status: () =>
           ActivityStatus.Ready({
-            message: 'Webcam stopped. Synthetic deterministic camera active.',
+            message: 'Webcam stopped. Synthetic studio camera active.',
           }),
       }),
     }),
@@ -731,7 +984,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
           model: modifyFields(model, {
             status: () =>
               ActivityStatus.Working({
-                message: 'Retrieving byte-for-byte original PNG from companion…',
+                message: 'Retrieving byte-exact original PNG from companion…',
               }),
           }),
           commands: [
@@ -1103,6 +1356,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
               virtualIppActive,
               virtualIppPort,
             }),
+          boothStage: () => BoothStage.Ready(),
           album: () => album,
           plan: () => plan,
           composer: () => nextComposer,
@@ -1132,6 +1386,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       const nextModel = modifyFields(model, {
         runtimeBackend: () => nextBackend,
         companion: () => CompanionConnection.OfflineStatic(),
+        boothStage: () => BoothStage.Ready(),
         composer: () => nextComposer,
         plan: () =>
           buildOfflinePlan(

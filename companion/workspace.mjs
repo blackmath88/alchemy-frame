@@ -78,9 +78,22 @@ export function workspaceStack(
       }),
     reconcile: ({ news, instanceId }) =>
       Effect.sync(() => {
+        let adopted = false
         if (!existsSync(directory)) {
           mkdirSync(directory, { mode: 0o700 })
           writeFileSync(owner, instanceId, { flag: 'wx', mode: 0o600 })
+        } else if (
+          lstatSync(directory).isDirectory() &&
+          existsSync(owner) &&
+          !existsSync(registration)
+        ) {
+          const currentOwner = readFileSync(owner, 'utf8')
+          if (currentOwner !== instanceId) {
+            const tempOwner = join(directory, `.owner-${randomUUID()}`)
+            writeFileSync(tempOwner, instanceId, { flag: 'wx', mode: 0o600 })
+            renameSync(tempOwner, owner)
+            adopted = true
+          }
         }
         assertOwner(instanceId)
         const temporary = join(directory, randomUUID())
@@ -89,6 +102,9 @@ export function workspaceStack(
           mode: 0o600,
         })
         renameSync(temporary, registration)
+        if (adopted) {
+          operations.push('adopt')
+        }
         operations.push('register')
         return { directory, profile: news.profile }
       }),

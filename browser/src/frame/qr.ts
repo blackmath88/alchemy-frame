@@ -232,7 +232,7 @@ export function renderQrSvg(text: string): string {
       }
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="#202f29" d="${parts.join('')}"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path fill="#111214" d="${parts.join('')}"/></svg>`
 }
 
 export function renderQrDataUrl(text: string): string {

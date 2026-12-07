@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -116,4 +116,36 @@ test('Native Alchemy Plan.make previews without applying, Apply.apply reconciles
   const retention = await Effect.runPromise(verifyRetentionSentinel(root))
   assert.equal(retention.sentinelRetained, true)
   assert.equal(retention.ownerMarkerRetained, true)
+
+  // 9. Re-apply cleanly re-adopts released workspace while preserving originals
+  const readoptApply = await Effect.runPromise(
+    applyStack(
+      root,
+      { profile: 'festival', printCapability: 'file-spool', stationCount: 5 },
+      opts,
+    ),
+  )
+  assert.deepEqual(readoptApply.operations, ['adopt', 'register'])
+  const retentionAfterReadopt = await Effect.runPromise(
+    verifyRetentionSentinel(root),
+  )
+  assert.equal(retentionAfterReadopt.sentinelRetained, true)
+
+  // 10. Foreign directory with active profile.json from another owner is STILL refused
+  const foreignRoot = mkdtempSync(join(tmpdir(), 'frame-foreign-ws-'))
+  const foreignEvent = join(foreignRoot, 'event')
+  mkdirSync(foreignEvent, { recursive: true })
+  writeFileSync(join(foreignEvent, '.owner'), 'other-owner-instance')
+  writeFileSync(join(foreignEvent, 'profile.json'), JSON.stringify({ profile: 'festival' }))
+  await assert.rejects(
+    () =>
+      Effect.runPromise(
+        applyStack(
+          foreignRoot,
+          { profile: 'festival', printCapability: 'none' },
+          opts,
+        ),
+      ),
+    /unowned workspace/,
+  )
 })

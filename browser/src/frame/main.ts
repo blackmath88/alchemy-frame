@@ -4,7 +4,7 @@ import { Schema, Stream } from 'effect'
 import { Subscription } from 'foldkit'
 
 import { Message } from './message.ts'
-import { Model } from './model.ts'
+import { BoothStage, Model } from './model.ts'
 import {
   createInitialModel,
   initFor,
@@ -40,6 +40,21 @@ export const makeSubscriptions = (channel?: BroadcastChannel) =>
               ? Stream.fromEventListener(window, 'focus')
               : Stream.empty,
           ).pipe(Stream.map(() => Message.RequestedRefreshAlbum())),
+      },
+    ),
+    countdown: entry(
+      { countingDown: Schema.Boolean },
+      {
+        modelToDependencies: model => ({
+          countingDown: BoothStage.guards.CountingDown(model.boothStage),
+        }),
+        dependenciesToStream: ({ countingDown }) =>
+          countingDown
+            ? Stream.tick('1 second').pipe(
+                Stream.drop(1),
+                Stream.map(() => Message.TickedCountdown()),
+              )
+            : Stream.empty,
       },
     ),
   }))

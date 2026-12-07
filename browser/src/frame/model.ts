@@ -6,18 +6,50 @@ import { defineTaggedUnion } from 'foldkit/schema'
 export const Chapter = defineTaggedUnion({
   Birthday: {},
   Festival: {},
-  Vision: {},
 })
 export type Chapter = typeof Chapter.Type
 
-export const Surface = defineTaggedUnion({
-  Booth: {},
-  Composer: {},
-  Stage: {},
-  Claim: {},
-  Receipts: {},
+export const WorkspaceMode = defineTaggedUnion({
+  GuestBooth: {},
+  OperatorEvents: {},
+  OperatorInfra: {},
 })
-export type Surface = typeof Surface.Type
+export type WorkspaceMode = typeof WorkspaceMode.Type
+
+export const CountdownMode = defineTaggedUnion({
+  Instant: {},
+  ThreeSeconds: {},
+})
+export type CountdownMode = typeof CountdownMode.Type
+
+export const StationLiteral = Schema.Literals(['A', 'B', 'C', 'D', 'E'])
+export type StationId = typeof StationLiteral.Type
+
+export const RoleLiteral = Schema.Literals(['station', 'reviewer', 'visitor'])
+export type RoleId = typeof RoleLiteral.Type
+
+export const BoothStage = defineTaggedUnion({
+  Ready: {},
+  CountingDown: { remaining: Schema.Number },
+  ReviewDraft: {
+    seq: Schema.Number,
+    station: StationLiteral,
+    imageDataUrl: Schema.String,
+    digest: Schema.String,
+    maybeWebcamPngBase64: Schema.Option(Schema.String),
+  },
+  SavingDraft: {
+    seq: Schema.Number,
+    station: StationLiteral,
+    imageDataUrl: Schema.String,
+    digest: Schema.String,
+  },
+  ReviewSaved: {
+    photoId: Schema.String,
+    showQr: Schema.Boolean,
+  },
+})
+export type BoothStage = typeof BoothStage.Type
 
 export const RuntimeBackend = defineTaggedUnion({
   BrowserMemory: {},
@@ -79,12 +111,6 @@ export const VolumeContractPreview = defineTaggedUnion({
   NasSmb: {},
 })
 export type VolumeContractPreview = typeof VolumeContractPreview.Type
-
-export const StationLiteral = Schema.Literals(['A', 'B', 'C', 'D', 'E'])
-export type StationId = typeof StationLiteral.Type
-
-export const RoleLiteral = Schema.Literals(['station', 'reviewer', 'visitor'])
-export type RoleId = typeof RoleLiteral.Type
 
 // STRUCTS
 
@@ -201,7 +227,9 @@ export type FiveAxisRow = typeof FiveAxisRow.Type
 
 export const Model = Schema.Struct({
   chapter: Chapter,
-  surface: Surface,
+  workspaceMode: WorkspaceMode,
+  boothStage: BoothStage,
+  countdownMode: CountdownMode,
   sessionScope: Schema.String,
   selectedStation: StationLiteral,
   role: RoleLiteral,
@@ -300,15 +328,6 @@ export const initialComposerFor = (
       stationCount: 5,
       wiringEngine: WiringEngine.NativeAlchemy(),
       volumePreview: VolumeContractPreview.None(),
-    }),
-    Vision: () => ({
-      eventProfile: 'festival',
-      storageBackend: StorageBackend.LocalFilesystem(),
-      printCapability: PrintCapability.VirtualIpp(),
-      qrClaimEnabled: true,
-      stationCount: 5,
-      wiringEngine: WiringEngine.NativeAlchemy(),
-      volumePreview: VolumeContractPreview.UsbUdisks2(),
     }),
   })
 

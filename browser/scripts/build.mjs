@@ -13,7 +13,7 @@ await build({
   },
 })
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
-await writeFile('dist/index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FRAME · Infrastructure for experiences</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head><body><div id="root">Opening FRAME…</div><script defer src="./app.js"></script></body></html>`)
+await writeFile('dist/index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FRAME · Photo Booth</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head><body><div id="root">Opening FRAME…</div><script defer src="./app.js"></script></body></html>`)
 await copyFile('../THIRD-PARTY-NOTICES.md', 'dist/THIRD-PARTY-NOTICES.md')
 for (const file of [
   'v1/schema.json',

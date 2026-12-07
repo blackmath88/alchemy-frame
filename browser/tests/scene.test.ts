@@ -1,9 +1,103 @@
-import { click, expect, given, role, scene, text } from 'foldkit/scene'
+import { Option } from 'effect'
+import {
+  Command,
+  click,
+  expect,
+  given,
+  role,
+  scene,
+  text,
+} from 'foldkit/scene'
 import test from 'node:test'
 
-import { createInitialModel, parseInitialRoute, update, view } from '../src/frame/main.ts'
+import { AccessBrowserAlbum, CaptureDraftPhoto } from '../src/frame/command.ts'
+import {
+  Message,
+  createInitialModel,
+  parseInitialRoute,
+  update,
+  view,
+} from '../src/frame/main.ts'
+import { emptyAlbum } from '../src/frame/model.ts'
 
-test('Foldkit scene: Infrastructure Composer renders interactive SVG Resource Graph and reflects Virtual IPP and Wrong-Binding states', () => {
+test('Foldkit scene: Guest Photo Booth is the clean default landing screen with countdown, review, retake, save, QR, and Operator navigation', () => {
+  const initial = createInitialModel(parseInitialRoute(''))
+
+  scene(
+    { update, view },
+    given(initial),
+    // Default landing is an uncluttered photo booth — zero engineering admin chrome
+    expect(text('FRAME')).toExist(),
+    expect(text('Leni’s Birthday')).toExist(),
+    expect(role('button', { name: 'Take photo' })).toExist(),
+    expect(role('button', { name: 'Instant' })).toExist(),
+    expect(role('button', { name: '3s' })).toExist(),
+    expect(role('button', { name: 'Open operator workspace' })).toExist(),
+    expect(text('Infrastructure Composer')).toBeAbsent(),
+    expect(text('BROWSER ONLY · MEMORY')).toBeAbsent(),
+    // Trigger 3s countdown and cancel cleanly
+    click(role('button', { name: 'Take photo' })),
+    expect(text('3')).toExist(),
+    click(role('button', { name: 'Cancel' })),
+    expect(role('button', { name: 'Take photo' })).toExist(),
+    // Switch to Instant, capture draft, review, and Save
+    click(role('button', { name: 'Instant' })),
+    click(role('button', { name: 'Take photo' })),
+    Command.resolve(
+      CaptureDraftPhoto,
+      Message.CompletedCaptureDraft({
+        seq: 1,
+        station: 'A',
+        imageDataUrl: 'data:image/bmp;base64,Qk0=',
+        digest: 'sha256:abcdef012345',
+        maybeWebcamPngBase64: Option.none(),
+      }),
+    ),
+    expect(role('button', { name: 'Retake' })).toExist(),
+    expect(role('button', { name: 'Save' })).toExist(),
+    // Commit original -> reveals Saved status, Digital print off, Get Photo (QR), and Download
+    click(role('button', { name: 'Save' })),
+    Command.resolve(
+      AccessBrowserAlbum,
+      Message.SucceededLoadAlbum({
+        album: {
+          ...emptyAlbum('booth-epoch'),
+          photos: [
+            {
+              id: 'leni-garden_A_0001',
+              station: 'A',
+              seq: 1,
+              digest: 'abcdef01',
+              imageDataUrl: 'data:image/bmp;base64,Qk0=',
+              maybeThumbDataUrl: Option.none(),
+              maybePrintReceipt: Option.none(),
+              ticket: 'ticket-1',
+              claimUrl: '?mode=birthday&view=claim&ticket=ticket-1',
+              qrDataUrl: 'data:image/svg+xml;utf8,<svg></svg>',
+              expires: 9999999999999,
+              revoked: false,
+              approved: false,
+              host: 'browser',
+            },
+          ],
+          receipts: ['stored · leni-garden_A_0001 · abcdef01'],
+        },
+        statusMessage: 'stored · leni-garden_A_0001 · abcdef01',
+      }),
+    ),
+    expect(text('Saved · abcdef01')).toExist(),
+    expect(text('Digital print off')).toExist(),
+    expect(role('button', { name: 'Get Photo (QR)' })).toExist(),
+    expect(role('link', { name: 'Download' })).toExist(),
+    // Deliberate Operator button opens Event & Operations with Back to Booth
+    click(role('button', { name: 'Open operator workspace' })),
+    expect(role('button', { name: '← Back to Booth' })).toExist(),
+    expect(role('button', { name: 'Event & Operations' })).toExist(),
+    expect(role('button', { name: 'Infrastructure & Research' })).toExist(),
+  )
+})
+
+test('Foldkit scene: Infrastructure & Research renders interactive SVG Resource Graph, Virtual IPP, Wrong-Binding, Five-Axis table, and Cola Coca concept', () => {
   const initial = createInitialModel(
     parseInitialRoute('?mode=festival&view=composer'),
   )
@@ -31,10 +125,21 @@ test('Foldkit scene: Infrastructure Composer renders interactive SVG Resource Gr
     expect(text(/PREVIEW ONLY — USB \/ NAS Contract Fixture/)).toExist(),
     click(role('button', { name: 'Test mismatched identity refusal' })),
     expect(text(/wrong volume/)).toExist(),
+    // Five-Axis Comparison & Global Cola Coca concept disclaimer live inside Infrastructure & Research
+    expect(
+      text('Paired Five-Axis Comparison: Manual Effect vs Native Alchemy'),
+    ).toExist(),
+    expect(text('structural-capability')).toExist(),
+    expect(
+      text('CONCEPT ONLY · NOT AN OPERATING GLOBAL SERVICE'),
+    ).toExist(),
+    expect(text('Music Tour')).toExist(),
+    expect(text('Sports Fan Zone')).toExist(),
+    expect(text('Retail Pop-Up')).toExist(),
   )
 })
 
-test('Foldkit scene: Stage & Moderation renders interactive 5-Station Festival Map and Global Cola Coca concept disclaimer', () => {
+test('Foldkit scene: Operator Event & Operations renders 5-Station Festival Map, Moderation Desk, and QR Claim Verification', () => {
   const initial = createInitialModel(
     parseInitialRoute('?mode=festival&view=stage'),
   )
@@ -46,15 +151,10 @@ test('Foldkit scene: Stage & Moderation renders interactive 5-Station Festival M
     expect(text('St A')).toExist(),
     expect(text('St E')).toExist(),
     expect(text('Artist Lounge')).toExist(),
-    // Navigate to Album & Receipts Inspector and confirm 5-axis comparison renders
-    click(role('button', { name: 'Album & Receipts' })),
-    expect(text('Paired Five-Axis Comparison: Manual Effect vs Native Alchemy')).toExist(),
-    expect(text('structural-capability')).toExist(),
-    // Navigate to Global · Cola Coca concept chapter (pure state change, no commands)
-    click(role('button', { name: 'Global · Cola Coca' })),
-    expect(text('CONCEPT ONLY · NOT AN OPERATING GLOBAL SERVICE')).toExist(),
-    expect(text('Music Tour')).toExist(),
-    expect(text('Sports Fan Zone')).toExist(),
-    expect(text('Retail Pop-Up')).toExist(),
+    expect(text('Stage Moderation Desk')).toExist(),
+    expect(text('QR Claim Verification')).toExist(),
+    // Return to Booth switches seamlessly back to Guest Photo Booth
+    click(role('button', { name: '← Back to Booth' })),
+    expect(role('button', { name: 'Take photo' })).toExist(),
   )
 })

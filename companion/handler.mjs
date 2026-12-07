@@ -651,6 +651,7 @@ export function application(catalog, origin, runtime) {
           denied: 403,
           missing: 404,
           conflict: 409,
+          'unowned workspace': 409,
           'wrong-binding': 503,
           'invalid upload': 400,
         }[error?.message] ?? 500

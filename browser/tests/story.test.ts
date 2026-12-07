@@ -5,34 +5,178 @@ import test from 'node:test'
 
 import {
   AccessBrowserAlbum,
+  CaptureDraftPhoto,
   ConnectLocalCompanion,
   EnableWebcam,
   PreviewCompanionAlchemyPlan,
 } from '../src/frame/command.ts'
-import { Message, createInitialModel, parseInitialRoute, update } from '../src/frame/main.ts'
 import {
+  Message,
+  createInitialModel,
+  parseInitialRoute,
+  update,
+} from '../src/frame/main.ts'
+import {
+  BoothStage,
   CameraState,
-  Chapter,
   CompanionConnection,
+  CountdownMode,
   DEFAULT_FIVE_AXIS_ROWS,
   PrintCapability,
   RuntimeBackend,
-  Surface,
   VolumeContractPreview,
+  WorkspaceMode,
   emptyAlbum,
+  type PhotoRecord,
 } from '../src/frame/model.ts'
 import { festivalMapOf, graphStateOf } from '../src/frame/projection.ts'
 import { renderQrSvg } from '../src/frame/qr.ts'
 
+const sampleSavedPhoto: PhotoRecord = {
+  id: 'leni-garden_A_0001',
+  station: 'A',
+  seq: 1,
+  digest: 'deadbeef',
+  imageDataUrl: 'data:image/bmp;base64,Qk0=',
+  maybeThumbDataUrl: Option.none(),
+  maybePrintReceipt: Option.none(),
+  ticket: 'ticket-sample-1',
+  claimUrl: '?mode=birthday&view=claim&ticket=ticket-sample-1',
+  qrDataUrl: 'data:image/svg+xml;utf8,<svg></svg>',
+  expires: 9999999999999,
+  revoked: false,
+  approved: false,
+  host: 'browser',
+}
+
+test('Foldkit story: Guest Photo Booth runs 3-2-1 countdown, draft review, retake discard, save commit, QR toggle, and digital print', () => {
+  const initial = createInitialModel(parseInitialRoute('?mode=festival&station=A'))
+
+  story(
+    update,
+    given(initial),
+    model(m => {
+      assert.ok(WorkspaceMode.guards.GuestBooth(m.workspaceMode))
+      assert.ok(BoothStage.guards.Ready(m.boothStage))
+      assert.ok(CountdownMode.guards.ThreeSeconds(m.countdownMode))
+    }),
+    // Start 3-second countdown
+    message(Message.ClickedShutter()),
+    Command.expectNone(),
+    model(m => {
+      assert.ok(BoothStage.guards.CountingDown(m.boothStage))
+      assert.equal(m.boothStage.remaining, 3)
+    }),
+    // Subscription ticks 3 -> 2 -> 1 -> capture
+    message(Message.TickedCountdown()),
+    Command.expectNone(),
+    model(m => {
+      assert.ok(BoothStage.guards.CountingDown(m.boothStage))
+      assert.equal(m.boothStage.remaining, 2)
+    }),
+    message(Message.TickedCountdown()),
+    Command.expectNone(),
+    model(m => {
+      assert.ok(BoothStage.guards.CountingDown(m.boothStage))
+      assert.equal(m.boothStage.remaining, 1)
+    }),
+    message(Message.TickedCountdown()),
+    Command.expectExact(CaptureDraftPhoto),
+    Command.resolve(
+      CaptureDraftPhoto,
+      Message.CompletedCaptureDraft({
+        seq: 1,
+        station: 'A',
+        imageDataUrl: 'data:image/bmp;base64,Qk0=',
+        digest: 'sha256:0123456789ab',
+        maybeWebcamPngBase64: Option.none(),
+      }),
+    ),
+    model(m => {
+      assert.ok(BoothStage.guards.ReviewDraft(m.boothStage))
+      assert.equal(m.album.photos.length, 0)
+    }),
+    // Retake discards uncommitted draft cleanly
+    message(Message.ClickedRetake()),
+    Command.expectNone(),
+    model(m => {
+      assert.ok(BoothStage.guards.Ready(m.boothStage))
+      assert.equal(m.album.photos.length, 0)
+    }),
+    // Switch to Instant mode, capture, and Save
+    message(Message.SelectedCountdownMode({ mode: CountdownMode.Instant() })),
+    message(Message.ClickedShutter()),
+    Command.expectExact(CaptureDraftPhoto),
+    Command.resolve(
+      CaptureDraftPhoto,
+      Message.CompletedCaptureDraft({
+        seq: 1,
+        station: 'A',
+        imageDataUrl: 'data:image/bmp;base64,Qk0=',
+        digest: 'sha256:0123456789ab',
+        maybeWebcamPngBase64: Option.none(),
+      }),
+    ),
+    message(Message.ClickedSaveDraft()),
+    Command.expectExact(AccessBrowserAlbum),
+    Command.resolve(
+      AccessBrowserAlbum,
+      Message.SucceededLoadAlbum({
+        album: {
+          ...emptyAlbum('saved-epoch'),
+          photos: [sampleSavedPhoto],
+          receipts: ['stored · leni-garden_A_0001 · deadbeef'],
+        },
+        statusMessage: 'stored · leni-garden_A_0001 · deadbeef',
+      }),
+    ),
+    model(m => {
+      assert.ok(BoothStage.guards.ReviewSaved(m.boothStage))
+      assert.equal(m.boothStage.photoId, sampleSavedPhoto.id)
+      assert.equal(m.boothStage.showQr, true)
+    }),
+    // Toggle QR visibility
+    message(Message.ClickedToggleQr()),
+    model(m => {
+      assert.ok(BoothStage.guards.ReviewSaved(m.boothStage))
+      assert.equal(m.boothStage.showQr, false)
+    }),
+    // Guest print submits digital spool job
+    message(Message.ClickedGuestPrint({ photoId: sampleSavedPhoto.id })),
+    Command.expectExact(AccessBrowserAlbum),
+    Command.resolve(
+      AccessBrowserAlbum,
+      Message.SucceededLoadAlbum({
+        album: {
+          ...emptyAlbum('saved-epoch'),
+          photos: [
+            {
+              ...sampleSavedPhoto,
+              maybePrintReceipt: Option.some('Digital print completed · job-1'),
+            },
+          ],
+          receipts: ['Digital print completed · job-1'],
+        },
+        statusMessage: 'Digital print completed · job-1',
+      }),
+    ),
+    model(m => {
+      assert.ok(Option.isSome(m.album.photos[0].maybePrintReceipt))
+    }),
+  )
+})
+
 test('Foldkit story: composer previews plan without auto-applying, tracks drift/release/wrong-binding, and derives SVG graph state', () => {
-  const initial = createInitialModel(parseInitialRoute('?mode=festival&view=composer'))
+  const initial = createInitialModel(
+    parseInitialRoute('?mode=festival&view=composer'),
+  )
 
   story(
     update,
     given(initial),
     model(m => {
       assert.equal(m.chapter._tag, 'Festival')
-      assert.equal(m.surface._tag, 'Composer')
+      assert.ok(WorkspaceMode.guards.OperatorInfra(m.workspaceMode))
       assert.equal(m.appliedConfigSignature, 'unapplied')
       assert.equal(m.plan.source, 'browser-simulation')
       assert.equal(m.plan.hasChanges, true)
@@ -97,6 +241,7 @@ test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in compan
     update,
     given(initial),
     model(m => {
+      assert.ok(WorkspaceMode.guards.GuestBooth(m.workspaceMode))
       assert.equal(m.runtimeBackend._tag, 'BrowserMemory')
       assert.equal(m.companion._tag, 'OfflineStatic')
       assert.equal(m.camera._tag, 'Synthetic')
@@ -112,6 +257,17 @@ test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in compan
     ),
     model(m => {
       assert.ok(CameraState.guards.Unavailable(m.camera))
+    }),
+    // Navigate into Operator -> Infrastructure & Research
+    message(Message.ClickedOpenOperator()),
+    model(m => {
+      assert.ok(WorkspaceMode.guards.OperatorEvents(m.workspaceMode))
+    }),
+    message(
+      Message.SelectedWorkspaceMode({ mode: WorkspaceMode.OperatorInfra() }),
+    ),
+    model(m => {
+      assert.ok(WorkspaceMode.guards.OperatorInfra(m.workspaceMode))
     }),
     // Explicit opt-in companion connection
     message(Message.ClickedConnectCompanion()),
@@ -168,7 +324,11 @@ test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in compan
           resources: [
             { id: 'workspace', type: 'FRAME.Workspace', action: 'update' },
             { id: 'catalog', type: 'FRAME.Catalog', action: 'noop' },
-            { id: 'virtual-ipp', type: 'FRAME.VirtualIppSpool', action: 'create' },
+            {
+              id: 'virtual-ipp',
+              type: 'FRAME.VirtualIppSpool',
+              action: 'create',
+            },
           ],
           edges: [
             ['catalog', 'workspace'],
@@ -198,28 +358,35 @@ test('Foldkit story: opt-in webcam refusal falls back cleanly, and opt-in compan
       assert.ok(RuntimeBackend.guards.BrowserIndexedDb(m.runtimeBackend))
       assert.ok(CompanionConnection.guards.OfflineStatic(m.companion))
     }),
+    // Return cleanly to Guest Photo Booth
+    message(Message.ClickedReturnToBooth()),
+    model(m => {
+      assert.ok(WorkspaceMode.guards.GuestBooth(m.workspaceMode))
+    }),
   )
 })
 
-test('Foldkit story: festival map projection reflects 5 stations and SVG QR generator emits valid vector modules', () => {
+test('Foldkit story: festival map projection reflects 5 stations and SVG QR generator emits crisp graphite vector modules', () => {
   const fest = createInitialModel(parseInitialRoute('?mode=festival&view=stage'))
   story(
     update,
     given(fest),
-    message(Message.SelectedChapter({ chapter: Chapter.Vision() })),
-    Command.expectNone(),
     model(m => {
-      assert.equal(m.chapter._tag, 'Vision')
+      assert.ok(WorkspaceMode.guards.OperatorEvents(m.workspaceMode))
       const map = festivalMapOf(m)
       assert.equal(map.stations.length, 5)
     }),
-    message(Message.SelectedSurface({ surface: Surface.Receipts() })),
+    message(
+      Message.SelectedWorkspaceMode({ mode: WorkspaceMode.OperatorInfra() }),
+    ),
     model(m => {
-      assert.equal(m.surface._tag, 'Receipts')
+      assert.ok(WorkspaceMode.guards.OperatorInfra(m.workspaceMode))
     }),
   )
 
-  const qr = renderQrSvg('http://127.0.0.1:41819/festival/original/sample-token')
+  const qr = renderQrSvg(
+    'http://127.0.0.1:41819/festival/original/sample-token',
+  )
   assert.match(qr, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
-  assert.match(qr, /<path fill="#202f29" d="M/)
+  assert.match(qr, /<path fill="#111214" d="M/)
 })

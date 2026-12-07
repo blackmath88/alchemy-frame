@@ -142,6 +142,16 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
     assert.equal(release.status, 200)
     assert.equal(release.data.retention.sentinelRetained, true)
 
+    // 6b. Re-apply after clean release smoothly re-adopts owned workspace (no HTTP 500!)
+    const reapplyAfterRelease = await api('/api/frame/alchemy/apply', 'POST', {
+      profile: 'festival',
+      printCapability: 'virtual-ipp',
+      stationCount: 5,
+    })
+    assert.equal(reapplyAfterRelease.status, 200)
+    assert.deepEqual(reapplyAfterRelease.data.operations, ['adopt', 'register'])
+    assert.equal(reapplyAfterRelease.data.virtualIpp.active, true)
+
     // 7. Missing spool binding negative control
     const wb = await api('/api/frame/alchemy/wrong-binding', 'POST', {})
     assert.equal(wb.status, 200)

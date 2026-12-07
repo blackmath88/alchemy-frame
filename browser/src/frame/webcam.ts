@@ -52,6 +52,25 @@ export function isWebcamActive(): boolean {
   return Boolean(activeStream && hiddenVideo && hiddenVideo.readyState >= 2)
 }
 
+export function attachWebcamToVideo(element: Element): void {
+  if (typeof HTMLVideoElement === 'undefined') {
+    return
+  }
+  if (element instanceof HTMLVideoElement && activeStream) {
+    element.srcObject = activeStream
+    element.play().catch(() => undefined)
+  }
+}
+
+export function detachWebcamFromVideo(element: Element): void {
+  if (typeof HTMLVideoElement === 'undefined') {
+    return
+  }
+  if (element instanceof HTMLVideoElement) {
+    element.srcObject = null
+  }
+}
+
 /** Captures a PNG base64 frame from the opted-in webcam for companion upload. */
 export async function captureWebcamPngBase64(): Promise<string | undefined> {
   if (!isWebcamActive() || !hiddenVideo || typeof document === 'undefined') {
