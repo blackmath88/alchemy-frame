@@ -155,7 +155,7 @@ export function createCompanionRuntime({
   }
 }
 
-async function main() {
+export async function main() {
   const root = resolve(
     process.env.FRAME_ROOT || mkdtempSync(join(tmpdir(), 'frame-booth-')),
   )
