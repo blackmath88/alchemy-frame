@@ -1,41 +1,66 @@
-# Static and local integration
+# Reproduce FRAME locally
 
-## Embedding the offline edition
-
-Build with `npm run build` and copy the contents of `browser/dist/` to a static prefix (for example `/playgrounds/frame/`). Keep `scenery/`, `docs/`, `source/`, `provenance/`, `app.js`, `style.css`, `garden.svg`, `grounds.svg`, `evidence/`, `THIRD-PARTY-NOTICES.md`, `worlds/`, and `dependency-licenses.md` together. Relative asset paths support any nested prefix.
-
-The static `browser/dist/index.html` ships with `CSP connect-src 'none'`, loads its scripts, clips and posters from the same static origin, and never silently connects to a companion process.
-
-Entry query parameters:
-- `./?mode=birthday` (persistent IndexedDB album) and `./?mode=birthday&store=device` (IndexedDB album)
-- `./?mode=festival` opens the organiser. `./?mode=festival&view=kiosk&station=A` opens a dedicated booth display.
-- `./?mode=festival&view=booth|composer|stage|operations|claim|receipts&station=A..E`
-- `./?mode=campaign&tenant=music|sports|retail` and `./?mode=campaign&view=central` (device-local simulation)
-
-## Local Companion & Configurable Ports
-
-When running locally with the companion:
+Use Node 25.8.2, npm 11.11.1 and Google Chrome for browser acceptance. Start from a clean checkout.
 
 ```sh
-FRAME_PORT=41819 FRAME_BROWSER_PORT=41820 npm run start:local
+npm ci
+npm run setup
+npm run typecheck
+npm test
+npm run build
 ```
 
-- Default ports: `41820` (browser UI, `FRAME_BROWSER_PORT`) and `41819` (companion, `FRAME_PORT`).
-- `browser/vite.config.ts` proxies `/api/frame/*`, `/festival/original/*`, and `/birthday/original/*` to `http://127.0.0.1:${FRAME_PORT || 41819}`.
-- The companion binds `127.0.0.1` only, enforces loopback `Host` and `Origin` checks, serves the unified Foldkit UI on same-origin `GET /` when `browser/dist/app.js` is built, and writes private scoped launcher links into the owned runtime directory.
-- Do not include rotating bearer links, visitor claim tokens, or host directory paths in public manifests or screenshots.
-
-## Nested-Prefix Static Acceptance
+## Browser exhibit
 
 ```sh
-frame_site="$(mktemp -d)"
-mkdir -p "$frame_site/playgrounds/frame"
-cp -R browser/dist/. "$frame_site/playgrounds/frame/"
-python3 -m http.server 41821 --bind 127.0.0.1 --directory "$frame_site"
+npm run preview
 ```
 
-Verify `./?mode=birthday`, `./?mode=festival&view=composer`, `./?mode=festival&view=stage`, `./?mode=festival&view=receipts`, `./?mode=vision`, `evidence/v2/frame-v2-comparison.json`, and `evidence/v2/lifecycle-receipt.json`.
+The loopback preview listens on `http://127.0.0.1:41820/` by default. For an integration, copy the complete `browser/dist/` tree to the chosen static prefix. All product asset paths are relative. Keep `dependency-licenses.md` and `THIRD-PARTY-NOTICES.md` with the build. The static entry uses `connect-src 'none'` and does not accept companion grant or invitation credentials. The parent site need only provide an iframe or link. It should set the iframe’s permissions deliberately if offering browser camera or fullscreen.
 
-## Pinned Dependency Isolation
+| Surface | Route relative to the built app |
+| --- | --- |
+| Birthday booth and album | `?mode=birthday`, `?mode=birthday&view=album` |
+| Birthday party settings | `?party=setup&event=birthday` |
+| Lakeside grounds and monitor wall | `?mode=festival`, `?mode=festival&perspective=wall` |
+| Dedicated festival station | `?mode=festival&view=kiosk&station=A`, through station `E` |
+| Stage and visitor | `?mode=festival&view=stage`, `?mode=festival&view=claim` |
+| Composer | `?mode=festival&view=composer` |
+| Cola Coca activations and rollup | `?mode=campaign&tenant=music`, `?mode=campaign&view=central` |
 
-Browser pins remain `effect@4.2.0`, `@effect/platform-browser@4.2.0`, and `foldkit@0.170.0` (with the explicit Foldkit peer accommodation override). Companion pins remain `effect@4.1.4`, `@effect/platform-node@4.1.4`, and `alchemy@2.0.0-beta.87`. Keep these two installations isolated.
+Add `shell=application` to a Birthday or festival route to open the app without the architecture section.
+
+## Local companion
+
+See the [companion guide](../companion/README.md) for the private client launcher. The production bundle is served on the companion’s own origin. For development, `npm run start:local` also runs the Vite UI on `127.0.0.1:41820`. `FRAME_PORT` and `FRAME_BROWSER_PORT` control the respective loopback listeners. The companion checks Host and Origin, and only accepts event, role and station grants it issued. Use separate browser contexts for station and operator work.
+
+## Browser and lifecycle checks
+
+With `npm run preview` running in a different terminal, run the static checks from the root. Set `FRAME_ACCEPTANCE_URL` to another loopback URL, including a nested static prefix, if needed. `FRAME_PROOF_DIR` can select a fresh screenshot and receipt directory. Generated proof goes to temporary directories by default.
+
+```sh
+npm run test:originals
+node scripts/check-worlds.mjs
+node scripts/check-booth-shell.mjs
+node scripts/check-scenic-inputs.mjs
+FRAME_ACCEPTANCE_URL=http://127.0.0.1:41820/ node docs/evidence/lab-shell/check.mjs
+```
+
+The connected checks launch and stop their own listeners with test-owned storage. The Birthday browser check uses Core Image for QR decoding when available on macOS.
+
+```sh
+node scripts/runtime-browser-check.mjs
+npm run test:party
+node scripts/check-festival-publication.mjs
+npm run evidence:v2
+```
+
+The comparison writes a new pair of JSON receipts to a temporary directory, or use `npm run evidence:v2 -- /path/to/new/evidence-directory`. The optional account study uses its separate install. Its sessions exercise event memberships independently of the companion’s production-shaped bearer grants.
+
+```sh
+npm ci --prefix companion/auth-study --ignore-scripts --legacy-peer-deps
+npm run test:party-auth
+FRAME_BIRTHDAY_AUTH_STUDY=1 npm run test:party
+```
+
+For a locally assembled Alchemy Lab at `http://127.0.0.1:43334/`, run `node scripts/check-family-lab.mjs`. It expects the Lab launch links and its `/frame/index.html` artifact. The standalone checks above use no Lab checkout.

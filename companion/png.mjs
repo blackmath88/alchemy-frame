@@ -1,6 +1,8 @@
 // Pure deterministic PNG encoder for synthetic companion captures.
 // Produces valid 24-bit RGB PNG files (no external image dependencies).
-import { deflateSync } from 'node:zlib'
+import { deflateSync, inflateSync } from 'node:zlib'
+
+const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)
@@ -30,6 +32,53 @@ function chunk(type, data) {
   const crc = Buffer.alloc(4)
   crc.writeUInt32BE(crc32(body), 0)
   return Buffer.concat([len, body, crc])
+}
+
+// Canvas and FRAME's synthetic encoder write non-interlaced, 8-bit RGB(A).
+// Validate the compressed scanlines, then persist the original encoded bytes.
+export function isCapturePng(bytes) {
+  if (bytes.length < 57 || !bytes.subarray(0, 8).equals(signature) ||
+      bytes.readUInt32BE(8) !== 13 || bytes.toString('ascii', 12, 16) !== 'IHDR') return false
+  const width = bytes.readUInt32BE(16)
+  const height = bytes.readUInt32BE(20)
+  const channels = bytes[25] === 2 ? 3 : bytes[25] === 6 ? 4 : 0
+  if (!width || !height || width * height > 32_000_000 || !channels ||
+      bytes[24] !== 8 || bytes[26] !== 0 || bytes[27] !== 0 || bytes[28] !== 0) return false
+
+  const imageData = []
+  let imageBytes = 0
+  let ended = false
+  let afterImageData = false
+  for (let offset = 8; offset + 12 <= bytes.length;) {
+    const length = bytes.readUInt32BE(offset)
+    const end = offset + 12 + length
+    if (end > bytes.length || crc32(bytes.subarray(offset + 4, end - 4)) !== bytes.readUInt32BE(end - 4)) return false
+    const kind = bytes.toString('latin1', offset + 4, offset + 8)
+    if (kind === 'IDAT') {
+      if (afterImageData) return false
+      if (length) imageData.push(bytes.subarray(offset + 8, end - 4))
+      imageBytes += length
+    } else if (kind === 'IEND') {
+      ended = length === 0 && end === bytes.length
+      break
+    } else {
+      if (offset !== 8 && !/^[a-z][A-Za-z]{3}$/.test(kind)) return false
+      if (imageBytes) afterImageData = true
+    }
+    offset = end
+  }
+  if (!ended || !imageBytes) return false
+  const stride = width * channels + 1
+  try {
+    const rows = inflateSync(Buffer.concat(imageData, imageBytes), { maxOutputLength: stride * height })
+    if (rows.length !== stride * height) return false
+    for (let offset = 0; offset < rows.length; offset += stride) {
+      if (rows[offset] > 4) return false
+    }
+    return true
+  } catch {
+    return false
+  }
 }
 
 function hslToRgb(h, s, l) {
@@ -82,7 +131,6 @@ export function syntheticPng(hue, seq, width = 96, height = 64) {
   ihdr[11] = 0
   ihdr[12] = 0
 
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
   return Buffer.concat([
     signature,
     chunk('IHDR', ihdr),

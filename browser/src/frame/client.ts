@@ -33,7 +33,13 @@ export async function claim(
 
 const clientGrantKey = 'frame.companion.clientGrant'
 
+export function companionAvailable(): boolean {
+  return typeof document !== 'undefined' &&
+    document.querySelector('meta[name="frame-runtime"]')?.getAttribute('content') === 'local-companion'
+}
+
 export function acceptClientLink() {
+  if (!companionAvailable()) return
   const grant = new URLSearchParams(location.hash.slice(1)).get('grant')
   if (grant && /^[A-Za-z0-9_-]{43}$/.test(grant)) {
     sessionStorage.setItem(clientGrantKey, grant)
@@ -42,6 +48,7 @@ export function acceptClientLink() {
 }
 
 export function companionHeaders(): Record<string, string> {
+  if (!companionAvailable()) return {}
   const grant = sessionStorage.getItem(clientGrantKey)
   return grant ? { authorization: 'Bearer ' + grant } : {}
 }

@@ -2,6 +2,7 @@ import { Effect, Schema as S, Stream, Struct } from 'effect'
 import { Command, Runtime, Subscription, type Update } from 'foldkit'
 import { CaptureInput, captureInputLayer } from '../../frame/cameraSources.ts'
 import { startWebcam, stopWebcam } from '../../frame/webcam.ts'
+import { companionAvailable } from '../../frame/client.ts'
 import { makePartyClient, Recipe } from './client.ts'
 import { defaultRecipe } from './recipe.ts'
 import { decorate, printImage } from './decoration.ts'
@@ -19,9 +20,9 @@ const recover = (failure: ReturnType<typeof Message.Failed>) => Effect.succeed(f
 export function runParty(role: 'setup' | 'join' | 'wall') {
   const params = new URLSearchParams(location.search)
   const event = params.get('event') || 'birthday'
-  const connected =
+  const connected = companionAvailable() && (
     role === 'join' ||
-    (role === 'wall' ? params.get('local') !== '1' : params.get('host') === 'companion')
+    (role === 'wall' ? params.get('local') !== '1' : params.get('host') === 'companion'))
   const client = makePartyClient(role, event, connected)
   const hostUrl = (id: string) =>
     '?party=setup&event=' + encodeURIComponent(id) + (connected ? '&host=companion' : '')

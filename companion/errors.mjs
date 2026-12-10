@@ -34,6 +34,8 @@ export class InvalidUploadError extends Data.TaggedError('InvalidUploadError') {
   }
 }
 
+export class UploadQuotaError extends Data.TaggedError('UploadQuotaError') {}
+
 export class DamagedOriginalError extends Data.TaggedError(
   'DamagedOriginalError',
 ) {

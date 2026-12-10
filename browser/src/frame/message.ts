@@ -141,6 +141,7 @@ export const Message = defineMessageUnion({
   ClickedConnectCompanion: {},
   SucceededConnectCompanion: {
     principal: Schema.optional(ClientPrincipal),
+    composer: Schema.optional(ComposerConfig),
     origin: Schema.String,
     album: AlbumSnapshot,
     plan: PlanPreview,

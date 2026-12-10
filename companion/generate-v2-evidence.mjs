@@ -1,15 +1,14 @@
 import { Effect } from 'effect'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 import { runFiveAxisComparison } from './comparison.mjs'
 
 process.env.ALCHEMY_TELEMETRY_DISABLED = '1'
 process.env.DO_NOT_TRACK = '1'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const outDir = resolve(here, '../evidence/v2')
+const outDir = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), 'frame-native-evidence-'))
 mkdirSync(outDir, { recursive: true })
 
 const { comparisonEnvelope, lifecycleEnvelope } = await Effect.runPromise(
@@ -32,6 +31,6 @@ for (const [name, text] of [
   }
 }
 
-writeFileSync(cmpPath, cmpJson, 'utf8')
-writeFileSync(lifePath, lifeJson, 'utf8')
-console.log('Generated sanitized V2 evidence receipts in evidence/v2/')
+writeFileSync(cmpPath, cmpJson, { encoding: 'utf8', flag: 'wx' })
+writeFileSync(lifePath, lifeJson, { encoding: 'utf8', flag: 'wx' })
+console.log('Generated sanitized V2 evidence receipts in ' + outDir)

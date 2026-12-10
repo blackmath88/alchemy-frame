@@ -4,7 +4,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { defaultRecipe, eventRecipeSchema, needsCatalog } from '../browser/src/core/party/recipe.ts'
 import { planStack } from './alchemy-ops.mjs'
 import { Contributions, PhotoWall, partyLayer, withCatalogRole } from './party-capabilities.mjs'
-import { originalMetadata } from './catalog.mjs'
+import { isCapturePng } from './png.mjs'
 
 const Recipe = eventRecipeSchema(Schema)
 const RecipeBody = Schema.Struct({ recipe: Recipe })
@@ -17,6 +17,8 @@ const digest = secret =>
     .digest('hex')
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const uploadLimit = 8_000_000
+const attemptsPerMinute = 24
+const photosPerInvitation = 200
 class PartyFailure extends Data.TaggedError('PartyFailure') {}
 const fail = (code, status, error) => new PartyFailure({ code, status, error })
 
@@ -52,6 +54,14 @@ export function birthdayRoutes(catalog, runtime, origin, qrDataUrl) {
     CREATE TABLE IF NOT EXISTS birthday_events(id TEXT PRIMARY KEY, name TEXT NOT NULL, recipe TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS birthday_links(id TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL,
       event TEXT NOT NULL, role TEXT NOT NULL, expires INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS birthday_upload_rate(link TEXT PRIMARY KEY, minute INTEGER NOT NULL,
+      attempts INTEGER NOT NULL);
+  `)
+  const admitUpload = db.prepare(`
+    INSERT INTO birthday_upload_rate VALUES(?,?,1)
+    ON CONFLICT(link) DO UPDATE SET minute=excluded.minute,
+      attempts=CASE WHEN minute=excluded.minute THEN attempts+1 ELSE 1 END
+    WHERE minute<>excluded.minute OR attempts<?
   `)
   db.prepare('INSERT OR IGNORE INTO birthday_events VALUES(?,?,?)').run(
     'birthday',
@@ -76,8 +86,8 @@ export function birthdayRoutes(catalog, runtime, origin, qrDataUrl) {
   return ({ req, parts, secret, headers, json }) =>
     Effect.gen(function* () {
       const [, , , event, action, id] = parts
-      const host = catalog.scopes.get(secret)
       const requireHost = () => {
+        const host = catalog.scopes.get(secret)
         if (host?.event !== 'birthday' || host.role !== 'operator')
           throw fail('HostRequired', 403, 'Open the private Birthday host link.')
       }
@@ -94,30 +104,24 @@ export function birthdayRoutes(catalog, runtime, origin, qrDataUrl) {
         }
         if (!uuid.test(id) || req.headers['content-type'] !== 'image/png')
           throw fail('InvalidPhoto', 400, 'A PNG capture and photo ID are required.')
+        if (link && !admitUpload.run(link.id, Math.floor(catalog.clock() / 60_000), attemptsPerMinute).changes)
+          throw fail('UploadRate', 429, 'This invitation reached its upload rate. Try again in a minute.')
         const bytes = yield* boundedBytes(req, uploadLimit)
-        // The grant or recipe may change while a client is uploading.
         if (link) checkLink(secret, event, 'join')
-        const meta = originalMetadata(bytes)
-        if (
-          !meta.width ||
-          !meta.height ||
-          meta.width * meta.height > 32_000_000 ||
-          bytes.toString('ascii', bytes.length - 8, bytes.length - 4) !== 'IEND'
-        )
+        else requireHost()
+        if (!isCapturePng(bytes))
           throw fail('InvalidPhoto', 400, 'Choose a camera PNG up to 32 megapixels.')
-        const photoId = link ? 'guest_' + link.id + '_' + id : 'host_' + id
+        const prefix = link ? 'guest_' + link.id + '_' : 'host_'
+        const photoId = prefix + id
+        const input = req.headers['x-frame-input'] === 'local-replay' ? 'local-replay' : 'webcam'
         const hash = link
-          ? yield* Effect.flatMap(Contributions, service => service.save(photoId, bytes)).pipe(
+          ? yield* Effect.flatMap(Contributions, service => service.save(photoId, bytes, input, {
+              prefix, limit: photosPerInvitation,
+            })).pipe(
               Effect.provide(partyLayer(catalog, event, lookup(event).recipe)),
             )
           : withCatalogRole(catalog, event, 'station', key =>
-              catalog.save(
-                key,
-                event,
-                photoId,
-                bytes,
-                req.headers['x-frame-input'] === 'local-replay' ? 'local-replay' : 'webcam',
-              ),
+              catalog.save(key, event, photoId, bytes, input),
             )
         return json({ id: photoId, digest: hash, length: bytes.length })
       }
@@ -234,6 +238,8 @@ export function birthdayRoutes(catalog, runtime, origin, qrDataUrl) {
           return Effect.succeed(
             json({ code: 'Conflict', error: 'This capture ID already holds different bytes.' }, 409),
           )
+        if (err?._tag === 'UploadQuotaError')
+          return Effect.succeed(json({ code: 'UploadQuota', error: 'This invitation has reached its photo limit.' }, 429))
         if (err?._tag === 'ResourceMissingError')
           return Effect.succeed(json({ code: 'PhotoUnavailable', error: 'Photo unavailable.' }, 404))
         return Effect.succeed(

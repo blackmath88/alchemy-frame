@@ -4,9 +4,9 @@ The research question is whether an activity can retain its workflow while its s
 
 ```mermaid
 flowchart LR
-  capture[Capture Booth: synthetic default / opt-in webcam] --> contracts[Effect capability contracts]
+  capture[Capture Booth: scenic replay / opt-in webcam] --> contracts[Effect capability contracts]
   contracts --> memory[Browser Memory / IndexedDB album]
-  memory --> ticket[Browser-local SVG QR claim]
+  memory --> ticket[Same-profile browser ticket]
   station[Companion Station A–E + Foldkit UI] --> http[Effect HTTP + Schema + Grants]
   http --> catalog[SQLite catalog + atomic filesystem originals]
   http --> spool[FRAME.FileSpool: digital PNG]
@@ -20,7 +20,7 @@ flowchart LR
 
 The browser core (`browser/src/core/*`) preserves the unchanged benchmark Effect contracts (`PhotoStore`, `JobQueue`, `Registry`, `Captioner`, `Faults`, `PrintSpooler`). The Foldkit V2 UI (`browser/src/frame/*`) separates pure Schema models, past-tense messages, immutable `update`, evidence-driven SVG projections (`graphStateOf`, `festivalMapOf`), and views from runtime boot (`entry.ts`).
 
-The static build (`browser/dist/`) has zero network capability (`CSP connect-src 'none'`). Browser storage (volatile Memory or 40-photo IndexedDB) and Companion storage (SQLite + atomic filesystem originals) are strictly separate hosts with explicit UI boundary badges and no implicit migration.
+The static build (`browser/dist/`) uses a network-disabled connection policy (`CSP connect-src 'none'`) and ignores companion credentials. It serves its assets from the same static origin. Browser storage (volatile Memory or 40-photo IndexedDB) and Companion storage (SQLite + atomic filesystem originals) are strictly separate hosts with explicit UI boundary badges and no implicit migration.
 
 ## Native Alchemy Resource Graph & Virtual IPP
 

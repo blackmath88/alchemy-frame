@@ -7,13 +7,18 @@ import { chromium } from 'playwright-core'
 
 const entry = new URL(process.env.FRAME_ACCEPTANCE_URL ?? 'http://127.0.0.1:41820/?mode=birthday')
 assert.ok(['localhost', '127.0.0.1'].includes(entry.hostname), 'Use a local FRAME review instance')
+if (!entry.searchParams.has('mode')) entry.searchParams.set('mode', 'birthday')
 const profile = await mkdtemp(join(tmpdir(), 'frame-originals-browser-'))
-const launch = () => chromium.launchPersistentContext(profile, {
-  channel: 'chrome',
-  headless: true,
-  acceptDownloads: true,
-  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-})
+const launch = async () => {
+  const context = await chromium.launchPersistentContext(profile, {
+    channel: 'chrome',
+    headless: true,
+    acceptDownloads: true,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  })
+  context.setDefaultTimeout(15_000)
+  return context
+}
 
 function photoBytes(dataUrl) {
   assert.ok(dataUrl?.startsWith('data:image/png;base64,'), 'Expected the captured PNG original')

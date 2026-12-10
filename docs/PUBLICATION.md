@@ -1,13 +1,21 @@
 # Publication review
 
-This selected export is prepared for parent review. Nothing has been pushed to the public repository.
+FRAME is a public GitHub repository. The owner authorized merging the verified V2 work into FRAME main. The project-wide licence choice remains open. Until the owner chooses terms for original code and artwork, describe FRAME as a public research artifact. Keep the separate notices with any material they cover. [GitHub’s licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
 
-Included: selected FRAME browser source and artwork, six pinned benchmark core files, local companion and tests, independent locks, launch/build scripts, focused documentation, original evidence schema, two illustrative/native evidence packets and a recorded restart receipt. Runtime dependencies resolve from the public npm registry. No private Git history, conversations, credentials, personal images, local machine paths, runtime databases, grants, remote agent scripts or unrelated product packages are included.
+## Material in the repository
 
-The names Leni, Lakeside and Cola Coca are explicitly fictional fixtures in the source design brief. The artwork and screenshots show synthetic illustrations. Loopback addresses in tests and documentation are intentional fixtures. Source SHAs are provenance identifiers, not credentials.
+| Material | Provenance and terms |
+| --- | --- |
+| Booth artwork, campaign identities and product screenshots | Original FRAME artwork, fictional event and activation names, synthetic photo inputs and rendered scenery. |
+| Replays and posters | Rendered locally from six CC0 Poly Haven HDR panoramas. Author names, source URLs and exact input hashes are preserved. [Source manifest](../provenance/scenic-sources.json) · [Poly Haven licence](https://polyhaven.com/license) |
+| Adapted MCP Lab material | Existing MIT copyright and full permission notice retained. [Third-party notices](../THIRD-PARTY-NOTICES.md) |
+| Browser dependencies | The built artifact emits `dependency-licenses.md`. Keep it with the artifact and the third-party notices. |
+| Bitfocus schema and Distilled client research | The pinned upstream licence and Distilled licence and notice accompany the study. Its synthetic inventory stays in the research directory. [Research provenance](../research/av/companion-sdk/README.md) |
 
-The source repository has no top-level project LICENSE granting redistribution of all original code/artwork. The task authorizes preparing a public export, but an explicit project license choice remains for the owner/parent before publication. Do not infer that THIRD-PARTY-NOTICES.md licenses all FRAME code: its MIT notice applies to the attributed MCP Lab material. The existing notice is retained intact as a conservative attribution. npm dependency licenses remain with installations; the production browser build emits dependency-licenses.md and must retain it. Do not commit node_modules or generated build output.
+## Evidence boundary
 
-The broader private gallery and its unrelated project/company/classroom/Linux guest imports are omitted. No third-party fonts, stock photos, generated model output with unknown provenance, SDK source trees or binary guest images are redistributed. Original receipts are copied byte-for-byte; no receipt was rewritten to remove paths. Unrelated source reports and supervisor screenshots are omitted to avoid exporting private context or grant-bearing UI.
+Publish synthetic captures and reviewed screenshots. Keep launcher files, runtime directories, databases, local state, bearer fragments and private claim URLs out of Git and screenshots. The old research receipts record earlier bounded runs. Their source digests and payloads remain immutable. The final verification receipt records the new runs.
 
-Remaining review items: choose project license; acknowledge inherited browser Effect peer mismatch; review the selected source and build artifact; optionally perform fresh browser acceptance on this export. Historical screenshots/receipts do not prove fresh exported-browser behavior. Global remains a short executable concept, not the full private Lab narrative.
+## Owner decision
+
+Choose whether to grant reuse of the original FRAME code and artwork, and specify which terms cover each. This decision is separate from the authorized merge and from the existing third-party permissions. The community draft is for owner review and can link to the public repository as a research artifact.

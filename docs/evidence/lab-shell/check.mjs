@@ -1,13 +1,15 @@
 // npm ci in the FRAME root installs the pinned driver. Serve browser/dist locally.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {writeFile} from 'node:fs/promises'
-import {fileURLToPath} from 'node:url'
+import {mkdir,mkdtemp,writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {chromium} from 'playwright-core'
 
 const base = new URL(process.env.FRAME_ACCEPTANCE_URL || 'http://127.0.0.1:42684/')
 assert.equal(base.hostname,'127.0.0.1')
-const directory = new URL('./',import.meta.url)
+const directory = process.env.FRAME_PROOF_DIR || await mkdtemp(join(tmpdir(), 'frame-lab-shell-'))
+await mkdir(directory, {recursive:true})
 const browser = await chromium.launch({channel:'chrome'})
 const checks = []
 try {
@@ -26,7 +28,7 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' horizontal overflow')
       if (selector) await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'start'}))
       else await page.evaluate(()=>scrollTo(0,0))
-      await page.screenshot({path:fileURLToPath(new URL(name+'-'+width+'.png',directory)),mask:[page.locator('.guest-claim-disclosure')]})
+      await page.screenshot({path:join(directory,name+'-'+width+'.png'),mask:[page.locator('.guest-claim-disclosure')]})
     }
     await page.goto(new URL('?mode=festival',base).href)
     await link('Open Main Gate on the map').waitFor()
@@ -116,6 +118,6 @@ try {
     receipt:{operation:'Review and publish one saved artist photograph at each width',outcome:'passed',error:null,provenance:'Observed DOM, retained media elements, image bytes and outgoing requests',viewports:checks},
     comparison:{workflowStages:4,scalingDimensions:6},
   }
-  await writeFile(new URL('browser-receipt.json',directory),JSON.stringify(evidence,null,2)+'\n')
+  await writeFile(join(directory,'browser-receipt.json'),JSON.stringify(evidence,null,2)+'\n')
   console.log(JSON.stringify(evidence,null,2))
 } finally { await browser.close() }

@@ -1,4 +1,4 @@
-import { Effect, Schema } from 'effect'
+import { Data, Effect, Schema, Semaphore } from 'effect'
 import * as HttpServerRequest from 'effect/http/HttpServerRequest'
 import * as HttpServerResponse from 'effect/http/HttpServerResponse'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -20,7 +20,7 @@ import { runFiveAxisComparison } from './comparison.mjs'
 import { ippGetPrinterAttributes, ippPrintJob, ippValidateJob } from './ipp.mjs'
 import { nasFixture, usbFixture } from './mount-contract.mjs'
 import { birthdayRoutes, boundedBytes } from './parties.mjs'
-import { syntheticPng } from './png.mjs'
+import { isCapturePng, syntheticPng } from './png.mjs'
 import { normalizeStackConfig } from './workspace.mjs'
 
 const STATIONS = ['A', 'B', 'C', 'D', 'E']
@@ -33,7 +33,7 @@ const CaptureBodySchema = Schema.Struct({
   event: EventSchema,
   station: StationSchema,
   photoId: Schema.optional(Schema.String),
-  seq: Schema.optional(Schema.Number),
+  seq: Schema.optional(Schema.Int),
   pngBase64: Schema.optional(Schema.String),
   captureInput: Schema.optional(Schema.Literals(['local-replay','webcam','generated'])),
   conflict: Schema.optional(Schema.Boolean),
@@ -68,7 +68,7 @@ const ComposerConfigSchema = Schema.Struct({
   profile: EventSchema,
   printCapability: PrintCapSchema,
   qrClaim: Schema.optional(Schema.Boolean),
-  stationCount: Schema.optional(Schema.Number),
+  stationCount: Schema.optional(Schema.Int),
   storageBackend: Schema.optional(Schema.String),
 })
 
@@ -104,22 +104,36 @@ export function qrDataUrl(url) {
   return 'data:image/svg+xml;base64,' + Buffer.from(qrSvg(url)).toString('base64')
 }
 
-function decodeJsonBody(req, schema) {
-  return Effect.gen(function* () {
-    const raw = yield* req.text
-    const parsed = JSON.parse(raw || '{}')
-    return Schema.decodeUnknownSync(schema)(parsed)
+class RequestBodyError extends Data.TaggedError('RequestBodyError') {}
+
+const decodeJsonBody = Effect.fnUntraced(function* (req, schema, limit = 4096) {
+  const bytes = yield* boundedBytes(req, limit).pipe(
+    Effect.mapError(error => new RequestBodyError({ status: error.status ?? 400 })),
+  )
+  return yield* Effect.try({
+    try: () => Schema.decodeUnknownSync(schema)(JSON.parse(bytes.toString() || '{}')),
+    catch: () => new RequestBodyError({ status: 400 }),
   })
-}
+})
 
 export function application(catalog, origin, runtime) {
   const parties = runtime && birthdayRoutes(catalog, runtime, origin, qrDataUrl)
   const recentClients = new Map()
+  const lifecycle = Semaphore.makeUnsafe(1)
   const allowedOrigins = new Set([origin])
   if (runtime?.allowedOrigins) {
     for (const o of runtime.allowedOrigins) allowedOrigins.add(o)
   }
   const originHost = new URL(origin).host
+  const claimEnabled = event => {
+    const config = runtime?.getConfig?.()
+    return config?.profile !== event || config.qrClaim
+  }
+  const stationEnabled = principal => {
+    const config = runtime?.getConfig?.()
+    return principal.role !== 'station' || config?.profile !== principal.event ||
+      STATIONS.indexOf(principal.station) < config.stationCount
+  }
   const allowedHosts = new Set([originHost])
   for (const o of allowedOrigins) {
     try {
@@ -189,7 +203,7 @@ export function application(catalog, origin, runtime) {
         if (url.pathname === '/' || url.pathname === '/index.html') {
           const appJsPath = join(dist, 'app.js')
           if (existsSync(appJsPath)) {
-            const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FRAME · Local Companion</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head><body><div id="root">Opening FRAME…</div><script defer src="./app.js"></script></body></html>`
+            const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="frame-runtime" content="local-companion"><title>FRAME · Local Companion</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head><body><div id="root">Opening FRAME…</div><script defer src="./app.js"></script></body></html>`
             return HttpServerResponse.text(html, {
               contentType: 'text/html',
               headers,
@@ -202,11 +216,13 @@ export function application(catalog, origin, runtime) {
           '/docs/CAMERA-SOURCES.md': 'text/plain',
           '/provenance/scenic-sources.json': 'application/json',
           '/THIRD-PARTY-NOTICES.md': 'text/plain',
+          '/dependency-licenses.md': 'text/plain',
           '/style.css': 'text/css',
           '/garden.svg': 'image/svg+xml',
           '/grounds.svg': 'image/svg+xml',
         }
         if (/^\/worlds\/(birthday|festival|campaign|sports|retail)\.svg$/.test(url.pathname)) staticMap[url.pathname] = 'image/svg+xml'
+        if (/^\/evidence\/(v[12]|recorded)\/[a-z0-9.-]+\.json$/.test(url.pathname)) staticMap[url.pathname] = 'application/json'
         if (staticMap[url.pathname]) {
           const filePath = join(dist, url.pathname.slice(1))
           if (existsSync(filePath)) {
@@ -239,10 +255,11 @@ export function application(catalog, origin, runtime) {
         const sub2 = parts[3] || ''
 
         const principal = catalog.scopes.get(secret)
-        if (!principal)
+        if (!principal || !stationEnabled(principal))
           return json({ error: 'Scoped client grant required' }, 403)
         const requireScope = (event, roles, station) => {
           if (
+            catalog.scopes.get(secret) !== principal ||
             principal.event !== event ||
             !roles.includes(principal.role) ||
             (station &&
@@ -266,7 +283,12 @@ export function application(catalog, origin, runtime) {
           return json({latestReceipt: runtime.getReceipts(principal)[0], stations: clients.filter(item => item.role === 'station').map(item => item.station),
             displays: clients.filter(item => item.role === 'display').length})
         }
-        const activeEvent = runtime.getConfig().profile
+        const activeConfig = runtime.getConfig()
+        const activeEvent = activeConfig.profile
+        const observedConfig = {
+          ...activeConfig,
+          printCapability: runtime.getVirtualIppHandle() ? 'virtual-ipp' : catalog.spool ? 'file-spool' : 'none',
+        }
         const isActiveOperator =
           principal.event === activeEvent && principal.role === 'operator'
         if (
@@ -304,6 +326,10 @@ export function application(catalog, origin, runtime) {
               mode: 'local-companion',
               origin,
               principal,
+              config: principal.event === activeEvent ? observedConfig : {
+                profile: principal.event, printCapability: 'none', qrClaim: true,
+                stationCount: principal.event === 'birthday' ? 1 : 5,
+              },
               ...(principal.event === activeEvent
                 ? { lastPlan: runtime.getLastPlan() }
                 : {}),
@@ -316,7 +342,7 @@ export function application(catalog, origin, runtime) {
             origin,
             browserPort: runtime.browserPort,
             companionPort: runtime.port,
-            config: runtime.getConfig(),
+            config: observedConfig,
             lastPlan: runtime.getLastPlan(),
             lastOutputs: runtime.getLastOutputs(),
             virtualIpp: { ...runtime.getVirtualIppSummary(), jobs: [] },
@@ -339,7 +365,7 @@ export function application(catalog, origin, runtime) {
               ),
               previewUrl: `/api/frame/photo/${ev}/${row.station}/${encodeURIComponent(row.id)}`,
               lastClaim:
-                principal.role === 'display'
+                principal.role === 'display' || !claimEnabled(ev)
                   ? null
                   : runtime.getLatestClaim(ev, row.station, row.id),
               printReceipt:
@@ -371,7 +397,8 @@ export function application(catalog, origin, runtime) {
         }
 
         if (req.method === 'POST' && sub === 'capture') {
-          const body = yield* decodeJsonBody(req, CaptureBodySchema)
+          requireScope(principal.event, ['station'])
+          const body = yield* decodeJsonBody(req, CaptureBodySchema, 10_672_000)
           requireScope(body.event, ['station'], body.station)
           const grantKey = secret
           const seq = body.seq ?? runtime.nextSeq(body.event, body.station)
@@ -386,27 +413,17 @@ export function application(catalog, origin, runtime) {
                 ? catalog.readOriginalBytes(body.event, body.station, photoId)
                     .bytes
                 : syntheticPng(hue, seq)
+          if (body.pngBase64 !== undefined && !isCapturePng(bytes)) throw Error('invalid upload')
           const metadata = originalMetadata(bytes)
-          if (
-            metadata.mime !== 'image/png' ||
-            !metadata.width ||
-            !metadata.height
-          )
-            throw Error('invalid upload')
           const digest = catalog.save(grantKey, body.event, photoId, bytes, body.pngBase64 ? body.captureInput : undefined)
-          const claimToken =
-            runtime.getLatestClaim(body.event, body.station, photoId)?.token ??
-            catalog.claim(grantKey, body.event, photoId)
-          const claimUrl = new URL(
-            `/${body.event}/original/${claimToken}`,
-            origin,
-          ).href
-          const claimObj = {
-            token: claimToken,
-            link: claimUrl,
-            qr: qrDataUrl(claimUrl),
+          let claim = null
+          if (claimEnabled(body.event)) {
+            const token = runtime.getLatestClaim(body.event, body.station, photoId)?.token ??
+              catalog.claim(grantKey, body.event, photoId)
+            const link = new URL(`/${body.event}/original/${token}`, origin).href
+            claim = { token, link, qr: qrDataUrl(link) }
+            runtime.recordClaim(body.event, body.station, photoId, claim)
           }
-          runtime.recordClaim(body.event, body.station, photoId, claimObj)
           runtime.addReceipt(
             `companion.capture · ${body.event}/${body.station}/${photoId} · sha256:${digest.slice(0, 12)}`,
             body.event,
@@ -419,7 +436,7 @@ export function application(catalog, origin, runtime) {
             seq,
             digest,
             ...metadata,
-            claim: claimObj,
+            claim,
             previewUrl: `/api/frame/photo/${body.event}/${body.station}/${encodeURIComponent(photoId)}`,
           })
         }
@@ -435,7 +452,6 @@ export function application(catalog, origin, runtime) {
           if (body.simulateWrongBinding) {
             requireScope(activeEvent, ['operator'])
             const check = yield* runWrongBindingCheck(
-              runtime.root,
               catalog.originalsRoot,
             )
             runtime.addReceipt(
@@ -446,6 +462,7 @@ export function application(catalog, origin, runtime) {
             return json(check, 503)
           }
           const cfg = runtime.getConfig()
+          if (STATIONS.indexOf(body.station) >= cfg.stationCount) throw Error('denied')
           if (cfg.printCapability === 'virtual-ipp') {
             const ipp = runtime.getVirtualIppHandle()
             if (!ipp) {
@@ -495,6 +512,7 @@ export function application(catalog, origin, runtime) {
         }
 
         if (req.method === 'POST' && sub === 'moderate') {
+          requireScope(principal.event, ['operator'])
           const body = yield* decodeJsonBody(req, ModerateBodySchema)
           requireScope(body.event, ['operator'])
           const opKey = secret
@@ -516,6 +534,7 @@ export function application(catalog, origin, runtime) {
         if (req.method === 'POST' && sub === 'claim') {
           const body = yield* decodeJsonBody(req, ClaimCreateBodySchema)
           requireScope(body.event, ['station'], body.station)
+          if (!claimEnabled(body.event)) throw Error('denied')
           const grantKey = secret
           const claimToken = catalog.claim(grantKey, body.event, body.photoId)
           const link = new URL(`/${body.event}/original/${claimToken}`, origin).href
@@ -545,9 +564,9 @@ export function application(catalog, origin, runtime) {
           const body = yield* decodeJsonBody(req, ComposerConfigSchema)
           requireScope(body.profile, ['operator'])
           const cfg = normalizeStackConfig(body)
-          const plan = yield* planStack(runtime.root, cfg, {
+          const plan = yield* lifecycle.withPermit(planStack(runtime.root, cfg, {
             stage: runtime.stage,
-          })
+          }))
           runtime.setLastPlan(plan)
           runtime.addReceipt(
             `alchemy.plan · ${cfg.profile}/${cfg.printCapability} · ${plan.resources.map(r => `${r.id}:${r.action}`).join(', ')}`,
@@ -559,11 +578,12 @@ export function application(catalog, origin, runtime) {
           const body = yield* decodeJsonBody(req, ComposerConfigSchema)
           requireScope(body.profile, ['operator'])
           const cfg = normalizeStackConfig(body)
-          const applied = yield* applyStack(runtime.root, cfg, {
-            stage: runtime.stage,
-          })
-          yield* ensureRetentionSentinel(runtime.root)
-          yield* runtime.rebindAfterApply(cfg, applied)
+          const applied = yield* lifecycle.withPermit(Effect.gen(function* () {
+            const applied = yield* applyStack(runtime.root, cfg, { stage: runtime.stage })
+            yield* ensureRetentionSentinel(runtime.root)
+            yield* runtime.rebindAfterApply(cfg, applied)
+            return applied
+          }).pipe(Effect.uninterruptible))
           runtime.addReceipt(
             `alchemy.apply · ${cfg.profile}/${cfg.printCapability} · ops:[${applied.operations.join(',') || 'noop'}]`,
           )
@@ -576,11 +596,11 @@ export function application(catalog, origin, runtime) {
         }
 
         if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'drift') {
-          const drift = yield* introduceTestDrift(runtime.root)
-          const cfg = runtime.getConfig()
-          const plan = yield* planStack(runtime.root, cfg, {
-            stage: runtime.stage,
-          })
+          const { drift, plan } = yield* lifecycle.withPermit(Effect.gen(function* () {
+            const drift = yield* introduceTestDrift(runtime.root)
+            const plan = yield* planStack(runtime.root, runtime.getConfig(), { stage: runtime.stage })
+            return { drift, plan }
+          }))
           runtime.setLastPlan(plan)
           runtime.addReceipt(
             `alchemy.drift · introduced test-owned drift in ${drift.driftedFile} · plan detected drift=${plan.driftDetected}`,
@@ -589,14 +609,16 @@ export function application(catalog, origin, runtime) {
         }
 
         if (req.method === 'POST' && sub === 'alchemy' && sub2 === 'release') {
-          const cfg = runtime.getConfig()
-          yield* ensureRetentionSentinel(runtime.root)
-          const released = yield* applyStack(runtime.root, cfg, {
-            stage: runtime.stage,
-            enabled: false,
-          })
-          const retention = yield* verifyRetentionSentinel(runtime.root)
-          yield* runtime.rebindAfterRelease(released)
+          const { released, retention } = yield* lifecycle.withPermit(Effect.gen(function* () {
+            yield* ensureRetentionSentinel(runtime.root)
+            const released = yield* applyStack(runtime.root, runtime.getConfig(), {
+              stage: runtime.stage,
+              enabled: false,
+            })
+            const retention = yield* verifyRetentionSentinel(runtime.root)
+            yield* runtime.rebindAfterRelease(released)
+            return { released, retention }
+          }).pipe(Effect.uninterruptible))
           runtime.addReceipt(
             `alchemy.release · ops:[${released.operations.join(',')}] · originals retained=${retention.sentinelRetained}`,
           )
@@ -613,7 +635,6 @@ export function application(catalog, origin, runtime) {
           sub2 === 'wrong-binding'
         ) {
           const check = yield* runWrongBindingCheck(
-            runtime.root,
             catalog.originalsRoot,
           )
           runtime.addReceipt(
@@ -756,6 +777,8 @@ export function application(catalog, origin, runtime) {
         )
       if (!['festival', 'birthday'].includes(event))
         return HttpServerResponse.empty({ status: 404 })
+      const legacyPrincipal = catalog.scopes?.get(secret)
+      if (legacyPrincipal && !stationEnabled(legacyPrincipal)) throw Error('denied')
       if (
         req.method === 'GET' &&
         ['station', 'operator', 'display'].includes(action) &&
@@ -776,6 +799,7 @@ export function application(catalog, origin, runtime) {
       if (req.method === 'POST' && action === 'print')
         return json(catalog.print(secret, event, id))
       if (req.method === 'POST' && action === 'claim') {
+        if (!claimEnabled(event)) throw Error('denied')
         const key = catalog.claim(secret, event, id)
         const link = new URL('/' + event + '/original/' + key, origin).href
         return json({
@@ -784,6 +808,7 @@ export function application(catalog, origin, runtime) {
         })
       }
       if (req.method === 'GET' && action === 'original') {
+        if (!claimEnabled(event)) throw Error('missing')
         const bytes = catalog.retrieve(event, id)
         return HttpServerResponse.uint8Array(bytes, {
           contentType: originalMetadata(bytes).mime,
@@ -820,9 +845,12 @@ export function application(catalog, origin, runtime) {
           'invalid upload': 400,
         }[error?.message] ?? 500
       return HttpServerResponse.text(
-        JSON.stringify({ error: error?.message || 'internal error' }),
+        JSON.stringify({ error: status === 500 ? 'Companion operation failed' : error.message }),
         { status, contentType: 'application/json', headers },
       )
     }
-  })
+  }).pipe(Effect.catchTag('RequestBodyError', error => Effect.succeed(HttpServerResponse.jsonUnsafe(
+    { error: error.status === 413 ? 'Request exceeds the byte limit' : 'Invalid request body' },
+    { status: error.status, headers: { 'cache-control': 'no-store' } },
+  ))))
 }

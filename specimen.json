@@ -18,7 +18,7 @@
     "url": "http://127.0.0.1:41819/",
     "portEnv": "FRAME_PORT",
     "defaultPort": 41819,
-    "access": "Loopback HTTP; rotating event, station and operator grants from the private launcher file"
+    "access": "Loopback HTTP and private grants for event operators, stations and displays; separate expiring guest upload and visitor retrieval capabilities"
   },
   "capabilities": [
     "capture",
@@ -46,7 +46,10 @@
     "festival-approved-publication",
     "browser-ticket-guest-contribution",
     "approved-festival-overlay-download",
-    "synthetic-festival-merchandise-receipt"
+    "synthetic-festival-merchandise-receipt",
+    "bounded-birthday-invitation-uploads",
+    "runtime-station-and-claim-retirement",
+    "offline-companion-credential-isolation"
   ],
   "scaling": {
     "volume": "station grants A-E within shared topology (0 workflow diff lines)",

@@ -255,6 +255,7 @@ export const Model = Schema.Struct({
   scalingDimension: ScalingDimension,
   companionDelivery: Schema.Boolean,
   companionRoute: Schema.Boolean,
+  companionAvailable: Schema.Boolean,
   previewStation: Schema.Option(StationLiteral),
   presence: Schema.Option(Schema.Struct({ stations: Schema.Array(Schema.String), displays: Schema.Number })),
   campaignCounts: Schema.Option(Schema.Array(Schema.Struct({ tenant: Schema.String, saved: Schema.Number, approved: Schema.Number, exampleSeq: Schema.Number }))),

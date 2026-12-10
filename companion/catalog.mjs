@@ -16,6 +16,7 @@ import {
   DamagedOriginalError,
   InvalidUploadError,
   ResourceMissingError,
+  UploadQuotaError,
   WrongBindingError,
 } from './errors.mjs'
 
@@ -76,7 +77,7 @@ export class Catalog {
     return grant
   }
 
-  save(secret, event, id, bytes, captureInput) {
+  save(secret, event, id, bytes, captureInput, quota) {
     const { station } = this.authorize(secret, event, 'station')
     if (
       !/^[a-zA-Z0-9_-]{1,80}$/.test(id) ||
@@ -96,6 +97,12 @@ export class Catalog {
         .get(event, station, id)
       if (previous && previous.digest !== digest)
         throw new CaptureConflictError({ event, station, photoId: id })
+      if (!previous && quota) {
+        const { count } = this.db.prepare(
+          'SELECT count(*) AS count FROM photos WHERE event=? AND station=? AND id GLOB ?',
+        ).get(event, station, quota.prefix + '*')
+        if (count >= quota.limit) throw new UploadQuotaError()
+      }
       const temporary = join(this.originals, token())
       writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 })
       try {
@@ -196,6 +203,10 @@ export class Catalog {
     this.db
       .prepare('DELETE FROM claims WHERE event=? AND secret=?')
       .run(event, hash(value))
+  }
+
+  clearClaims(event) {
+    this.db.prepare('DELETE FROM claims WHERE event=?').run(event)
   }
 
   moderate(secret, event, station, id, approved) {

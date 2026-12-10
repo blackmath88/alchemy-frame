@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 
 const scratch = await mkdtemp(join(tmpdir(), 'frame-party-browser-'))
-const evidence = 'docs/evidence/birthday-party'
+const evidence = process.env.FRAME_PROOF_DIR || await mkdtemp(join(tmpdir(), 'frame-party-evidence-'))
 await mkdir(evidence, { recursive: true })
 const listener = createServer()
 let port

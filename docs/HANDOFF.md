@@ -1,3 +1,33 @@
+# FRAME V2 handoff
+
+The collection opens into The Birthday, Lakeside Festival and the Cola Coca simulation. The standalone artifact and the loopback companion share the Foldkit product. The independent native Alchemy resource lifecycle and the comparable Manual Effect experiment remain available from the product’s architecture view.
+
+## Issue #1 closeout
+
+| Scope | Disposition |
+| --- | --- |
+| Three worlds and P0 product shell | Implemented. Desktop and mobile browser acceptance covers world entry, keyboard navigation, standalone routes, viewport fullscreen fallback and the workflow inspector. The Lab integration is verified separately against its pinned artifact. |
+| P0 festival grounds, monitor wall and stage | Implemented. Five scoped browser clients take and retrieve originals. The replay wall releases decoders on navigation, offscreen and in reduced motion. The stage reads approved photos separately from presence and replay. |
+| P1 Birthday party | Implemented for browser-local and loopback use. Recipes, explicit planning, bounded guest intake, approved photo wall, original/derivative choice and recurring albums work. Independent host, guest and display contexts exercise approval, withdrawal and restart. Recurring albums keep distinct scopes. The account study is separate from album authority. |
+| P1 phone reachability and family accounts | Partial. The invitation and mobile capture view work with independent Chromium clients on the loopback service. External devices need a reachable private secure origin. Shared accounts require a production trust and recovery model. |
+| Alchemy comparison | Implemented. Native workspace, catalog and spool outputs are consumed by the runtime. The same workload compares station volume, substitution, structural capability, lifecycle and authority. Client-only decorations produce a new derivative with an empty resource plan. |
+| P2 festival extras | Implemented locally. Website and mobile approved feeds, export, overlay and synthetic shirt receipt. The static guest-ticket exercise and second festival use isolated browser data. |
+| P2 AV and physical resources | Bounded research. Bitfocus covers one generated read against a pinned router, OBS covers a recorded WebSocket protocol fixture, and a native provider reconciles an owned display descriptor. Real OBS operation, venue networking, mounts, printers, commerce and regional infrastructure are future work. |
+| Superseded directions | The collection replaces the early default booth route. Cola Coca runs as a local simulation. The current owner authorization replaces the earlier merge hold for FRAME PR #2. |
+
+## Closeout changes
+
+- The static build ignores companion credentials, including injected URL fragments and same-origin stored grants. Real companion pages and the local Vite entry explicitly opt in.
+- Birthday verifies bounded PNG scanlines, quota and rate, and preserves exact originals. The companion disables retired station scopes on its selected profile and retires persisted retrieval claims when QR capability is disabled. Restoring QR issues fresh claims. The photos remain.
+- The connected composer reads observed capabilities and preserves its principal through apply. Native plan reports distinguish configuration changes from registration drift, apply and release run serially in the service, and a no-op keeps an existing IPP listener. The missing-binding probe leaves the photo catalog untouched.
+- Replaced stale release-era descriptions, documented the independent install paths and restored browser selectors whose wording had drifted. Reproduction scripts write fresh proof to temporary directories. Provenance, prior receipts and scoped research scripts were retained. The tree has no tracked installations, builds or runtime stores.
+
+See [Reproduction](INTEGRATION.md) for commands, [Stack audit](STACK-AUDIT.md) for source references and [Publication review](PUBLICATION.md) for the owner’s licence decision.
+
+## Earlier handoff entries
+
+The entries below document their original revisions and verification runs.
+
 # FRAME extraction handoff — 7 December 2026
 
 Implemented as a deliberately selected standalone tree; not committed or published. The original source checkout was read only and remains clean.

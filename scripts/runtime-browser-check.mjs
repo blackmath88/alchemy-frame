@@ -168,6 +168,11 @@ try {
   assert.ok(visitorLink, 'Private launcher includes role-free visitor retrieval')
   const visitor = await launchPage(visitorLink.href)
   const e = await launchPage(links.find(url => url.searchParams.get('station') === 'E').href)
+  const otherStations = []
+  for (const station of ['C', 'D']) {
+    const url = links.find(url => url.searchParams.get('station') === station)
+    otherStations.push([station, await launchPage(url.href)])
+  }
   const media = await visitor.request.get(origin + '/scenery/gate.mp4', {headers:{range:'bytes=0-31'}})
   assert.equal(media.status(),206)
   assert.equal((await media.body()).length,32)
@@ -194,9 +199,9 @@ try {
     )
   const state = page => call(page, '/api/frame/state?event=festival')
   const wall = op.locator('.festival-control')
-  await wall.getByText(/1 stage displays? checked in/).waitFor({timeout:15000})
-  for (const id of ['A','B']) {
-    await wall.locator('article').filter({has:op.getByRole('link',{name:'Open station '+id,exact:true})}).getByText(/1 connected/).waitFor({timeout:15000})
+  await wall.getByText('1 display client checked in', {exact:true}).waitFor({timeout:15000})
+  for (const id of ['A','B','C','D','E']) {
+    await wall.locator('article').filter({has:op.getByRole('link',{name:'Open station '+id,exact:true})}).getByText(/1 checked in/).waitFor({timeout:15000})
   }
   const draftA = await capture(a)
   await a.getByRole('button', { name: 'Save', exact: true }).click()
@@ -243,6 +248,15 @@ try {
     await download(b),
     Buffer.from(draftB.split(',')[1], 'base64'),
   )
+  for (const [station, page] of otherStations) {
+    assert.deepEqual((await state(page)).body.photos, [])
+    const draft = await capture(page)
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    assert.deepEqual(await download(page), Buffer.from(draft.split(',')[1], 'base64'))
+    const [saved] = (await state(page)).body.photos
+    assert.equal(saved.station, station)
+    assert.equal((await call(a, saved.previewUrl)).status, 403)
+  }
   await stop()
   links = await start()
   assert.equal((await state(op)).status, 403)
@@ -250,7 +264,7 @@ try {
     links.find(url => url.searchParams.get('view') === 'operator').href,
   )
   const restoredRows = (await state(newOp)).body.photos
-  assert.equal(restoredRows.length, 3)
+  assert.deepEqual(restoredRows.map(photo => photo.station), ['A', 'B', 'C', 'D', 'E'])
   assert.equal(restoredRows.find(photo => photo.id === row.id && photo.station === row.station)?.captureInput, 'local-replay')
   const restored = await visitor.request.get(claim)
   assert.equal(restored.headers()['content-type'].split(';')[0], 'image/png')
@@ -276,7 +290,7 @@ try {
     Buffer.from(shown.split(',')[1], 'base64'),
   )
   console.log(
-    'Passed browser camera 157×93, quota retry, retake, reload, claim and downloads; three station contexts including artist E, operator, display, visitor, grant rotation and SQLite restart.',
+    'Passed browser camera 157×93, quota retry, retake, reload, claim and downloads; five scoped station clients, operator, display, visitor, grant rotation and SQLite restart.',
   )
 } finally {
   await browser.close()

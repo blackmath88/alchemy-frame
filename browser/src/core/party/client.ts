@@ -47,7 +47,7 @@ function localEvents() {
 
 export function makePartyClient(role: 'setup' | 'join' | 'wall', event: string, connected: boolean) {
   const key = 'frame.birthday.link/' + role + '/' + event
-  if (role !== 'setup') {
+  if (connected && role !== 'setup') {
     const invite = new URLSearchParams(location.hash.slice(1)).get('invite')
     if (invite) {
       sessionStorage.setItem(key, invite)
@@ -59,6 +59,7 @@ export function makePartyClient(role: 'setup' | 'join' | 'wall', event: string, 
       ? companionHeaders()
       : { authorization: 'Bearer ' + (sessionStorage.getItem(key) ?? '') }
   async function request(path: string, init: RequestInit = {}) {
+    if (!connected) throw Error('Open this link from the local FRAME companion.')
     const response = await fetch('/api/frame/parties' + path, {
       ...init,
       headers: { ...headers(), ...init.headers },

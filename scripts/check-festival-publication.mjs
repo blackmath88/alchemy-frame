@@ -16,7 +16,7 @@ import { join, resolve, extname } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 
-const evidence = 'docs/evidence/festival-publication'
+const evidence = process.env.FRAME_PROOF_DIR || await mkdtemp(join(tmpdir(), 'frame-festival-evidence-'))
 await mkdir(evidence, { recursive: true })
 const root = await mkdtemp(join(tmpdir(), 'frame-publication-'))
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -282,6 +282,7 @@ try {
     .getByText('Waiting for the first approved photograph.')
     .waitFor()
   await offline.goto(staticUrl + '/?mode=festival&view=overview')
+  await offline.getByRole('button', { name: 'Process for review' }).nth(1).waitFor()
   assert.equal(
     await offline.getByRole('button', { name: 'Process for review' }).count(),
     2,

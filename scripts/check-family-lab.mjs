@@ -1,13 +1,14 @@
 // Run against the assembled Lab so nested assets and returns are exercised too.
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, mkdtemp } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const base = new URL(process.env.FRAME_LAB_URL || 'http://127.0.0.1:43334/')
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'Use a local Lab build')
-const directory = process.env.FRAME_PROOF_DIR || 'docs/evidence/birthday-to-festival'
+const directory = process.env.FRAME_PROOF_DIR || await mkdtemp(join(tmpdir(), 'frame-lab-evidence-'))
 const browser = await chromium.launch({channel: 'chrome'})
 const sha = src => createHash('sha256').update(Buffer.from(src.split(',')[1], 'base64')).digest('hex')
 const measured = []

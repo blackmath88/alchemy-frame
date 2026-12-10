@@ -10,7 +10,7 @@ import {
   update,
   view,
 } from './main.ts'
-import { acceptClientLink } from './client.ts'
+import { acceptClientLink, companionAvailable } from './client.ts'
 import { stopWebcam } from './webcam.ts'
 import { runParty } from '../core/party/app.ts'
 import { publicationRoute, runPublication } from './festival/surface.ts'
@@ -28,7 +28,7 @@ addEventListener('keydown', event => {
   if (event.key === 'Escape') document.getElementById('booth-display')?.classList.remove('expanded-display')
 })
 
-const initialOptions = {...parseInitialRoute(location.search), labHost: /^\/frame\/(index\.html)?$/.test(location.pathname)}
+const initialOptions = {...parseInitialRoute(location.search, companionAvailable()), labHost: /^\/frame\/(index\.html)?$/.test(location.pathname)}
 // Keep same-event navigation in its Foldkit application. Native links still
 // support open-in-new-tab, bookmarks and independent station launches.
 function notifyRoute() { window.dispatchEvent(new Event('frame-event-route')) }
@@ -72,7 +72,7 @@ else Runtime.run(
     Model,
     init: () => {
       const initialized = initFor(initialOptions)()
-      return !initialOptions.companionDelivery && new URLSearchParams(location.search).get('host') === 'companion'
+      return !initialOptions.companionDelivery && initialOptions.companionRoute
         ? update(initialized.model, Message.ClickedConnectCompanion())
         : initialized
     },

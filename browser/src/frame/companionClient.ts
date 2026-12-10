@@ -4,10 +4,13 @@
 import { Option, Schema } from 'effect'
 import { companionHeaders, sha256Hex } from './client.ts'
 import {
+  Chapter,
   ClientPrincipal,
   type CapturedSourceKind,
   DEFAULT_FIVE_AXIS_ROWS,
   PrintCapability,
+  StorageBackend,
+  initialComposerFor,
   type AlbumSnapshot,
   type ComposerConfig,
   type FiveAxisRow,
@@ -162,6 +165,13 @@ async function readPrivateAlbum(event: 'birthday' | 'festival') {
   return state
 }
 
+const CompanionConfig = Schema.Struct({
+  profile: Schema.Literals(['birthday', 'festival']),
+  printCapability: Schema.Literals(['none', 'file-spool', 'virtual-ipp']),
+  qrClaim: Schema.Boolean,
+  stationCount: Schema.Int,
+})
+
 export async function connectCompanion(
   event: 'birthday' | 'festival',
 ): Promise<{
@@ -172,9 +182,16 @@ export async function connectCompanion(
   virtualIppActive: boolean
   virtualIppPort: Option.Option<number>
   comparisonRows: ReadonlyArray<FiveAxisRow>
+  composer: ComposerConfig
 }> {
   const status = await fetchJson('/api/frame/status')
   const state = await readPrivateAlbum(event)
+  const config = Schema.decodeUnknownSync(CompanionConfig)(status.config)
+  const printCapabilities = {
+    none: PrintCapability.None(),
+    'file-spool': PrintCapability.FileSpool(),
+    'virtual-ipp': PrintCapability.VirtualIpp(),
+  }
   const plan = mapCompanionPlan(status.lastPlan, {
     sentinelRetained: Boolean(status.retention?.sentinelRetained),
     outputs: status.lastOutputs,
@@ -192,6 +209,13 @@ export async function connectCompanion(
     virtualIppActive,
     virtualIppPort,
     comparisonRows: DEFAULT_FIVE_AXIS_ROWS,
+    composer: {
+      ...initialComposerFor(config.profile === 'birthday' ? Chapter.Birthday() : Chapter.Festival(), true),
+      storageBackend: StorageBackend.LocalFilesystem(),
+      printCapability: printCapabilities[config.printCapability],
+      qrClaimEnabled: config.qrClaim,
+      stationCount: config.stationCount,
+    },
   }
 }
 

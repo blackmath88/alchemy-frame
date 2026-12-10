@@ -20,7 +20,7 @@ function sanitizeOutputPath(root, value) {
     .replace(/ipp-spool-[0-9a-f-]+$/i, 'ipp-spool-<instance>')
 }
 
-function summarizePlan(plan, config) {
+function summarizePlan(plan, config, root) {
   const described = Plan.describePlan(plan)
   const resources = described.resources.map(row => ({
     id: row.logicalId,
@@ -40,15 +40,17 @@ function summarizePlan(plan, config) {
   if (ids.has('virtual-ipp') && ids.has('workspace')) {
     edges.push(['virtual-ipp', 'workspace'])
   }
+  const workspace = plan.resources.workspace
+  const registration = join(root, 'event', 'profile.json')
+  const driftDetected = workspace?.action === 'update' && Boolean(workspace.state?.props) &&
+    (!existsSync(registration) || readFileSync(registration, 'utf8') !== JSON.stringify(workspace.state.props))
   return {
     source: 'native-alchemy-plan',
     config,
     resources,
     edges,
     hasChanges: resources.some(r => r.action !== 'noop'),
-    driftDetected: resources.some(
-      r => r.id === 'workspace' && r.action === 'update',
-    ),
+    driftDetected,
     provenance: 'alchemy/Plan.make + Plan.describePlan (preview only, not applied)',
   }
 }
@@ -61,7 +63,7 @@ export function planStack(root, configInput, { stage = 'companion', enabled = tr
     compiled =>
       Effect.gen(function* () {
         const plan = yield* Plan.make(compiled)
-        return summarizePlan(plan, config)
+        return summarizePlan(plan, config, root)
       }),
     { stage },
   )
@@ -76,7 +78,7 @@ export function applyStack(root, configInput, { stage = 'companion', enabled = t
     compiled =>
       Effect.gen(function* () {
         const plan = yield* Plan.make(compiled)
-        const summary = summarizePlan(plan, config)
+        const summary = summarizePlan(plan, config, root)
         const outputs = yield* Apply.apply(plan)
         return {
           plan: {
@@ -144,35 +146,28 @@ export function verifyRetentionSentinel(root) {
   })
 }
 
-export function runWrongBindingCheck(root, directory) {
+export function runWrongBindingCheck(directory) {
   return Effect.sync(() => {
     const scopes = new Map([
       ['wrong-binding-check', { event: 'festival', station: 'E', role: 'station' }],
     ])
     const app = new Catalog(directory, { scopes, spool: undefined })
     try {
-      const digest = app.save(
-        'wrong-binding-check',
-        'festival',
-        'wrong-binding-probe',
-        Buffer.from([0, 1, 2, 255]),
-      )
       try {
         app.print('wrong-binding-check', 'festival', 'wrong-binding-probe')
         return {
           operation: 'enqueue',
           outcome: 'unexpected-success',
           error: null,
-          digest,
           runtimeBindings: { print: 'unbound' },
           provenance: 'negative control failed to refuse unbound spool',
         }
       } catch (err) {
+        if (err?._tag !== 'WrongBindingError') throw err
         return {
           operation: 'enqueue',
           outcome: 'denied',
           error: err.message,
-          digest,
           runtimeBindings: { print: 'unbound' },
           provenance:
             'Catalog.print refused missing spool binding against live workspace directory',

@@ -18,10 +18,10 @@ export class PhotoWall extends Context.Service()('frame/party/PhotoWall') {}
 export function partyLayer(catalog, event, recipe) {
   const guest = recipe.guestCameras
     ? Layer.succeed(Contributions, {
-        save: (id, bytes) =>
+        save: (id, bytes, input, quota) =>
           Effect.sync(() =>
             withCatalogRole(catalog, event, 'station', key =>
-              catalog.save(key, event, id, bytes, 'webcam'),
+              catalog.save(key, event, id, bytes, input, quota),
             ),
           ),
       })

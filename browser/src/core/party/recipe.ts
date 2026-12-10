@@ -69,6 +69,8 @@ export function partyFailureSchema(S: typeof Schema) {
       'Disabled',
       'HostRequired',
       'InvalidPhoto',
+      'UploadRate',
+      'UploadQuota',
       'UnknownEvent',
       'InvalidName',
       'UnknownRoute',

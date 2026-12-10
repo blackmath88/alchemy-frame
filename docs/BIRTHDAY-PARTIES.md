@@ -38,7 +38,7 @@ All party endpoints use `/api/frame/parties`. In this table, `:event` and `:id` 
 | `GET /:event/photos/:id`, `PUT /:event/photos/:id` | Birthday operator. Read exact bytes or set `{approved}`. |
 | `GET /:event/wall`, `GET /:event/wall/:id` | Valid event display. Read the approved-only feed or an approved PNG. |
 
-Each upload is limited to 8,000,000 streamed bytes, with a 32-megapixel dimension ceiling. Admission is checked again after the body arrives. Typed JSON refusals include `WrongGrant`, `Revoked`, `Expired`, `TooLarge`, `InvalidPhoto`, `Conflict` and `PhotoUnavailable`. The original five-minute individual retrieval claim remains a distinct permission. A guest invitation provides neither photo retrieval nor album enumeration, event management or publication.
+Each upload is limited to 8,000,000 streamed bytes and 32 megapixels. The companion validates the compressed scanlines of canvas PNGs and checks the grant again after the body arrives. Each invitation allows 24 upload attempts per minute and 200 distinct photos. Retrying an existing photo with the same bytes does not consume another photo slot. The rate and photo count survive restart. Typed JSON refusals include `WrongGrant`, `Revoked`, `Expired`, `TooLarge`, `InvalidPhoto`, `UploadRate`, `UploadQuota`, `Conflict` and `PhotoUnavailable`. The original five-minute individual retrieval claim remains a distinct permission. A guest invitation provides neither photo retrieval nor album enumeration, event management or publication.
 
 ## Optional account study
 

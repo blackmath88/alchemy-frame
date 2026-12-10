@@ -71,6 +71,9 @@ test('party invitation expiry, revocation, event isolation, bounded uploads and 
     await refusal(call('PUT', '/birthday/recipe', guest.secret, { recipe }), 403, 'HostRequired')
     await refusal(put(guest.secret, Buffer.alloc(8_000_001)), 413, 'TooLarge')
     await refusal(put(guest.secret, Buffer.from('invalid')), 400, 'InvalidPhoto')
+    const corrupted = Buffer.from(bytes)
+    corrupted[corrupted.length - 1] ^= 1
+    await refusal(put(guest.secret, corrupted), 400, 'InvalidPhoto')
     assert.equal((await put(guest.secret)).status, 200)
     const { id: photo } = await (await put(guest.secret)).json()
     await refusal(put(guest.secret, syntheticPng(15, 2)), 409, 'Conflict')
@@ -104,6 +107,21 @@ test('party invitation expiry, revocation, event isolation, bounded uploads and 
     await call('PUT', '/birthday/recipe', 'host', { recipe: { ...recipe, guestCameras: false } })
     await call('PUT', '/birthday/recipe', 'host', { recipe })
     await refusal(put(current.secret), 410, 'Revoked')
+
+    const limited = await link('join')
+    const upload = id => call('PUT', '/birthday/contributions/' + id, limited.secret, bytes)
+    const first = randomUUID()
+    assert.equal((await upload(first)).status, 200)
+    for (let count = 1; count < 24; count++) assert.equal((await upload(first)).status, 200)
+    await refusal(upload(first), 429, 'UploadRate')
+    restart()
+    await refusal(upload(first), 429, 'UploadRate')
+    for (let count = 1; count < 200; count++) {
+      if (count % 20 === 1) clock += 60_000
+      assert.equal((await upload(randomUUID())).status, 200)
+    }
+    await refusal(upload(randomUUID()), 429, 'UploadQuota')
+    assert.equal((await upload(first)).status, 200)
   } finally {
     catalog.db.close()
     rmSync(root, { recursive: true, force: true })

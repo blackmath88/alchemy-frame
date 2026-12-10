@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { toWebHandler } from 'effect/http/HttpEffect'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -215,6 +215,7 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
     assert.equal(planIpp.status, 200)
     assert.equal(planIpp.data.plan.source, 'native-alchemy-plan')
     assert.equal(planIpp.data.plan.hasChanges, true)
+    assert.equal(planIpp.data.plan.driftDetected, false)
     assert.equal(runtime.getVirtualIppSummary().active, false)
 
     // 5. Apply virtual-ipp and execute live RFC 8010 Print-Job
@@ -267,6 +268,7 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
     assert.equal(wb.status, 200)
     assert.equal(wb.data.wrongBinding.outcome, 'denied')
     assert.equal(wb.data.wrongBinding.error, 'wrong-binding')
+    assert.deepEqual(catalog.listPhotos('festival').map(photo => photo.id), [cap.data.photoId])
 
     // 8. Preview-only USB/NAS contract fixtures
     const usbOk = await api('/api/frame/volume-contract', 'POST', {
@@ -299,8 +301,33 @@ test('V2 /api/frame/* operator API drives capture, QR retrieval, Alchemy plan/ap
       }),
     )
     assert.equal(foreign.status, 403)
+
+    const reduced = {
+      profile: 'festival', printCapability: 'none', stationCount: 2, qrClaim: false,
+    }
+    assert.equal((await api('/api/frame/alchemy/plan', 'POST', reduced)).status, 200)
+    assert.equal((await handler(new Request(cap.data.claim.link))).status, 200)
+    assert.equal((await api('/api/frame/alchemy/apply', 'POST', reduced)).status, 200)
+    assert.equal((await handler(new Request(cap.data.claim.link))).status, 404)
+    const a = rotated.data.grant
+    assert.equal((await read('/api/frame/state?event=festival', 'k-festival-station-E')).status, 403)
+    const newCapture = await api('/api/frame/capture', 'POST', { event: 'festival', station: 'A' }, a)
+    assert.equal(newCapture.status, 200)
+    assert.equal(newCapture.data.claim, null)
+    const target = { event: 'festival', station: 'A', photoId: newCapture.data.photoId }
+    assert.equal((await api('/api/frame/claim', 'POST', target, a)).status, 403)
+    assert.equal((await handler(new Request(origin + '/festival/claim/' + target.photoId, {
+      method: 'POST', headers: { authorization: 'Bearer ' + a },
+    }))).status, 403)
+    assert.equal((await api('/api/frame/alchemy/apply', 'POST', { ...reduced, qrClaim: true })).status, 200)
+    assert.equal((await handler(new Request(cap.data.claim.link))).status, 404)
+    assert.deepEqual(catalog.readOriginalBytes('festival', 'E', cap.data.photoId).bytes, pngBytes)
+    assert.equal((await api('/api/frame/capture', 'POST', {
+      ...target, pngBase64: pngBytes.subarray(0, 33).toString('base64'),
+    }, a)).status, 400)
   } finally {
     await Effect.runPromise(runtime.close())
     catalog.db.close()
+    rmSync(root, { recursive: true, force: true })
   }
 })

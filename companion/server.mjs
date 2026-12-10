@@ -61,6 +61,7 @@ export function createCompanionRuntime({
 
   const ensureIpp = spoolDir =>
     Effect.gen(function* () {
+      if (ippHandle?.spoolDir === spoolDir) return
       yield* closeIpp
       if (!spoolDir) return
       const scope = yield* Scope.make()
@@ -167,6 +168,7 @@ export function createCompanionRuntime({
     }),
     rebindAfterApply: (cfg, applied) =>
       Effect.gen(function* () {
+        if (!cfg.qrClaim) catalog.clearClaims(cfg.profile)
         activeConfig = cfg
         lastPlan = applied.plan
         lastOutputs = applied.sanitizedOutputs

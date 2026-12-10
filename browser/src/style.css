@@ -1206,10 +1206,9 @@ button:disabled {
 .world-poster {display:flex;flex-direction:column;color:var(--world-text);background:var(--world);text-decoration:none}
 .world-poster:hover {color:var(--world-text)}
 .world-poster .world-art {aspect-ratio:10/7;height:auto}
-.poster-copy {padding:clamp(14px,1.7vw,26px);display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-items:baseline;flex:1}
-.poster-index {font-weight:bold;font-variant-numeric:tabular-nums}
+.poster-copy {padding:clamp(14px,1.7vw,26px);display:grid;gap:9px;align-items:baseline;flex:1}
 .poster-copy h2 {font-size:clamp(1.5rem,2.45vw,2.8rem);letter-spacing:-.06em;line-height:1;margin:0}
-.poster-copy p,.poster-launch {grid-column:2;margin:0;line-height:1.35}
+.poster-copy p,.poster-launch {margin:0;line-height:1.35}
 .poster-launch {grid-column:1/-1;align-self:end;display:flex;justify-content:space-between;border-top:1px solid currentColor;margin-top:18px;padding-top:12px;font-weight:bold}
 .booth-layout {display:grid;grid-template-columns:minmax(230px,.69fr) minmax(0,1.31fr);gap:clamp(18px,3vw,52px);align-items:start;padding-top:24px}
 .booth-instrument {min-width:0}
@@ -1264,7 +1263,7 @@ button:disabled {
  .world-poster {display:grid;grid-template-columns:40% 60%}
  .world-poster .world-art {height:100%;aspect-ratio:auto}
  .poster-copy {display:block}
- .poster-index {font-size:.8rem}.poster-copy h2 {margin:5px 0}
+ .poster-copy h2 {margin:5px 0}
  .poster-launch {margin-top:12px;font-size:.85rem}
  .booth-layout {grid-template-columns:1fr;gap:16px;padding-top:12px}
  .booth-layout .world-bill {display:grid;grid-template-columns:30% minmax(0,1fr)}

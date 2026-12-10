@@ -60,12 +60,13 @@ test('Native Alchemy Plan.make previews without applying, Apply.apply reconciles
     ),
   )
   assert.equal(festApply.outputs.printCapability, 'file-spool')
+  assert.equal(festApply.plan.driftDetected, false)
   assert.ok(festApply.outputs.spool)
   assert.equal(existsSync(festApply.outputs.spool), true)
 
   // 5. Missing spool binding negative control
   const wrongBinding = await Effect.runPromise(
-    runWrongBindingCheck(root, festApply.outputs.directory),
+    runWrongBindingCheck(festApply.outputs.directory),
   )
   assert.equal(wrongBinding.outcome, 'denied')
   assert.equal(wrongBinding.error, 'wrong-binding')

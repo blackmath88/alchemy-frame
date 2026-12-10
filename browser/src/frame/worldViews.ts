@@ -14,7 +14,7 @@ export const art = (world: World, h: H, variant: string = world) =>
 function mast(h: H) {
   return h.header([h.Class('world-mast')], [
     h.a([h.Class('frame-home'), h.Href('?'), h.AriaLabel('FRAME home')], ['FRAME']),
-    h.span([], ['Photo booth collection']),
+    h.span([], ['Infrastructure for experiences']),
   ])
 }
 
@@ -23,14 +23,13 @@ export function landing(h: H): Html {
     mast(h),
     h.div([h.Class('collection-intro')], [
       h.h1([], ['One application.', h.br([]), 'Three worlds.']),
-      h.p([], ['One typed photo workflow, three ways to run it. Explore how Effect services and Alchemy resources change from a garden party to a festival and a global campaign.']),
+      h.p([], ['Take a photo at a garden party, run a festival booth, or explore a fictional global campaign. All three use the same photo workflow.']),
     ]),
     h.nav([h.Class('world-posters'), h.AriaLabel('Explore the three worlds')],
-      (['birthday','festival','campaign'] as const).map((world, index) =>
+      (['birthday','festival','campaign'] as const).map(world =>
         h.keyed('a')(world, [h.Class('world-poster ' + world), h.Href(worldUrl(world,world === 'festival' ? 'overview' : 'booth'))], [
           art(world, h),
           h.div([h.Class('poster-copy')], [
-            h.span([h.Class('poster-index')], [String(index + 1).padStart(2, '0')]),
             h.h2([], [worlds[world].title]),
             h.p([], [worlds[world].description]),
             h.span([h.Class('poster-launch')], [world === 'campaign' ? 'Open local simulation' : world === 'festival' ? 'Open festival' : 'Open booth', h.span([h.AriaHidden(true)], ['↗'])]),

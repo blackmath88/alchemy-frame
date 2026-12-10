@@ -238,7 +238,7 @@ export function festivalWorkspace(model:Model,h:H,map:Html) {
   const artists = model.album.photos.filter(p => p.station === 'E')
   const printCount = model.album.photos.filter(p => Option.isSome(p.maybePrintReceipt)).length
   const stage = h.div([h.Class('stage-output')], [
-      h.div([], [h.h2([], ['Stage output']), h.p([], [approved.length ? approved.length + ' approved for display' : 'Waiting for an approved photograph']), h.p([], [presence ? presence.displays + ' display clients checked in' : 'Checking display presence']), h.a([h.Href(eventUrl(model,'stage'))], ['Open stage display →'])]),
+      h.div([], [h.h2([], ['Stage output']), h.p([], [approved.length ? approved.length + ' approved for display' : 'Waiting for an approved photograph']), h.p([], [presence ? `${presence.displays} display ${presence.displays === 1 ? 'client' : 'clients'} checked in` : 'Checking display presence']), h.a([h.Href(eventUrl(model,'stage'))], ['Open stage display →'])]),
       approved.length ? h.img([h.Src(approved[approved.length - 1]!.imageDataUrl),h.Alt('Approved stage photograph')]) : h.empty,
     ])
   return h.section([h.Class('festival-control')], [

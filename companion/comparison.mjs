@@ -253,7 +253,6 @@ export function runFiveAxisComparison() {
 
       // --- AXIS 5: AUTHORITY (unauthorized scope, cross-event, expiry/revoke, wrong-binding) ---
       const wrongBinding = yield* runWrongBindingCheck(
-        nativeRoot,
         repairApply.outputs.directory,
       )
       assert.equal(wrongBinding.outcome, 'denied')

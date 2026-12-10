@@ -405,6 +405,7 @@ export const ConnectLocalCompanion = Command.define('ConnectLocalCompanion', {
         const connected = await connectCompanion(event)
         return Message.SucceededConnectCompanion({
           principal: connected.principal,
+          composer: connected.composer,
           origin: connected.origin,
           album: connected.album,
           plan: connected.plan,

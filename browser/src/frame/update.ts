@@ -57,6 +57,7 @@ export interface InitialRouteOptions {
   readonly kiosk?: boolean
   readonly companionDelivery?: boolean
   readonly companionRoute?: boolean
+  readonly companionAvailable?: boolean
   readonly surface?: Model['surface']
   readonly chapter: Chapter
   readonly workspaceMode: WorkspaceMode
@@ -67,7 +68,7 @@ export interface InitialRouteOptions {
   readonly initialTicket: string
 }
 
-export function parseInitialRoute(search: string): InitialRouteOptions {
+export function parseInitialRoute(search: string, companionAvailable = true): InitialRouteOptions {
   const params = new URLSearchParams(search)
   const modeParam = params.get('mode') || 'birthday'
   const chapter =
@@ -117,8 +118,9 @@ export function parseInitialRoute(search: string): InitialRouteOptions {
     applicationOnly: params.get('shell') === 'application',
     festivalPerspective: params.get('perspective') === 'wall' ? 'wall' : 'grounds',
     kiosk: viewParam === 'kiosk' || params.get('kiosk') === '1',
-    companionDelivery: surface === 'claim' && params.get('delivery') === 'companion',
-    companionRoute: params.get('host') === 'companion',
+    companionAvailable,
+    companionDelivery: companionAvailable && surface === 'claim' && params.get('delivery') === 'companion',
+    companionRoute: companionAvailable && params.get('host') === 'companion',
     chapter,
     workspaceMode,
     sessionScope,
@@ -145,6 +147,7 @@ export function createInitialModel(options: InitialRouteOptions): Model {
     kiosk: options.kiosk ?? false,
     companionDelivery: options.companionDelivery ?? false,
     companionRoute: options.companionRoute ?? false,
+    companionAvailable: options.companionAvailable ?? true,
     previewStation: Option.none(),
     campaignCounts: Option.none(),
     presence: Option.none(),
@@ -275,7 +278,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
     }),
     LostPresence: () => ({model: {...model, presence: Option.none()}}),
     NavigatedEvent: ({search}) => {
-      const route = parseInitialRoute(search)
+      const route = parseInitialRoute(search, model.companionAvailable)
       if (route.sessionScope !== model.sessionScope || !route.surface) return {model}
       const principal = model.companion._tag === 'Connected' ? model.companion.principal : undefined
       const surface = principal?.role === 'station' ? 'product' : principal?.role === 'display' ? 'stage' : route.surface
@@ -1366,7 +1369,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
           CompanionConnection.match(current, {
             Connected: c =>
               CompanionConnection.Connected({
-                origin: c.origin,
+                ...c,
                 virtualIppActive,
                 virtualIppPort,
               }),
@@ -1542,7 +1545,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       }),
     }),
 
-    ClickedConnectCompanion: () => model.sessionScope.startsWith('cola-coca/') ? { model } : ({
+    ClickedConnectCompanion: () => !model.companionAvailable || model.sessionScope.startsWith('cola-coca/') ? { model } : ({
       model: modifyFields(model, {
         companion: () => CompanionConnection.Connecting(),
         status: () =>
@@ -1556,6 +1559,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
 
     SucceededConnectCompanion: ({
       principal,
+      composer,
       origin,
       album,
       plan,
@@ -1563,7 +1567,7 @@ export const update = (model: Model, message: Message): UpdateReturn =>
       virtualIppPort,
       comparisonRows,
     }) => {
-      const nextComposer: ComposerConfig = {
+      const nextComposer: ComposerConfig = composer ?? {
         ...model.composer,
         storageBackend: StorageBackend.LocalFilesystem(),
       }

@@ -353,7 +353,6 @@ function boothViewfinder(
 }
 
 function boothDraftReview(
-  model: Model,
   draft: {
     readonly seq: number
     readonly station: StationId
@@ -590,8 +589,8 @@ function guestBoothScreen(model: Model, h: HtmlBuilder<Message>): Html {
     Ready: () => boothViewfinder(model, Option.none(), h),
     CountingDown: ({ remaining }) =>
       boothViewfinder(model, Option.some(remaining), h),
-    ReviewDraft: draft => boothDraftReview(model, draft, false, h),
-    SavingDraft: draft => boothDraftReview(model, draft, true, h),
+    ReviewDraft: draft => boothDraftReview(draft, false, h),
+    SavingDraft: draft => boothDraftReview(draft, true, h),
     ReviewSaved: ({ photoId, showQr }) =>
       Option.match(
         Array.findFirst(model.album.photos, p => p.id === photoId),
@@ -745,13 +744,13 @@ function runtimeBoundaryRow(model: Model, h: HtmlBuilder<Message>): Html {
 
   const companionControls = CompanionConnection.match(model.companion, {
     OfflineStatic: () =>
-      h.button(
+      model.companionAvailable ? h.button(
         [
           h.Class('btn-outline'),
           h.OnClick(Message.ClickedConnectCompanion()),
         ],
         ['Connect local companion'],
-      ),
+      ) : h.empty,
     Connecting: () =>
       h.button([h.Class('btn-outline'), h.Disabled(true)], ['Connecting…']),
     Connected: c =>
@@ -1469,6 +1468,7 @@ function operatorInfraScreen(model: Model, h: HtmlBuilder<Message>): Html {
                               ? 'true'
                               : 'false',
                           ),
+                          h.Disabled(model.runtimeBackend._tag === 'LocalCompanion'),
                           h.OnClick(
                             updateConfig({
                               storageBackend: StorageBackend.Memory(),
@@ -1485,6 +1485,7 @@ function operatorInfraScreen(model: Model, h: HtmlBuilder<Message>): Html {
                               ? 'true'
                               : 'false',
                           ),
+                          h.Disabled(model.runtimeBackend._tag === 'LocalCompanion'),
                           h.OnClick(
                             updateConfig({
                               storageBackend: StorageBackend.IndexedDb(),
