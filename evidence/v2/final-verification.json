@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "V2 closeout",
+  "pins": {
+    "source": "0812f315cab9719e68eb64b4aa31df92abcce4ee",
+    "node": "25.8.2",
+    "npm": "11.11.1",
+    "chrome": "158.0.8127.108",
+    "playwright": "1.56.1",
+    "foldkit": "0.170.0",
+    "effect": {
+      "browser": "4.2.0",
+      "companion": "4.1.4"
+    },
+    "alchemy": "2.0.0-beta.87"
+  },
+  "capability": "Reproduce the browser exhibit and scoped loopback application from a clean checkout",
+  "implementation": "Built Foldkit UI, Effect companion, SQLite and native Alchemy local state",
+  "authority": "Independent companion station, operator, guest, stage and visitor clients; isolated static browser profiles",
+  "owner": "Test-owned profiles and directories",
+  "mode": "verified-local",
+  "plan": {
+    "resources": [
+      "workspace",
+      "catalog",
+      "file-spool",
+      "virtual-ipp"
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ],
+      [
+        "file-spool",
+        "workspace"
+      ],
+      [
+        "virtual-ipp",
+        "workspace"
+      ]
+    ],
+    "outputs": [
+      "catalog directory",
+      "spool directories"
+    ],
+    "provenance": "final-native-lifecycle.json"
+  },
+  "runtime": {
+    "bindings": [
+      "local scenic replays",
+      "generated camera",
+      "IndexedDB",
+      "SQLite and filesystem",
+      "loopback virtual IPP"
+    ],
+    "provenance": "Clean checkout on macOS; static browser served under a nested loopback prefix"
+  },
+  "receipt": {
+    "operation": "Install, typecheck, test, build and exercise static and companion flows",
+    "outcome": "passed",
+    "error": null,
+    "provenance": "Fresh package commands and Chromium automation",
+    "tests": {
+      "browser": 20,
+      "companion": 14,
+      "optionalAuth": 1
+    },
+    "viewports": [
+      {
+        "width": 1440,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "04b2beea75b6f027dc3b37ce9cb5061319c77dce995d14f40026e3054d6bf75c",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      },
+      {
+        "width": 390,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "04b2beea75b6f027dc3b37ce9cb5061319c77dce995d14f40026e3054d6bf75c",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      },
+      {
+        "width": 320,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 5,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "04b2beea75b6f027dc3b37ce9cb5061319c77dce995d14f40026e3054d6bf75c",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "expanded browser viewport",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      }
+    ],
+    "connectedStations": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "browserOriginal": {
+      "source": "Chromium generated video",
+      "bytes": 12085,
+      "mime": "image/png",
+      "sha256": "82cdcb8e9368a932a60c3c7bcd185fdd1dbaf53b3e09c4d6a5a13c55053c4b4e",
+      "verified": [
+        "draft",
+        "save",
+        "reload",
+        "browser restart",
+        "download"
+      ]
+    },
+    "checks": [
+      "root npm ci",
+      "npm run setup",
+      "npm run typecheck",
+      "npm test",
+      "npm run build",
+      "three worlds and offline grants",
+      "original reload and restart",
+      "scenic media and decoder cleanup",
+      "booth presence and print sheet",
+      "monitor wall and workflow inspector",
+      "scoped connected runtime",
+      "Birthday guest and wall with optional auth",
+      "Better Auth event membership",
+      "festival publication and withdrawal",
+      "native lifecycle, negative binding and manual comparison",
+      "Bitfocus pinned router and SDK",
+      "OBS protocol fixture"
+    ],
+    "boundaries": [
+      "macOS Chromium used in-window fullscreen fallback",
+      "no physical camera or printer",
+      "no external phone connection",
+      "no running OBS Studio or Bitfocus device backends",
+      "no production or cloud service"
+    ]
+  },
+  "comparison": {
+    "workflowDiffLines": 0,
+    "pairedAxes": [
+      "volume",
+      "substitution",
+      "structural-capability",
+      "lifecycle",
+      "authority"
+    ],
+    "provenance": "final-native-comparison.json"
+  }
+}

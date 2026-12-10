@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "festival-v2",
+  "pins": {
+    "benchmark": "59b99aef2137c5fc62385821043cc744f5fd4633",
+    "alchemy": "2.0.0-beta.87",
+    "effectCompanion": "4.1.4",
+    "effectBrowser": "4.2.0",
+    "foldkit": "0.170.0"
+  },
+  "owner": "frame",
+  "authority": "station-A..E+operator+display",
+  "capability": "capture+persist+claim+moderate+print+virtual-ipp",
+  "implementation": "manual-effect-vs-native-alchemy",
+  "mode": "native-local",
+  "plan": {
+    "resources": [
+      "workspace",
+      "catalog",
+      "file-spool",
+      "virtual-ipp"
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ],
+      [
+        "file-spool",
+        "workspace"
+      ],
+      [
+        "virtual-ipp",
+        "workspace"
+      ]
+    ],
+    "outputs": {
+      "directory": "event",
+      "fileSpool": "event/spool-<instance>",
+      "virtualIppSpool": "event/ipp-spool-<instance>"
+    },
+    "provenance": "Real alchemy/Plan.make and alchemy/Apply.apply across birthday, file-spool, and virtual-ipp topologies"
+  },
+  "runtime": {
+    "bindings": {
+      "manualEffect": "Context.Service(frame/Bindings) + Layer.succeed",
+      "nativeAlchemy": "workspaceStack resolved outputs",
+      "wrongBindingProbe": "spool: undefined"
+    },
+    "provenance": "runCommonWorkflow executed with 0 workflow lines changed across both wirings"
+  },
+  "receipt": {
+    "operation": "five-axis-comparison",
+    "outcome": "verified",
+    "error": null,
+    "provenance": "Paired Manual Effect vs Native Alchemy execution in companion/comparison.mjs"
+  },
+  "comparison": {
+    "measured": true,
+    "workflowDiffLines": 0,
+    "commands": {
+      "test": "npm test --prefix companion",
+      "evidenceGenerator": "node companion/generate-v2-evidence.mjs"
+    },
+    "axes": {
+      "volume": {
+        "axis": "volume",
+        "description": "Scale from 1 station (A) to 5 stations (A..E) within shared topology",
+        "workflowDiffLines": 0,
+        "resourceAdditions": 0,
+        "configLocations": [
+          "companion/server.mjs (station grants)",
+          "companion/workspace.mjs (stationCount prop)"
+        ],
+        "graphDelta": [
+          {
+            "id": "workspace",
+            "action": "update"
+          },
+          {
+            "id": "catalog",
+            "action": "update"
+          }
+        ],
+        "manualOutcome": {
+          "singleStationCaptures": 1,
+          "fiveStationCaptures": 5,
+          "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec"
+        },
+        "nativeOutcome": {
+          "singleStationCaptures": 1,
+          "fiveStationCaptures": 5,
+          "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec"
+        },
+        "equal": true
+      },
+      "substitution": {
+        "axis": "substitution",
+        "description": "Substitute local directory with selected-volume fixture and verify UDisks2/SMB contract selectors",
+        "workflowDiffLines": 0,
+        "configLocations": [
+          "companion/volume.mjs",
+          "companion/mount-contract.mjs"
+        ],
+        "manualOutcome": {
+          "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec",
+          "claimVerified": true
+        },
+        "nativeOutcome": {
+          "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec",
+          "claimVerified": true
+        },
+        "usbWrongVolumeRefusal": "wrong volume",
+        "previewBoundary": "Fixture snapshots and owned local directory marker only; no OS mount management or D-Bus/SMB sockets",
+        "equal": true
+      },
+      "structural-capability": {
+        "axis": "structural-capability",
+        "description": "Add optional print capability: none -> file-spool -> virtual-ipp (real RFC 8010/8011 loopback IPP)",
+        "workflowDiffLines": 0,
+        "configLocations": [
+          "companion/workspace.mjs",
+          "companion/ipp.mjs"
+        ],
+        "graphDelta": {
+          "birthday": [
+            "workspace",
+            "catalog"
+          ],
+          "festivalFileSpool": [
+            "workspace",
+            "catalog",
+            "file-spool"
+          ],
+          "festivalVirtualIpp": [
+            "workspace",
+            "catalog",
+            "virtual-ipp"
+          ]
+        },
+        "fileSpoolComparison": {
+          "manual": {
+            "job": "86d73b0c37f8f6478978ee5ec503fa621df8f668cd6741fbaf6680ea4cab1c10",
+            "status": "accepted",
+            "implementation": "file-spool"
+          },
+          "native": {
+            "job": "86d73b0c37f8f6478978ee5ec503fa621df8f668cd6741fbaf6680ea4cab1c10",
+            "status": "accepted",
+            "implementation": "file-spool"
+          },
+          "equal": true
+        },
+        "virtualIppLoopback": {
+          "ippVersion": "2.0",
+          "printerName": "frame-virtual-ipp-loopback",
+          "validated": true,
+          "jobId": 1,
+          "jobState": 9,
+          "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec",
+          "implementation": "virtual-ipp"
+        },
+        "physicalPrinterBoundary": "Loopback RFC 8010/8011 IPP server writing to owned spool directory; no physical printer or system CUPS queue",
+        "equal": true
+      },
+      "lifecycle": {
+        "axis": "lifecycle",
+        "description": "Plan preview (no mutation) -> create -> noop -> profile change -> drift -> repair -> release with retained originals",
+        "workflowDiffLines": 0,
+        "steps": [
+          {
+            "step": "create",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "step": "noop",
+            "operations": [],
+            "hasChanges": false
+          },
+          {
+            "step": "change-to-file-spool",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "step": "change-to-virtual-ipp",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "step": "detect-drift",
+            "driftDetected": true
+          },
+          {
+            "step": "repair-drift",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "step": "release",
+            "operations": [
+              "release"
+            ],
+            "sentinelRetained": true,
+            "ownerMarkerRetained": true
+          }
+        ],
+        "manualLimitation": "Manual Effect Layer creates directories imperatively with no persistent state store, plan diff, drift detection, or release reconciliation",
+        "equal": false
+      },
+      "authority": {
+        "axis": "authority",
+        "description": "Negative controls for station/operator scopes, cross-event claim, expiry/revocation, byte conflict, and missing spool binding",
+        "workflowDiffLines": 0,
+        "wrongBindingReceipt": {
+          "operation": "enqueue",
+          "outcome": "denied",
+          "error": "wrong-binding",
+          "runtimeBindings": {
+            "print": "unbound"
+          },
+          "provenance": "Catalog.print refused missing spool binding against live workspace directory"
+        },
+        "checks": {
+          "stationModerationRefused": "denied",
+          "crossEventClaimRefused": "missing",
+          "expiredClaimRefused": "missing",
+          "revokedClaimRefused": "missing",
+          "conflictBytesRefused": "conflict"
+        },
+        "equal": true
+      }
+    }
+  }
+}

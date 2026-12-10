@@ -24,6 +24,14 @@ The collection opens into The Birthday, Lakeside Festival and the Cola Coca simu
 
 See [Reproduction](INTEGRATION.md) for commands, [Stack audit](STACK-AUDIT.md) for source references and [Publication review](PUBLICATION.md) for the owner’s licence decision.
 
+## Fresh verification
+
+Node 25.8.2, npm 11.11.1 and Chrome 158 on macOS. A clean candidate checkout passed root installation, setup, typecheck, 20 browser tests, 14 companion tests and production build. The separate Better Auth tree passed one event-membership test. Existing browser acceptance exercised the nested static prefix, all five independent station clients, reduced motion and keyboard entry, original PNG readback after browser and companion restart, approval and withdrawal, print-sheet bytes and capability boundaries. Offline checks observed zero off-origin requests. This host used the in-window fullscreen fallback. Physical devices, external phone reachability and production infrastructure were outside the run.
+
+The paired run used the same workflow on both compositions and reported zero workflow diff lines. Native evidence covers create, no-op, configuration change, drift and repair, release with retained data, and refusal when the print binding is omitted. The AV suite reproduced the OBS protocol fixture and the pinned Bitfocus SDK read. Bitfocus’s optional study ran on Node 25.8.2 in this run, outside its transitive packages’ declared engine ranges. Use the study’s documented Node 26 version for a supported install.
+
+[Final verification receipt](../evidence/v2/final-verification.json) · [Fresh comparison](../evidence/v2/final-native-comparison.json) · [Fresh lifecycle](../evidence/v2/final-native-lifecycle.json)
+
 ## Earlier handoff entries
 
 The entries below document their original revisions and verification runs.

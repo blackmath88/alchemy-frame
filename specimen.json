@@ -91,7 +91,10 @@
     "evidence/v2/lifecycle-receipt.json",
     "evidence/v2/browser-original.json",
     "evidence/v2/birthday-to-festival.json",
-    "docs/evidence/festival-publication/receipt.json"
+    "docs/evidence/festival-publication/receipt.json",
+    "evidence/v2/final-verification.json",
+    "evidence/v2/final-native-comparison.json",
+    "evidence/v2/final-native-lifecycle.json"
   ],
   "limitations": [
     "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
