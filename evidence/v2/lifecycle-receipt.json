@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "festival-virtual-ipp",
+  "pins": {
+    "benchmark": "59b99aef2137c5fc62385821043cc744f5fd4633",
+    "alchemy": "2.0.0-beta.87",
+    "effectCompanion": "4.1.4",
+    "effectBrowser": "4.2.0",
+    "foldkit": "0.170.0"
+  },
+  "owner": "frame",
+  "authority": "operator+station-E",
+  "capability": "lifecycle+virtual-ipp+wrong-binding",
+  "implementation": "native-alchemy-local-state",
+  "mode": "native-local",
+  "plan": {
+    "resources": [
+      "workspace",
+      "catalog",
+      "virtual-ipp"
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ],
+      [
+        "virtual-ipp",
+        "workspace"
+      ]
+    ],
+    "outputs": {
+      "directory": "event",
+      "profile": "festival",
+      "printCapability": "virtual-ipp",
+      "spool": "event/ipp-spool-<instance>",
+      "ippSpool": "event/ipp-spool-<instance>"
+    },
+    "provenance": "alchemy/Plan.make + alchemy/Apply.apply lifecycle sequence with drift repair and release retention"
+  },
+  "runtime": {
+    "bindings": {
+      "print": "unbound-during-negative-control",
+      "virtualIppProtocol": "ipp/2.0-loopback"
+    },
+    "provenance": "runWrongBindingCheck omitted spool binding against applied workspace directory"
+  },
+  "receipt": {
+    "operation": "enqueue",
+    "outcome": "denied",
+    "error": "wrong-binding",
+    "provenance": "Catalog.print refused missing spool binding against live workspace directory"
+  },
+  "comparison": {
+    "measured": true,
+    "lifecycleSteps": [
+      {
+        "step": "create",
+        "operations": [
+          "register"
+        ]
+      },
+      {
+        "step": "noop",
+        "operations": [],
+        "hasChanges": false
+      },
+      {
+        "step": "change-to-file-spool",
+        "operations": [
+          "register"
+        ]
+      },
+      {
+        "step": "change-to-virtual-ipp",
+        "operations": [
+          "register"
+        ]
+      },
+      {
+        "step": "detect-drift",
+        "driftDetected": true
+      },
+      {
+        "step": "repair-drift",
+        "operations": [
+          "register"
+        ]
+      },
+      {
+        "step": "release",
+        "operations": [
+          "release"
+        ],
+        "sentinelRetained": true,
+        "ownerMarkerRetained": true
+      }
+    ],
+    "retention": {
+      "sentinelRetained": true,
+      "ownerMarkerRetained": true
+    },
+    "virtualIppLoopback": {
+      "ippVersion": "2.0",
+      "printerName": "frame-virtual-ipp-loopback",
+      "validated": true,
+      "jobId": 1,
+      "jobState": 9,
+      "digest": "31087ecad0641e91a6518ba78bbb463c45a06efda2778bb8dfd496268c9557ec",
+      "implementation": "virtual-ipp"
+    },
+    "unit": "1x1 PNG fixture (68 bytes) across native Alchemy lifecycle and RFC 8010/8011 loopback IPP exchange"
+  }
+}

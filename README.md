@@ -1,42 +1,72 @@
 # FRAME
 
-Infrastructure for experiences.
+**Infrastructure for experiences.**
 
-A standalone, local-first photo experience that grows from a fictional birthday to a five-station festival. Global · Cola Coca is a fictional campaign concept, not an operating global service.
+One application. Three worlds. Take a photograph, follow it from the shutter to its audience, then change what supports that journey. FRAME is a working research artifact built with Effect, Foldkit and Alchemy.
 
-## Run
+![The Birthday booth with its garden replay and shutter controls](docs/evidence/v2-final/birthday.png)
 
-Use Node **25.8.2** (the tested runtime; native SQLite and TypeScript stripping are required) and npm. From a clean checkout:
+| World | What you can do |
+| --- | --- |
+| **The Birthday** | Take a photo, retake it, save the exact original and open it again in the album. The host can decorate a copy, use the system print dialog or run a shared party with local guest invitations and an approved wall. |
+| **Lakeside Festival** | Move between five booths, the grounds map, monitor wall, operator desk, approved stage and visitor pickup. Scenic replays, latest saved photos and connected clients have separate indicators. |
+| **Cola Coca** | Run three fictional activations on one device. Each has its own album and approvals. The central view reads their counts. Regional infrastructure is a design study. |
+
+![Lakeside monitor wall with local scenic footage and stage output](docs/evidence/v2-final/lakeside.png)
+
+![Cola Coca campaign booth with the Music activation selected](docs/evidence/v2-final/cola-coca.png)
+
+## What Alchemy contributes
+
+**Capture → Save → Process → Deliver.** Foldkit drives the interaction. Effect services give application code a camera input, store, processing queue and delivery capabilities. Layers choose implementations. The local companion uses native Alchemy when a workspace, catalog or spool needs an owned lifecycle. Alchemy previews changes, records resource state, detects drift and reconciles it. The companion consumes the provisioned outputs. Taking a photo and publishing it are separate runtime actions.
+
+Open **How it works** beneath the booth, then follow a saved original through its workflow, resource dependencies, source links and receipts. In the composer you can compare Manual Effect and Native Alchemy on the same workload and topology. Both produce equivalent workflow outcomes across the five tested changes. Alchemy adds reconciliation when resources persist outside the application. Conventional Effect composition is sufficient for an in-process substitution, and a browser-only decoration changes the image without changing the resource plan.
+
+## Try the browser edition
+
+Use Node **25.8.2** with npm **11.11.1**, the verified versions. The companion uses `node:sqlite` and the test runners execute TypeScript directly. The browser and companion keep independent lockfiles. Setup disables package scripts and installs the locked browser and companion trees separately. The [stack audit](docs/STACK-AUDIT.md) explains their peer settings.
 
 ```sh
+npm ci
 npm run setup
-npm run typecheck
-npm test
 npm run build
 npm run preview
 ```
 
-Open http://127.0.0.1:41820/. The birthday defaults to memory; choose Device album for IndexedDB. Festival offers stations A–D, an operator-registered artist station E, claim, stage and operations views. Browser roles are synthetic; the album is scoped to the browser origin/profile and bounded to 40 images. Inspect architecture exposes operation receipts. The Global chapter is explicitly a sketch.
+Open `http://127.0.0.1:41820/`. This offline exhibit serves its artwork and replays from the same origin. Albums live in this browser profile. It never connects to a companion. Use **Enable webcam** to choose a consented local camera. The bundled scenic replays require H.264 decoding.
 
-For the independent local companion, in a second terminal:
+## Run the local companion
+
+After building, run this in a terminal and stop it with Ctrl-C.
 
 ```sh
 FRAME_ROOT="$(mktemp -d)" npm run companion
 ```
 
-Open one of the private links printed by that process at http://127.0.0.1:41819. Keep the printed directory and use the same absolute FRAME_ROOT to restart. Stop with Ctrl-C. Station/operator/display grants rotate on restart. Visitor claims survive SQLite reopening until expiry (five minutes) or revocation. The QR and text link retrieve the same original on loopback; this does not make a phone on another device reachable.
+Open the **private client links** file printed in the terminal and use a different browser profile for each station, operator or display. The HTTP service listens on `127.0.0.1:41819`. The companion verifies server-issued roles and stores originals in an owned directory with a SQLite catalog. For Birthday infrastructure composition, launch with `FRAME_PROFILE=birthday`. Keep the same dedicated `FRAME_ROOT` to reopen originals after restart. Restart issues new client grants. The [companion guide](companion/README.md) covers grant rotation, scopes and configurable ports.
 
-The companion defaults to synthetic PNGs. Camera and folder access require separate explicit buttons. File-spool submission writes a durable digital file; it does not print paper. Data and native Alchemy state stay in the selected local directory. Release tests retain original files and the ownership marker.
+Connected claims and mobile invitations work on the loopback origin. Cross-device reachability, physical printing, USB/NAS provisioning and production identity remain outside the verified product. The virtual IPP queue is a real loopback protocol fixture. System print opens the browser’s print dialog.
 
-## Editions and boundaries
+## Explore and reproduce
 
-| Edition | Working capabilities | Boundary |
-| --- | --- | --- |
-| Browser birthday | Capture, save to memory/IndexedDB, download | Synthetic camera and roles |
-| Browser festival | Shared same-origin albums, digital processing, scoped ticket, moderation and stage | Same browser profile; 40-photo bound |
-| Local companion | Effect HTTP, SQLite, filesystem originals, QR retrieval, A–E station grants, independent clients, moderation, digital spool | Loopback; server grants; no physical printer |
-| Global · Cola Coca | Music, sports and retail campaign recipes | Concept only |
+| Start here | What you’ll find |
+| --- | --- |
+| [Browser](browser/src/frame/main.ts) and [Effect services](browser/src/core/services.ts) | Foldkit program and shared workflow contracts |
+| [Companion](companion/server.mjs) and [native workspace](companion/workspace.mjs) | Scoped HTTP, Catalog, providers and runtime output bindings |
+| [Architecture](docs/ARCHITECTURE.md) and [stack audit](docs/STACK-AUDIT.md) | Manual Effect versus Alchemy, code references and boundaries |
+| [Reproduction](docs/INTEGRATION.md) and [handoff](docs/HANDOFF.md) | Test commands, profiles, evidence and known limits |
+| [Birthday recipes](docs/BIRTHDAY-PARTIES.md) and [AV research](docs/AV-RESEARCH.md) | Optional capabilities, local experiments and open hypotheses |
 
-The browser uses the pinned Effect capture/store/process/print contracts. The companion preserves its separate server catalog and native Alchemy workspace/catalog/spool resources. These are two host implementations, not a claim that browser state migrates to the server.
+```sh
+npm run typecheck
+npm test
+npm run evidence:v2
+```
 
-See [architecture and research](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [verification and provenance](docs/HANDOFF.md), and [publication review](docs/PUBLICATION.md). The specimen contract is [specimen.json](specimen.json). No private source repository or Git history is required to install, test, build or launch.
+For browser acceptance use Google Chrome and the Playwright driver from the root `npm ci`. The scripts in [Reproduction](docs/INTEGRATION.md) use generated media and isolated local storage. The comparison command writes a new pair of receipts to a temporary directory.
+
+## Contributing, credits and licence
+
+Issues are open for observations, reproduction reports and architectural critique. The program follows Foldkit’s model, message, update and view conventions. [Foldkit conventions](FOLDKIT.md)
+
+FRAME photographs its bundled replays from locally rendered CC0 Poly Haven panoramas. Photographer credits and source hashes are in [Camera inputs](docs/CAMERA-SOURCES.md). The public repository has no project-wide licence. Third-party material retains its terms. [Publication review](docs/PUBLICATION.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)

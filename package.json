@@ -1,14 +1,23 @@
 {
   "name": "alchemy-frame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "setup": "npm ci --prefix browser --ignore-scripts --legacy-peer-deps && npm ci --prefix companion --ignore-scripts --legacy-peer-deps",
+    "setup": "npm ci --prefix browser --ignore-scripts --strict-peer-deps && npm ci --prefix companion --ignore-scripts --legacy-peer-deps",
     "build": "npm run build --prefix browser",
     "typecheck": "npm run typecheck --prefix browser",
     "test": "npm test --prefix browser && npm test --prefix companion",
+    "dev": "npm run dev --prefix browser",
     "preview": "npm run preview --prefix browser",
-    "companion": "node scripts/companion.mjs"
+    "companion": "node scripts/companion.mjs",
+    "start:local": "node scripts/start-local.mjs",
+    "evidence:v2": "node companion/generate-v2-evidence.mjs",
+    "test:party": "node scripts/check-birthday-party.mjs",
+    "test:party-auth": "npm test --prefix companion/auth-study",
+    "test:originals": "node scripts/check-originals.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
   }
 }

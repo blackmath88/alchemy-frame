@@ -1,0 +1,123 @@
+.publication {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 56px);
+  color: #17231d;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+.publication header,
+.publication nav,
+.publication footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.4rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #c9d4ce;
+}
+.publication header {
+  justify-content: space-between;
+  border-bottom: 2px solid currentColor;
+}
+.publication header a {
+  font-size: 1.6rem;
+  font-weight: 850;
+  letter-spacing: -0.07em;
+  text-decoration: none;
+}
+.publication a {
+  color: inherit;
+}
+.publication [aria-current='page'],
+.publication .chosen {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.publication h1 {
+  margin: 1.5rem 0 0;
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+}
+.publication h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
+}
+.pub-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+  gap: 1.5rem;
+}
+.publication figure {
+  margin: 0;
+  min-width: 0;
+}
+.publication figure img {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  background: #e7efeb;
+}
+.publication figcaption {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.pub-inspector,
+.publication details[open] {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+}
+.publication button,
+.publication select,
+.publication input {
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.publication button {
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #86988c;
+  cursor: pointer;
+}
+.publication summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.publication details {
+  border-top: 1px solid #c9d4ce;
+  margin-top: 1rem;
+  padding: 1rem 0;
+}
+.publication label {
+  display: grid;
+  gap: 0.3rem;
+}
+.publication input {
+  padding: 0.35rem;
+}
+.publication footer {
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.pub-empty {
+  padding: 2rem 0;
+}
+@media (max-width: 640px) {
+  .pub-workbench {
+    grid-template-columns: 1fr;
+  }
+  .publication header {
+    align-items: baseline;
+  }
+  .publication nav {
+    gap: 0.6rem 1rem;
+  }
+}

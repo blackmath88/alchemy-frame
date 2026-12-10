@@ -1,39 +1,70 @@
 {
   "identity": "frame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "tagline": "Infrastructure for experiences.",
   "sourceRevision": "6b5d947ba49999027ab990ef7bc0fac444c6be5c",
   "productRevision": "5639c12d2fdf1a6062df540bc2e8233b4f7e9918",
   "build": "npm run build",
   "preview": {
     "command": "npm run preview",
-    "url": "http://127.0.0.1:41820/"
+    "url": "http://127.0.0.1:41820/",
+    "portEnv": "FRAME_BROWSER_PORT",
+    "defaultPort": 41820
   },
   "browserArtifact": "browser/dist/index.html",
   "companion": {
     "command": "FRAME_ROOT=<selected-directory> npm run companion",
+    "localStackCommand": "npm run start:local",
     "url": "http://127.0.0.1:41819/",
-    "access": "private rotating links printed by process"
+    "portEnv": "FRAME_PORT",
+    "defaultPort": 41819,
+    "access": "Loopback HTTP and private grants for event operators, stations and displays; separate expiring guest upload and visitor retrieval capabilities"
   },
   "capabilities": [
     "capture",
     "persist",
     "retrieve-scoped-original",
     "moderate",
-    "digital-file-spool"
+    "digital-file-spool",
+    "virtual-ipp-loopback",
+    "interactive-infrastructure-composer",
+    "native-alchemy-plan-apply-drift-release",
+    "persistent-original-readback",
+    "festival-scoped-clients",
+    "local-campaign-approval-and-aggregation",
+    "original-only-system-print-dialog",
+    "festival-display-presence",
+    "licensed-local-video-capture",
+    "artist-review-and-stage-projection",
+    "operation-trace-by-photograph",
+    "birthday-contribution-grants",
+    "birthday-approved-wall",
+    "birthday-recurring-albums",
+    "birthday-client-side-decorations",
+    "birthday-recipe-native-plan",
+    "birthday-optional-local-session-study",
+    "festival-approved-publication",
+    "browser-ticket-guest-contribution",
+    "approved-festival-overlay-download",
+    "synthetic-festival-merchandise-receipt",
+    "bounded-birthday-invitation-uploads",
+    "runtime-station-and-claim-retirement",
+    "offline-companion-credential-isolation"
   ],
   "scaling": {
-    "volume": "station grants within shared topology",
-    "substitution": "selected filesystem identity fixture; migration separate",
-    "shape": "festival adds file-spool",
-    "lifecycle": "create/noop/change/drift/repair/release with retention",
-    "authority": "negative station/event/claim/spool binding tests"
+    "volume": "station grants A-E within shared topology (0 workflow diff lines)",
+    "substitution": "selected filesystem identity fixture + UDisks2/SMB preview contracts; migration separate",
+    "shape": "festival adds file-spool or virtual-ipp (RFC 8010/8011 loopback)",
+    "structural-capability": "optional print capability: none -> file-spool -> virtual-ipp with identical workflow",
+    "lifecycle": "plan preview/create/noop/change/drift/repair/release with original retention",
+    "authority": "negative station/event/claim/conflict/spool wrong-binding tests"
   },
   "resourceGraph": {
     "resources": [
       "workspace",
       "catalog",
-      "file-spool"
+      "file-spool",
+      "virtual-ipp"
     ],
     "edges": [
       [
@@ -43,6 +74,10 @@
       [
         "file-spool",
         "workspace"
+      ],
+      [
+        "virtual-ipp",
+        "workspace"
       ]
     ]
   },
@@ -51,16 +86,26 @@
     "evidence/v1/native-comparison.json",
     "evidence/v1/frame.fixture.json",
     "evidence/recorded/restart.json",
-    "evidence/v1/native-comparison.recheck.json"
+    "evidence/v1/native-comparison.recheck.json",
+    "evidence/v2/frame-v2-comparison.json",
+    "evidence/v2/lifecycle-receipt.json",
+    "evidence/v2/browser-original.json",
+    "evidence/v2/birthday-to-festival.json",
+    "docs/evidence/festival-publication/receipt.json",
+    "evidence/v2/final-verification.json",
+    "evidence/v2/final-native-comparison.json",
+    "evidence/v2/final-native-lifecycle.json"
   ],
   "limitations": [
-    "Global campaign concept only",
-    "No physical hardware or phone/LAN proof",
+    "Campaign activations and governance run in one browser profile. Global services are architectural sketches.",
+    "No physical hardware, physical printers, system CUPS queues, OS mount management, or phone/LAN proof",
     "Browser synthetic roles and same-profile storage",
     "40-photo browser bound",
     "Separate browser and companion state; no automatic migration",
     "Browser Effect peer accommodation inherited",
-    "Historical receipt is not fresh browser acceptance"
+    "Historical V1 receipt is immutable and not a fresh browser acceptance",
+    "USB UDisks2 and NAS SMB options are preview-only contract fixtures",
+    "Local scenic replay requires H.264 decoding. The external Rome player is optional and view-only. Capture-input metadata describes the client input."
   ],
   "schemaVersion": 1,
   "id": "frame",

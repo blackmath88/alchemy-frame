@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "birthday",
+  "pins": {
+    "product": "050b0cf549d59fc9525b4af908f6b336879366bc",
+    "playwright-core": "1.56.1"
+  },
+  "capability": "persist",
+  "implementation": "indexeddb",
+  "owner": "frame",
+  "authority": "local guest",
+  "mode": "browser-local",
+  "plan": {
+    "resources": [
+      "camera",
+      "album"
+    ],
+    "edges": [
+      [
+        "album",
+        "camera"
+      ]
+    ],
+    "outputs": {},
+    "provenance": "Browser workflow composition"
+  },
+  "runtime": {
+    "bindings": {
+      "camera": "Chromium generated video",
+      "album": "IndexedDB"
+    },
+    "provenance": "Static browser build on loopback"
+  },
+  "receipt": {
+    "operation": "save and retrieve original",
+    "outcome": "verified",
+    "error": null,
+    "provenance": "scripts/check-originals.mjs"
+  },
+  "comparison": {
+    "source": "Chromium generated video",
+    "bytes": 11488,
+    "mime": "image/png",
+    "sha256": "8fa9e83736627538692413f59b1a87aa352f96739c4fd59ede1bcdef5a01b1ef",
+    "verified": [
+      "draft",
+      "save",
+      "reload",
+      "browser restart",
+      "download"
+    ]
+  }
+}

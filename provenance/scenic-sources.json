@@ -1,0 +1,102 @@
+{
+  "garden": {
+    "asset": "sunny_rose_garden",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/sunny_rose_garden_2k.hdr",
+    "md5": "fde646392cddd647954557b1579f439a",
+    "size": 6751399,
+    "sha256": "6c79c0e300a584179597b7dc1ec398aba3be1e84cf5367de60af4535ee85addd",
+    "authors": {
+      "Dimitrios Savva": "Photography",
+      "Jarod Guest": "Processing"
+    },
+    "longitudeFraction": 0.206,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "b9d26b680a2c582e4a8c5f78d5171aa08bcea217754246da8bcea07f24a1296d",
+      "jpg": "9093da6481af79272b75aff9a0874e38038895eb246d33268a444a7d1dc1c3ba"
+    }
+  },
+  "gate": {
+    "asset": "rural_asphalt_road",
+    "size": 5750581,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/rural_asphalt_road_2k.hdr",
+    "md5": "4028beb9f413aaf61d5cc5d5664ca7a6",
+    "sha256": "e135ecfe1852e716b202ddb23678b1063aab41e350588eb21b2a102b2ac74d63",
+    "authors": {
+      "Alexander Scholten": "All"
+    },
+    "longitudeFraction": 0.5,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "8a411fc7a9a780271a9be1fd9d1e437d8ca66526eff97d8d0ba4d599d68c31cc",
+      "jpg": "9ccf613570cfece5d262c0f7f6d0a8cb4915c76bc2fc49defdeede04df81d43e"
+    }
+  },
+  "lakeshore": {
+    "asset": "alps_field",
+    "size": 6531494,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/alps_field_2k.hdr",
+    "md5": "5abfeb43c4d60566973da21483e8cfbd",
+    "sha256": "90ef5a4e0c46d0177a06406b59142a6bb426176a85c195fa23d2e443383a9e12",
+    "authors": {
+      "Andreas Mischok": "All"
+    },
+    "longitudeFraction": 0.51,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "090c33cba77a08d767b4a2ee52b9d062cc01edc5808718051c52f994a71a0456",
+      "jpg": "d85d6627fb6c506742578882818d186b404895f15485c9a31ec4739e4cdf41eb"
+    }
+  },
+  "market": {
+    "asset": "pine_picnic",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/pine_picnic_2k.hdr",
+    "md5": "966dc90af25b9c2f089a033c11716508",
+    "size": 7166501,
+    "sha256": "a14802586df58130a543e38698459810552c524a56fae10f2ad82cdc31f26259",
+    "authors": {
+      "Jenelle van Heerden": "Photography",
+      "Greg Zaal": "Processing"
+    },
+    "longitudeFraction": 0.37,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "c3f4703cb27452ae4931e05c06426a84ddb20f2dea2ae98e342ec7a4ebc54f3b",
+      "jpg": "a79ec858d6a456c0af1c0bbf95c788cf4f8a5f6150505a9080f22be863453c87"
+    }
+  },
+  "meadow": {
+    "asset": "lakeside_sunrise",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/lakeside_sunrise_2k.hdr",
+    "md5": "475ec6aec6a83872fb83b0d117537c49",
+    "size": 6065438,
+    "sha256": "08379add00174a03f51e3f25d96a9363fb2dc6ec7e6ea21c1ed0165760ed2edf",
+    "authors": {
+      "Greg Zaal": "Photography",
+      "Jarod Guest": "Processing"
+    },
+    "longitudeFraction": 0.51,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "3f4c4c42591d86b28655024c26702e7685464033eff9844fde139980ce07d130",
+      "jpg": "8a1fe6020ff91e2c335e632deea65b8966876f38d66471a718e329b971987831"
+    }
+  },
+  "lounge": {
+    "asset": "sunset_jhbcentral",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/sunset_jhbcentral_2k.hdr",
+    "size": 6099369,
+    "md5": "0bce4fab7ab46f2db6846ee013cb54fc",
+    "sha256": "d906ad6158a3bb9571ec82d238cdad7390211040aea506b3670b52475ad69737",
+    "authors": {
+      "Greg Zaal": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "longitudeFraction": 0.38,
+    "license": "CC0-1.0",
+    "derivedSha256": {
+      "mp4": "8dcd65e56b6e0007626dc4da30bbdf8054eafe0cbc292ca5e6ff92e288e4d230",
+      "jpg": "17fe6d3c0bd23f74bb9e2fc1eaa763cd7b5b6f5439ce50fd355ed5e68bfa9160"
+    }
+  }
+}

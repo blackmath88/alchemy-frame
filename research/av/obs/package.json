@@ -1,0 +1,7 @@
+{
+  "name": "frame-obs-version-study",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node verify.mjs" },
+  "dependencies": { "effect": "4.1.4", "ws": "8.23.0" }
+}

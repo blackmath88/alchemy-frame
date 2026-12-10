@@ -1,0 +1,173 @@
+/* Embedded event applications share layout, interaction and typographic roles. */
+.event-app.booth-shell {max-width:1400px;margin:auto;padding:24px clamp(14px,3.4vw,56px) 60px}
+.app-grid {display:grid;grid-template-columns:clamp(155px,16vw,210px) minmax(0,1fr);align-items:start;gap:clamp(20px,3.8vw,65px)}
+.app-column,.app-rail {min-width:0}
+.app-rail {position:sticky;top:18px}
+.rail-wordmark {display:inline-block;color:var(--ink);font-size:1.8rem;line-height:1;letter-spacing:-.085em;font-weight:850;text-decoration:none;margin-bottom:19px}
+.rail-identity {display:flex;align-items:center;gap:9px;padding:12px 0;border-block:1px solid var(--ink)}
+.rail-identity img {width:44px;height:45px;object-fit:cover}
+.rail-identity strong {font-size:1rem;line-height:1.05;display:block}
+.rail-identity p {font-size:.78rem;margin:5px 0 0}
+.app-rail nav {margin:12px 0 22px;display:grid;gap:2px}
+.app-rail nav a,.app-rail nav button {display:block;color:var(--ink);text-align:left;font:inherit;font-size:.9rem;line-height:1.35;text-decoration:none;border:0;background:transparent;padding:8px 10px;border-radius:3px}
+.app-rail nav .rail-current {background:var(--world);color:var(--world-text);font-weight:750}
+.app-rail nav a:hover,.rail-back:hover {text-decoration:underline;text-underline-offset:3px}
+.rail-returns {display:grid;justify-items:start;gap:10px}
+.rail-back {color:var(--ink);font-size:.8rem}
+.event-app h1,.event-app h2,.frame-kiosk h1 {letter-spacing:-.055em;line-height:1.04;margin:0}
+.event-app h1,.frame-kiosk h1 {font-size:clamp(2.1rem,4.8vw,5rem)}
+.event-app h2 {font-size:clamp(1.4rem,2.1vw,2.1rem)}
+.event-app *:focus-visible,.frame-kiosk *:focus-visible {outline:3px solid #065eb7;outline-offset:2px}
+.event-app .booth-instrument.product-booth,.frame-kiosk .booth-instrument.product-booth {padding:0;border:none;border-radius:0;background:transparent}
+.camera-title,.festival-mast {display:flex;align-items:stretch;justify-content:space-between;background:var(--world);color:var(--world-text);overflow:hidden;margin:0 0 12px}
+.camera-title>div,.festival-mast>div {padding:clamp(12px,2vw,27px);align-self:center}
+.camera-title p,.festival-mast p {font-size:.85rem;margin:0 0 .35em;font-weight:650}
+.camera-title img,.festival-mast img {width:24%;min-width:70px;object-fit:cover}
+.event-app .camera-chassis,.frame-kiosk .camera-chassis {width:100%;max-width:none;padding:0;border-radius:4px;border:none;box-shadow:none}
+.product-booth .viewfinder-aperture {width:100%;aspect-ratio:16/9;max-height:57vh;background:#111;border-radius:4px}
+.product-booth .booth-workspace {padding:0;gap:8px}
+.product-booth .shutter-bar,.product-booth .review-bar {width:100%;max-width:none}
+.product-booth .shutter-core {background:var(--world-ink)}
+.product-booth .booth-topbar {margin:0 0 8px}
+.product-booth .ctrl-ghost {background:white;color:var(--ink)}
+.scenic-replay {width:100%;height:100%;display:block;object-fit:cover}
+.replay-failure {display:none}
+.scenic-replay[data-playback="failed"]+.replay-failure {display:block;position:absolute;inset:auto 12px 12px;background:#16191a;color:white;padding:10px;z-index:2}
+.app-title {padding:18px 0;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.app-title p {margin:.6em 0 0}
+.event-app .festival-control {padding:0}
+.festival-mast {margin:0 0 22px}
+.station-section-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.station-section-title>span {font-size:.8rem}
+.venue-stations {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.venue-station {min-width:0}
+.station-image {position:relative;display:block;aspect-ratio:16/8.5;background:#184342;overflow:hidden}
+.station-image img,.station-image video {width:100%;height:100%;object-fit:cover;display:block}
+.station-image span {position:absolute;bottom:0;left:0;font-size:1.25rem;font-weight:bold;color:#fff;background:#123c39;padding:3px 10px}
+.venue-station h3 {font-size:1.25rem;letter-spacing:-.045em;margin:9px 0 4px}
+.venue-station h3 a {color:inherit;text-decoration:none}
+.venue-station p,.station-last {font-size:.78rem;margin:0}
+.venue-station .text-control {font-size:.78rem;min-height:34px}
+.station-last {display:flex;align-items:center;gap:6px}
+.station-last img {width:42px;height:30px;object-fit:cover}
+.venue-services {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0;border-block:1px solid var(--ink)}
+.venue-services a {display:grid;gap:6px;font-size:.92rem;padding:14px 8px 14px 0;color:inherit;text-decoration:none}
+.venue-services span,.desk-row p {font-size:.8rem}
+.venue-map {margin:18px 0;border-block:1px solid #a7bdb9;padding:12px 0}
+.venue-map summary,details summary {cursor:pointer}
+.family-photos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:16px}
+.family-photos button {display:grid;gap:6px;border:0;background:transparent;text-align:left;padding:0}
+.family-photos img,.desk-row img,.station-observer img {max-width:100%;object-fit:contain}
+.desk-row {display:flex;align-items:center;gap:12px;border-top:1px solid #ccc;padding:12px 0;flex-wrap:wrap}
+.desk-row img {width:76px;height:52px}
+.desk-row p {margin:4px 0;overflow-wrap:anywhere}
+.station-observer img {max-height:42vh}
+.setup-workspace>h2 {margin-top:25px}
+.stage-standby {position:relative;background:#164a4a;color:#fff6d6}
+.stage-standby img {display:block;width:100%;max-height:48vh;object-fit:cover}
+.stage-standby p {padding:12px;margin:0}
+.visitor-workspace .claimed-img {width:auto;max-width:100%;max-height:50vh;object-fit:contain}
+.visitor-workspace .claim-form-row {margin:8px 0 16px;display:flex;flex-wrap:wrap}
+.frame-kiosk {padding:min(2vw,20px);min-height:100dvh;background:#fff}
+.frame-kiosk .product-booth {max-width:1100px;margin:auto}
+.frame-kiosk .camera-title {margin-bottom:8px}
+.frame-kiosk .camera-title h1 {font-size:1.65rem}
+.frame-kiosk .camera-title img {height:72px}
+.frame-kiosk .viewfinder-aperture,.product-booth:fullscreen .viewfinder-aperture,.product-booth.expanded-display .viewfinder-aperture {max-height:65dvh}
+.event-app .product-booth:fullscreen,.event-app .product-booth.expanded-display {background:white;padding:14px;z-index:10}
+@media(max-width:750px) {
+ .event-app.booth-shell {padding:10px 12px 36px}
+ .app-grid {grid-template-columns:minmax(0,1fr);gap:12px}
+ .app-rail {position:static;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+ .rail-wordmark {font-size:1.35rem;margin:0}
+ .rail-identity {border:0;padding:0}
+ .rail-identity img {width:30px;height:30px}
+ .rail-identity strong {font-size:.8rem}
+ .rail-identity p {font-size:.68rem;margin:2px 0 0}
+ .app-rail nav {grid-column:1/-1;grid-row:2;display:flex;overflow:auto;gap:0;margin:0;border-block:1px solid #ccc}
+ .app-rail nav a {flex:none;white-space:nowrap;padding:8px;font-size:.78rem}
+ .rail-returns {grid-row:1;grid-column:3;justify-items:end;gap:4px}
+ .rail-returns .rail-back {font-size:.72rem}
+ .venue-stations {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ .venue-services {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .camera-title h1,.festival-mast h1 {font-size:2.1rem}
+}
+@media(prefers-reduced-motion:reduce){.event-app *{scroll-behavior:auto}}
+
+.venue-processing {font-size:.85rem;margin:10px 0 20px}
+.source-reference {margin:.8rem 0}
+
+.frame-exhibit {max-width:1440px;margin:0 auto;padding:clamp(6px,1.3vw,20px)}
+.frame-standalone {margin:0}
+.event-app.booth-shell {width:100%;max-width:none;padding:0;border:1px solid #282c30;background:#fff;color:#191c20}
+.application-bar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#181b1e;color:white;padding:10px clamp(12px,2vw,26px)}
+.application-brand,.application-actions {display:flex;align-items:center;gap:clamp(8px,1.2vw,20px)}
+.application-brand strong {font-size:1.55rem;letter-spacing:-.085em;line-height:1}
+.application-brand span,.application-actions {font-size:.8rem}
+.application-actions a,.application-actions button {color:inherit;background:transparent;border:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:3px}
+.application-bar .application-actions button {min-height:30px}
+.application-exit,#frame-application:fullscreen .application-enter {display:none}
+#frame-application:fullscreen .application-exit {display:inline}
+#frame-application:fullscreen {overflow:auto}
+.app-grid {padding:clamp(10px,2vw,28px);gap:clamp(18px,2.8vw,40px)}
+.booth-return {display:inline-block;color:inherit;font-size:.84rem;margin-bottom:10px;text-underline-offset:3px}
+.perspective-switch {display:flex;border-bottom:1px solid #a7bdb9;gap:clamp(12px,3vw,36px);margin-bottom:14px}
+.perspective-switch a {font-weight:650;padding:.55rem 0;color:#365c59;text-decoration:none;border-bottom:3px solid transparent}
+.perspective-switch a[aria-current=page] {border-color:var(--world);color:#101c1b}
+.monitor-caption {font-size:.88rem;margin:-4px 0 16px}
+.grounds-roster {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.grounds-roster article {display:grid;grid-template-columns:minmax(62px,29%) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #ccd6d4}
+.grounds-roster .station-image {aspect-ratio:4/3}
+.grounds-roster h3 {margin:0 0 4px}
+.station-info p + p {margin-top:4px;color:#4f5d5a}
+.stage-output {display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:22px;padding:16px 20px;color:#fff;background:#143e3d}
+.stage-output p {margin:.4em 0}
+.stage-output a {color:inherit}
+.stage-output img {width:28%;max-height:120px;object-fit:contain}
+.station-last {margin-top:6px}
+@media(max-width:750px){
+ .app-grid {padding:10px;gap:12px}
+ .app-rail {grid-template-columns:minmax(0,1fr) auto}
+ .rail-returns {grid-column:2}
+ .app-rail nav {grid-row:2}
+ .application-brand span {display:none}
+ .application-actions {gap:7px}
+ .grounds-roster {grid-template-columns:1fr}
+ .grounds-roster article {grid-template-columns:72px minmax(0,1fr)}
+ .monitor-wall {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.event-app.booth-shell {min-height:0}
+.frame-standalone .event-app {min-height:100dvh}
+
+.grounds-map {margin:0}
+.grounds-canvas {position:relative;aspect-ratio:2.95;background:#dde0b0}
+.grounds-pin,.grounds-stage {position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;text-decoration:none;background:#fff;color:#143e3d;font-weight:700;padding:4px 8px 4px 4px;box-shadow:0 1px 4px #123c3933;font-size:clamp(.75rem,1.1vw,1rem)}
+.grounds-pin b {display:grid;place-items:center;background:#164a4a;color:white;width:1.8em;height:1.8em}
+.grounds-stage {left:76%;top:36%;padding:6px 12px;background:#142735;color:white}
+.grounds-map figcaption {display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;font-size:.82rem;padding:8px 0}
+.venue-services {grid-template-columns:repeat(3,minmax(0,1fr))}
+.event-app .camera-title img,.event-app .festival-mast img {max-height:112px}
+.event-app .product-booth .viewfinder-aperture {max-height:min(42dvh,350px)}
+@media(max-width:750px){
+ .grounds-canvas {aspect-ratio:1.95}
+ .grounds-pin {padding:3px}
+ .grounds-pin b {width:2.25em;height:2.25em}
+ .grounds-pin span {display:none}
+ .venue-services {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.grounds-canvas>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+.monitor-wall>.stage-output {display:flex;flex-direction:column-reverse;align-items:start;justify-content:end;margin:0;padding:clamp(10px,1.6vw,20px)}
+.monitor-wall>.stage-output h2 {font-size:clamp(1.1rem,2vw,1.65rem)}
+.monitor-wall>.stage-output p,.monitor-wall>.stage-output a {font-size:.82rem}
+.monitor-wall>.stage-output img {width:100%;max-height:130px;object-fit:contain}
+#frame-application:fullscreen .product-booth .fullscreen-control {display:none}
+
+.frame-window-expanded {position:fixed;inset:0;z-index:1000;padding:0;max-width:none;background:white}
+.frame-window-expanded>.event-app {height:100%;overflow:auto}
+.frame-window-expanded>.experience-explainer {display:none}
+body:has(.frame-window-expanded) {overflow:hidden}
+
+.application-bar .application-actions a:hover,.application-bar .application-actions button:hover {color:white}
+.event-app .camera-title,.event-app .festival-mast {position:relative;padding-right:24%}
+.event-app .camera-title img,.event-app .festival-mast img {position:absolute;inset:0 0 0 auto;height:100%;max-height:none}

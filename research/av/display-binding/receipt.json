@@ -1,0 +1,13 @@
+{
+    "resource": "FRAME.ApprovedFeedDisplay",
+    "actions": [
+        "create",
+        "noop",
+        "update",
+        "update",
+        "delete"
+    ],
+    "released": true,
+    "deviceCommands": 0,
+    "mediaPublications": 0
+}

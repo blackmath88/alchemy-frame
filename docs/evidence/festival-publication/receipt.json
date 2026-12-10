@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "specimen": "frame",
+  "profile": "festival-publication",
+  "pins": {
+    "base": "3384fef5865c1a6f93e63f2855464611f0e4aa6b",
+    "playwright": "1.56.1",
+    "foldkit": "0.170.0",
+    "browserEffect": "4.2.0",
+    "companionEffect": "4.1.4"
+  },
+  "capability": "read-approved-festival-photographs",
+  "implementation": "Foldkit website and mobile web app with StageDisplay Layer",
+  "authority": "Server-issued display grant on loopback and a separate same-profile rehearsal",
+  "owner": "frame",
+  "mode": "chromium-loopback-and-static",
+  "plan": {
+    "resources": [
+      "shared album",
+      "approval",
+      "stage reader",
+      "website",
+      "mobile app"
+    ],
+    "edges": [
+      [
+        "approval",
+        "stage reader"
+      ],
+      [
+        "stage reader",
+        "website"
+      ],
+      [
+        "stage reader",
+        "mobile app"
+      ]
+    ],
+    "outputs": {},
+    "provenance": "Application composition; AV lifecycle is a separate recorded native run"
+  },
+  "runtime": {
+    "bindings": {
+      "reader": "StageDisplay",
+      "connected": "FRAME companion approved feed",
+      "offline": "IndexedDB"
+    },
+    "provenance": "Real built app and disposable local companion"
+  },
+  "receipt": {
+    "operation": "approve-select-export-preview-withdraw",
+    "outcome": "pass",
+    "error": null,
+    "provenance": "scripts/check-festival-publication.mjs",
+    "browser": "Chromium via Playwright 1.56.1",
+    "clients": [
+      "website (1280px)",
+      "mobile web app (320px)"
+    ],
+    "source": "Local scenic replay captured by the booth",
+    "media": {
+      "originalSha256": "d32be7be8116bef3484fb565333af8b8963a3b55768824cd4d38126718ae521d",
+      "overlaySha256": "ddf576019b7330fc7f9fc4564c465fe49d5cf89c1304e1dff4679aa892224f42",
+      "overlayWidth": 1080
+    },
+    "publication": {
+      "privateBeforeApproval": true,
+      "bothReadersSawApproval": true,
+      "bothReadersRemovedWithdrawal": true,
+      "unissuedGrantDenied": true
+    },
+    "merch": {
+      "selectedSize": "L",
+      "syntheticReceipt": true
+    },
+    "offline": {
+      "width": 390,
+      "guestTicketSubmission": "Two distinct PNGs with one valid ticket; exact retry deduplicated and approval required",
+      "secondFestival": "Separate album, approved image, web only",
+      "networkLens": "Private administration",
+      "companionRequests": 0
+    },
+    "externalRequests": 0,
+    "pageErrors": []
+  },
+  "comparison": {
+    "lakeside": "website, mobile feed, guest review, festival export and synthetic merchandise",
+    "acoustic": "independent website-only browser album"
+  }
+}

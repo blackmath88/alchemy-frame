@@ -12,7 +12,8 @@ el(
 const canvas = document.querySelector('canvas'),
   ctx = canvas.getContext('2d'),
   video = document.querySelector('video')
-let stream, original, downloadUrl, savedId
+let stream, original, downloadUrl, savedId, draft
+let cameraInterrupted = false
 function draw() {
   ctx.fillStyle = '#62374f'
   ctx.fillRect(0, 0, 640, 420)
@@ -65,6 +66,12 @@ function stop() {
 }
 addEventListener('pagehide', stop)
 action('camera', async () => {
+  if (cameraInterrupted) {
+    cameraInterrupted = false
+    el('camera').textContent = 'Enable camera'
+    draw()
+    return
+  }
   if (stream) {
     stop()
     el('camera').textContent = 'Enable camera'
@@ -77,17 +84,31 @@ action('camera', async () => {
   })
   stream.getVideoTracks()[0].onended = () => {
     stop()
+    cameraInterrupted = true
+    el('camera').textContent = 'Select synthetic camera'
     el('status').textContent =
-      'Camera disconnected. Synthetic capture available.'
-    draw()
+      'Camera disconnected. Select synthetic camera to continue.'
   }
   video.srcObject = stream
   await video.play()
   el('camera').textContent = 'Stop camera'
 })
 action('save', async () => {
-  draw()
-  original = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  if (!draft) {
+    if (cameraInterrupted) throw Error('Camera disconnected')
+    if (stream) draw()
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, 'image/png'),
+    )
+    if (!blob) throw Error('Could not encode PNG')
+    draft = { id: crypto.randomUUID(), blob }
+  }
+  const { id, blob } = draft
+  await request('photo/' + id, 'PUT', blob)
+  const { link, qr } = await request('claim/' + id, 'POST')
+  original = blob
+  savedId = id
+  draft = undefined
   if (downloadUrl) URL.revokeObjectURL(downloadUrl)
   downloadUrl = URL.createObjectURL(original)
   Object.assign(el('download'), {
@@ -96,14 +117,11 @@ action('save', async () => {
     hidden: false,
   })
   el('folder').hidden = !window.showDirectoryPicker
-  const id = crypto.randomUUID()
-  await request('photo/' + id, 'PUT', original)
-  savedId = id
   el('print').hidden = false
-  const { link, qr } = await request('claim/' + id, 'POST')
   Object.assign(el('claim'), { href: link, textContent: 'Retrieve original' })
   Object.assign(el('qr'), { src: qr, hidden: false })
   el('status').textContent = 'Saved photo ' + id
+  if (!stream) draw()
 })
 action('folder', async () => {
   const directory = await showDirectoryPicker({ mode: 'readwrite' })
