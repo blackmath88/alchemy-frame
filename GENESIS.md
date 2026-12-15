@@ -2,7 +2,7 @@
 
 Take one photograph at a birthday party and ask a simple question. Who is allowed to see it next? At a party the person beside the camera can answer by looking at the guests. At a festival with five booths and a stage screen, the person at the shutter may never meet the stage operator. Saving a photograph and approving it for an audience then need different places in the design.
 
-FRAME is where I tried to follow that photograph all the way through. FRAME belongs to a larger Alchemy investigation whose parent essay is private. The short version: the larger question is *when the activity changes, how much of the surrounding system can change with it, and who has to do the connecting?* The photo booth was the first scene I used to ask it.
+FRAME is where I tried to follow that photograph all the way through. It is one scene in my Alchemy research, whose overview repository is private. The question behind all of it is *when the activity changes, how much of the surrounding system can change with it, and who has to do the connecting?* The photo booth was the first scene I used to ask it.
 
 ## Why a photo booth
 
