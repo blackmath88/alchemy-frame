@@ -1,5 +1,7 @@
 # FRAME
 
+[The photograph that needed a stage](GENESIS.md) · how a photo booth became a question about infrastructure.
+
 **Infrastructure for experiences.**
 
 One application. Three worlds. Take a photograph, follow it from the shutter to its audience, then change what supports that journey. FRAME is a working research artifact built with Effect, Foldkit and Alchemy.
