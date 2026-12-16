@@ -1,5 +1,7 @@
 # FRAME development
 
+Programme context: read https://github.com/blackmath88/grimoire-effect-foldkit-alchemy/blob/main/AGENT-BRIEF.md first.
+
 Read FOLDKIT.md before browser changes and the installed version-matched Effect AGENTS.md before Effect changes. Preserve Foldkit model/message/update/view boundaries. Do not upgrade dependencies incidentally. Browser and companion intentionally have independent pinned dependency trees.
 
 subtree_prompted: true
