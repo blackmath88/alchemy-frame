@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FRAME · One app. Three levels of scale.</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./compare.css" />
+  </head>
+  <body>
+    <section id="entrance-view" aria-label="Entrance"></section>
+
+    <div id="workspace-view" class="workspace-grid" hidden>
+      <aside class="story-rail" aria-label="Story and parts">
+        <button type="button" id="back-to-entrance" class="rail-brand" title="Return to entrance">
+          <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 6L58 52H6Z" stroke="#12161c" stroke-width="3.5" fill="none" />
+            <circle cx="32" cy="36" r="9.5" fill="#12161c" />
+            <path stroke="#ffffff" stroke-width="3" d="M14 40H50" />
+          </svg>
+          <span>Alchemy Lab</span>
+        </button>
+
+        <small class="rail-heading">Follow the story</small>
+        <nav id="story-nav" aria-label="Guided story"></nav>
+
+        <small class="rail-heading">Inspect a part</small>
+        <nav id="part-nav" aria-label="Capabilities"></nav>
+
+        <div class="rail-foot">Pinned · dbe9fc0</div>
+      </aside>
+
+      <main class="workspace-main">
+        <div class="ws-topbar">
+          <small>Field guide / Photo booth</small>
+          <small>FRAME Explainer 01</small>
+        </div>
+
+        <div class="ws-header">
+          <h1>One app. Three levels of scale.</h1>
+        </div>
+
+        <div id="worlds-nav" class="worlds-nav" role="group" aria-label="Choose a world"></div>
+
+        <div class="story-banner">
+          <h2 id="story-title"></h2>
+          <p id="story-lead"></p>
+        </div>
+
+        <div class="work-grid">
+          <section id="map-host" aria-label="System map"></section>
+          <section id="app-host" aria-label="Working app preview"></section>
+        </div>
+
+        <section id="inspector-host" class="inspector-section" aria-label="Selected capability inspector"></section>
+
+        <footer class="ws-footer">
+          <button type="button" id="story-prev"></button>
+          <button type="button" id="story-next"></button>
+        </footer>
+
+        <details class="ws-limits">
+          <summary>What is running here?</summary>
+          <p>
+            The three embedded FRAME 04 apps run locally inside this page with synthetic photos and separate per-world albums. Their interface is in German. Selecting a map node updates the explanation, not the running app.
+          </p>
+          <p>
+            Every source line shown in the Camera comparison is extracted at build time from commit <code>dbe9fc0677473811a18a4dd4a063733e5684f198</code> and verified with SHA-256. Professional festival cabins and enterprise venue provisioning are proposals; nothing is deployed by this page.
+          </p>
+        </details>
+      </main>
+    </div>
+
+    <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title">
+      <header class="dialog-header">
+        <strong id="dialog-title"></strong>
+        <button type="button" id="dialog-close" class="dialog-close">Close ×</button>
+      </header>
+      <p id="dialog-hint" class="dialog-hint"></p>
+      <div id="dialog-frame-host" class="dialog-frame-host"></div>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "id": "camera",
+  "name": "Camera",
+  "question": "Can I change the camera without changing what the shutter does?",
+  "claim": "In the Foldkit booth, CaptureDraftPhoto reads PNGs through CaptureInput from a webcam, a replay or a generated image.",
+  "shared": {
+    "status": "shared",
+    "excerpts": ["camera-shutter", "camera-dispatch", "camera-caller", "camera-select", "camera-consume", "camera-provide"],
+    "why": "In the Foldkit booth, Birthday, Festival and Enterprise all use view.ts’s Take photo → update.ts’s ClickedShutter or TickedCountdown → captureDraftCommand → CaptureDraftPhoto. For Birthday the caller supplies the birthday replay or opted-in webcam; Festival supplies the station replay or opted-in webcam; Enterprise omits replay and disables webcam toggle. This is not the separate Birthday party route or either numbered study."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "Laptop webcam or garden replay",
+      "count": "1",
+      "presence": "operational",
+      "requirement": {"text": "Take a picture and preview it before saving. Use replay unless the guest enables the webcam and the browser grants access.", "excerpts": ["camera-shutter", "camera-review", "camera-permission"]},
+      "binding": {"text": "The caller passes the live-camera flag or the birthday replay to CaptureDraftPhoto. Its Effect layer supplies CaptureInput.", "excerpts": ["camera-caller", "camera-select", "camera-provide"]},
+      "resource": {"text": "The adapter reads a decoded replay video or a browser MediaStream. Alchemy neither provisions the webcam nor grants browser permission.", "excerpts": ["camera-adapter", "camera-replay", "camera-permission"]},
+      "behaviour": {"text": "The command reads PNG bytes, hashes them and returns a draft. If camera access is refused, the guest can go back to replay.", "excerpts": ["camera-consume", "camera-draft", "camera-toggle"]},
+      "proof": {"text": "Archived checks used both garden replay and Chromium’s generated webcam feed. Neither used a physical webcam.", "kind": "recorded", "links": [{"label": "Foldkit scenic replay receipt", "path": "evidence/v2/birthday-to-festival.json"}, {"label": "Foldkit generated webcam receipt", "path": "evidence/v2/browser-original.json"}]}
+    },
+    "festival": {
+      "concrete": "Four visitor cabin concepts and one artist position",
+      "count": "5 illustrated positions",
+      "presence": "simulated",
+      "requirement": {"text": "Choose a station and take a draft. Station E is for the artist; taking a picture does not approve it for the stage.", "excerpts": ["camera-positions", "camera-review"]},
+      "binding": {"text": "In replay mode the caller gives CaptureDraftPhoto the station’s scenic source. The adapter checks the displayed video is the right source and ready.", "excerpts": ["camera-caller", "camera-select", "camera-replay"]},
+      "resource": {"text": "Replay needs local video and a canvas. A real cabin still needs a device adapter, permission, disconnect recovery and testing at the venue.", "excerpts": ["camera-replay"]},
+      "behaviour": {"text": "The adapter draws the video frame to a canvas and returns a PNG. The same command delivers a draft; it does not operate a cabin.", "excerpts": ["camera-replay", "camera-canvas", "camera-draft"]},
+      "proof": {"text": "The archived desktop and mobile runs record separate saved originals for station A, station B and the artist. All came from scenic replay, not professional cameras.", "kind": "recorded", "links": [{"label": "Foldkit scenic replay receipt", "path": "evidence/v2/birthday-to-festival.json"}]}
+    },
+    "enterprise": {
+      "concrete": "Generated studio images for Music, Sports and Retail",
+      "count": "3 local profiles",
+      "presence": "simulated",
+      "requirement": {"text": "Keep each activation’s captures in its own local scope. A real campaign would need supported devices and an owner for each installation.", "excerpts": ["camera-positions", "camera-scopes", "camera-activation-station"]},
+      "binding": {"text": "The caller omits scenic input for campaign scopes, and the webcam toggle is disabled. CaptureDraftPhoto uses the generated-image branch.", "excerpts": ["camera-caller", "camera-toggle", "camera-select"]},
+      "resource": {"text": "The booth shows a generated PNG in an image element. No professional camera adapter, vendor binding or remote installation is supplied.", "excerpts": ["camera-preview", "camera-adapter"]},
+      "behaviour": {"text": "The adapter reads the generated image and returns PNG bytes by the same draft path. FRAME 05 starts at a WebP file and does not exercise any camera.", "excerpts": ["camera-adapter", "camera-consume", "camera-frame05"]},
+      "proof": {"text": "The archived three-world check covers synthetic capture and local separation. Its script saves once in each activation; no vendor camera is tested.", "kind": "recorded", "links": [{"label": "Foldkit closeout receipt", "path": "evidence/v2/final-verification.json"}, {"label": "Three-world check source", "path": "scripts/check-worlds.mjs"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Switch between existing inputs without rewriting the code that turns a frame into a draft.",
+    "moved": "The browser app chooses the input; the Effect layer turns a video frame or generated image into PNG bytes and reports failures.",
+    "remains": "The browser and guest control permission. A booth integrator still has to build and test each unsupported device adapter, including reconnects.",
+    "simpler": "For one birthday, a parent can take a picture with the laptop’s camera app and save it by hand."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "storage",
+  "name": "Storage",
+  "question": "Will the original still be here after I reload?",
+  "claim": "FRAME 05’s browser saveAndRetrieve read back the same WebP in all three worlds; only the IndexedDB copies survived reload.",
+  "shared": {
+    "status": "shared",
+    "excerpts": ["save-studio", "camera-frame05", "save-core", "save-binding"],
+    "why": "Birthday A, Festival A–E and Enterprise A–C all use studio.js’s trial/run/all actions → engine.run(scale, station, storage) → saveAndRetrieve(scenario, bytes). The archived harness calls the same engine.run for all three case sets. Only the inputs and service bindings change; native Catalog uses a different function."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "Page memory or a browser album on the device",
+      "count": "2 tested store choices",
+      "presence": "operational",
+      "requirement": {"text": "Keep the original byte for byte, and make it clear which option survives a reload.", "excerpts": ["save-core"]},
+      "binding": {"text": "Effect supplies MemoryStore or DeviceStore as PhotoStore. The same saveAndRetrieve follows the selected binding.", "excerpts": ["save-binding", "camera-frame05"]},
+      "resource": {"text": "A page-local Map lasts for the page. DeviceStore writes to IndexedDB in the browser profile.", "excerpts": ["save-memory", "save-device", "save-binding"]},
+      "behaviour": {"text": "The workflow saves and reads the original back to check every byte. Switching stores does not migrate files between them.", "excerpts": ["save-core", "save-binding"]},
+      "proof": {"text": "The archived test reloaded both pages: the memory original disappeared and the device original was still present.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}]}
+    },
+    "festival": {
+      "concrete": "One local album namespace for five station originals",
+      "count": "5 device records",
+      "presence": "operational",
+      "requirement": {"text": "Keep each booth’s original under its own key within one festival album.", "excerpts": ["id-scenario", "save-core"]},
+      "binding": {"text": "The same saveAndRetrieve uses DeviceStore. The caller changes station, not the storage implementation.", "excerpts": ["save-binding", "id-scenario", "camera-frame05"]},
+      "resource": {"text": "The five records share the browser’s IndexedDB object store. The queue is a separate, temporary LocalJobQueue, not a workflow worker.", "excerpts": ["save-device", "save-binding"]},
+      "behaviour": {"text": "The study writes five original keys. Replaying a saved festival capture reports a duplicate, not a second original.", "excerpts": ["id-upload", "save-core"]},
+      "proof": {"text": "The archived test read A–E back, checked one repeat and found the device records after reload. It did not run a thumbnail worker.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}, {"label": "Exact browser checks", "path": "browser/test05.mjs"}]}
+    },
+    "enterprise": {
+      "concrete": "Event-prefixed originals in one local browser database",
+      "count": "3 activation records",
+      "presence": "operational",
+      "requirement": {"text": "Open the saved original from the intended activation without reading an adjacent album.", "excerpts": ["id-scenario", "save-core"]},
+      "binding": {"text": "The workflow still asks for PhotoStore. DeviceStore is unchanged; the Music, Sports or Retail key comes from identity.", "excerpts": ["save-binding", "id-scenario"]},
+      "resource": {"text": "Prefixes separate the records inside one browser origin. Separate servers, backups and regional retention are not part of this binding.", "excerpts": ["save-device", "save-core"]},
+      "behaviour": {"text": "The same fixture was read back for each activation. A separate native Catalog run also used logical keys, not separate regional databases.", "excerpts": ["save-core", "id-native"]},
+      "proof": {"text": "The browser receipt records three distinct activation keys and device retention after reload. It does not show migration or recovery after data loss.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}, {"label": "Separate native Catalog receipt", "path": "studies/frame-05/native.json"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Compare temporary and persistent storage without changing the byte-checking operation.",
+    "moved": "The selected Effect binding handles Map or IndexedDB reads and writes; the caller sets the lifetime.",
+    "remains": "The service owner must design export, migration, backups and retention. Clearing the browser can erase the device copy.",
+    "simpler": "For one laptop and one album, save the original directly into a folder that the host already backs up."
+  }
+}
