@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "Birthday and Lakeside browser workspaces",
+  "pins": {
+    "foldkit": "0.170.0",
+    "effect": "4.2.0",
+    "playwright": "1.56.1",
+    "chromium": "155.0.8059.84"
+  },
+  "capability": "Switch perspectives, preserve originals, moderate stage output and inspect receipts",
+  "implementation": "Foldkit browser application, local scenic video and IndexedDB",
+  "authority": "Synthetic same-profile station and organiser roles",
+  "owner": "Local browser profile",
+  "mode": "offline static",
+  "plan": {
+    "resources": [],
+    "edges": [],
+    "outputs": [],
+    "provenance": "No provisioning operation in this check"
+  },
+  "runtime": {
+    "bindings": [
+      "Local scenic replay",
+      "IndexedDB"
+    ],
+    "provenance": "Built application on loopback, driven by Chromium"
+  },
+  "receipt": {
+    "operation": "Review and publish one saved artist photograph at each width",
+    "outcome": "passed",
+    "error": null,
+    "provenance": "Observed DOM, retained media elements, image bytes and outgoing requests",
+    "viewports": [
+      {
+        "width": 768,
+        "registeredStationDecoders": 5,
+        "observedPlayingTogether": 4,
+        "inactiveArtistDecoders": 0,
+        "offscreenSources": 0,
+        "reducedMotionSources": 0,
+        "retainedSourcesAfterNavigation": 0,
+        "stageOriginalSha256": "14f39610f609508edb3ac5319e11ae182b6bfd58d7ffd15a6c89afff9aa96baa",
+        "stageRequiredApproval": true,
+        "fullscreenResult": "native fullscreen",
+        "workflow": [
+          "Capture",
+          "Save",
+          "Process",
+          "Deliver"
+        ],
+        "scalingDimensionsChecked": 6,
+        "externalRequests": [],
+        "uncaughtErrors": []
+      }
+    ]
+  },
+  "comparison": {
+    "workflowStages": 4,
+    "scalingDimensions": 6
+  }
+}
