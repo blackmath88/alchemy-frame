@@ -1,6 +1,6 @@
 # FRAME · One app. Three levels of scale.
 
-The owner approved the **structure** of FRAME-Layout.html (03). Layout 04 is a proposal for review. Neither file replaces the product, simulation or experiment it explains. This layout numbering is independent of FRAME 04 and 05 product studies.
+The owner approved the **structure** of FRAME-Layout.html (03). After review, Layout 04 is the groundwork for the next HTML iteration. Preserve the richer structure and refine the map, inspector and three-way comparison. See the [current vision](../../docs/FRAME-VISION.md) and [active HTML mission](../../docs/FRAME-HTML-MISSION.md). Neither file replaces the product, simulation or experiment it explains. This layout numbering is independent of FRAME 04 and 05 product studies.
 
 ## Run both studies
 
@@ -22,7 +22,7 @@ For the typography used in the owner preview, optionally supply `--fonts /path/t
 - Show the app without making visitors leave the map. Show actual code beside the explanation. Link each excerpt to a source revision. Distinguish the existing Foldkit browser, FRAME 04 synthetic app, FRAME 05 Effect study, native companion and proposed hardware.
 - Replace “Close an event” with a question people can answer. After the festival, a station stops taking photos. Does its ticket still work? Does the original survive? Separate the three decisions.
 
-## Next agent brief · after owner review
+## Historical brief · superseded by the HTML mission
 
 Use $refine-ui for edits to the FRAME explainer navigation, map, embedded app preview and source inspector. Preserve 03 as the layout reference and keep 04 available for comparison. Work in a separate HTML study. Do not start the full Effect UI port, deploy or merge as part of this brief.
 
