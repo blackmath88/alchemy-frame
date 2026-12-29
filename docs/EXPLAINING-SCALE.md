@@ -2,7 +2,7 @@
 
 FRAME is a teaching exhibit about Effect and Alchemy. The photo booth gives visitors a familiar action they can repeat. Judge a change by what it helps them understand. A feature that only improves running a real event can wait.
 
-**The question to answer in 90 seconds**  
+**The question to answer in 90 seconds**
 When one booth becomes five, and one event becomes a campaign, what can we reuse, what must we change, and how do we know?
 
 ## The proposed experience
