@@ -1,0 +1,49 @@
+{
+  "id": "display",
+  "name": "Display",
+  "question": "What does the audience actually see?",
+  "claim": "Foldkit’s festival stage shows approved originals; its campaign overview shows counts and redraws an example from fixture settings.",
+  "shared": {
+    "status": "changed",
+    "excerpts": ["display-birthday", "display-stage", "display-count-read", "display-count-ui"],
+    "why": "The separate Birthday party route reads its wall feed and fetches an image. The Foldkit festival stage renders a filtered original. The Foldkit campaign overview consumes count rows and regenerates an illustration; it does not fetch the approved original."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "Optional family wall in the Birthday party app",
+      "count": "1 wall feed per event",
+      "presence": "operational",
+      "requirement": {"text": "Let the host choose which guest photos appear on the family wall.", "excerpts": ["display-birthday-route", "display-party-service"]},
+      "binding": {"text": "The wall route calls ReadBirthdayWall. The recorded companion run used a display link and the PhotoWall service for its list and image.", "excerpts": ["display-birthday", "display-birthday-route", "display-party-service"]},
+      "resource": {"text": "The connected wall reads from a local Catalog. It needs a wall-enabled recipe and access for the event; it does not need a new display provisioner.", "excerpts": ["display-birthday-route", "display-party-service"]},
+      "behaviour": {"text": "The wall selects from the approved feed and fetches that image. Once withdrawn, the entry is no longer in the feed the wall polls.", "excerpts": ["display-birthday", "display-feed"]},
+      "proof": {"text": "The party receipt records approval and withdrawal from the wall across independent browser contexts on loopback. A physical display was not tested.", "kind": "recorded", "links": [{"label": "Birthday hosted wall receipt", "path": "docs/evidence/birthday-party/receipt.json"}]}
+    },
+    "festival": {
+      "concrete": "Foldkit rehearsal stage",
+      "count": "1 stage surface",
+      "presence": "operational",
+      "requirement": {"text": "Show approved artist photos without showing the private pickup details.", "excerpts": ["display-stage-filter", "display-stage"]},
+      "binding": {"text": "The stage loads the festival browser album. The Foldkit update keeps only approved entries and strips their tickets before the view uses them.", "excerpts": ["display-stage-filter", "display-stage"]},
+      "resource": {"text": "The browser replay uses one local event album and a stage tab. It does not configure a venue display or grant access to one.", "excerpts": ["display-stage", "save-album"]},
+      "behaviour": {"text": "The stage shows the approved original. Withdrawing approval removes it from the view; the album still owns the original.", "excerpts": ["display-stage", "mod-foldkit-rule"]},
+      "proof": {"text": "The browser check compared the stage image bytes with the saved artist original. The separate replay receipt records its removal after withdrawal.", "kind": "recorded", "links": [{"label": "Foldkit stage verification", "path": "docs/evidence/lab-shell/browser-receipt.json"}, {"label": "Foldkit withdrawal replay", "path": "evidence/v2/birthday-to-festival.json"}]}
+    },
+    "enterprise": {
+      "concrete": "Central overview of three synthetic activations",
+      "count": "3 local count rows",
+      "presence": "simulated",
+      "requirement": {"text": "Let a central reviewer see activity without putting each activation’s original photos on a public screen.", "excerpts": ["display-count-ui"]},
+      "binding": {"text": "ReadCampaignCounts reads the saved and approved totals and an example sequence for each local activation key.", "excerpts": ["display-count-cmd", "display-count-read"]},
+      "resource": {"text": "One IndexedDB store holds count rows alongside local albums. Each count row is updated in the same transaction as its album.", "excerpts": ["display-count-write", "save-album"]},
+      "behaviour": {"text": "The overview redraws an illustration from an approved fixture setting. It does not show the actual saved original or run a networked stage.", "excerpts": ["display-count-ui"]},
+      "proof": {"text": "The three-world check asserts one saved record per activation and one approval for Music only. It tests local counts, not a distributed display.", "kind": "recorded", "links": [{"label": "Three-world closeout", "path": "evidence/v2/final-verification.json"}, {"label": "Exact three-world count assertions", "path": "scripts/check-worlds.mjs"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Change what an audience sees by changing the feed, not by sharing the album.",
+    "moved": "Each app decides what its display consumes: the party wall’s eligible photos, the stage’s approved originals or the campaign’s count rows.",
+    "remains": "The organiser owns who can see each surface. A venue technician still has to connect and test screens, networking and a fallback.",
+    "simpler": "For a small party, the host can select a few photos and run a slideshow on one laptop."
+  }
+}

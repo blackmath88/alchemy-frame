@@ -1,0 +1,49 @@
+{
+  "id": "pickup",
+  "name": "Pickup",
+  "question": "Can I still collect my picture after my booth closes?",
+  "claim": "In the native festival test, an issued claim still returned the original after station reduction and failed after explicit revocation.",
+  "shared": {
+    "status": "changed",
+    "excerpts": ["pickup-download", "pickup-browser", "pickup-browser-check", "pickup-native-check", "pickup-festival-close"],
+    "why": "A birthday or campaign guest can download from the saved-photo screen. The Foldkit festival visitor can redeem from the browser album or via the companion. This headline is from the separate native test calling Catalog.retrieve; FRAME 05 browser saveAndRetrieve is only a direct store read."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "Guest downloads the saved original",
+      "count": "1 selected original",
+      "presence": "operational",
+      "requirement": {"text": "Give the guest the actual picture, not just a preview or a stage link.", "excerpts": ["pickup-download"]},
+      "binding": {"text": "The Foldkit saved-photo screen points Download original at the saved image URL. It does not need the separate party invitation service.", "excerpts": ["pickup-download-original", "pickup-download"]},
+      "resource": {"text": "The saved image comes from the current browser album; the device store survives reload. The guest chooses where to put the downloaded file.", "excerpts": ["camera-scopes", "pickup-download"]},
+      "behaviour": {"text": "The download takes the selected original. No new audience permission is granted by saving a copy.", "excerpts": ["pickup-download", "mod-foldkit-rule"]},
+      "proof": {"text": "The archived Birthday browser receipt records original download after reload and browser restart, using Chromium’s generated webcam feed.", "kind": "recorded", "links": [{"label": "Birthday browser-original receipt", "path": "evidence/v2/browser-original.json"}]}
+    },
+    "festival": {
+      "concrete": "Private claim for one original",
+      "count": "1 tested claim after reduction",
+      "presence": "operational",
+      "requirement": {"text": "Let a guest collect their original after intake changes, without letting them browse the album or giving them stage access.", "excerpts": ["pickup-visitor", "pickup-native-check"]},
+      "binding": {"text": "Offline, RedeemBrowserTicket checks the scoped browser album. The connected route fetches one original from the companion; the native test calls Catalog.retrieve directly.", "excerpts": ["pickup-route", "pickup-browser", "pickup-connected", "pickup-native-check"]},
+      "resource": {"text": "The browser needs the same profile and an unexpired, unrevoked ticket. Native retrieval uses the event’s claim row and the original file.", "excerpts": ["pickup-browser-check", "pickup-native-check"]},
+      "behaviour": {"text": "Reducing station access did not revoke the existing native claim. The operator’s explicit revoke removed the claim row, not the original.", "excerpts": ["pickup-stage-withdraw", "pickup-festival-close", "pickup-native-revoke"]},
+      "proof": {"text": "The browser replay matches a visitor download to station A. Separately, the native test checks the E claim after reduction and sees it fail after revoke.", "kind": "recorded", "links": [{"label": "Foldkit visitor replay receipt", "path": "evidence/v2/birthday-to-festival.json"}, {"label": "Separate native festival claim receipt", "path": "studies/frame-05/native.json"}]}
+    },
+    "enterprise": {
+      "concrete": "Local download; proposed pickup beyond the activation device",
+      "count": "0 verified remote pickup services",
+      "presence": "proposed",
+      "requirement": {"text": "Offer the right activation’s photo to a remote guest without exposing the other albums.", "excerpts": ["pickup-native-check", "print-regional"]},
+      "binding": {"text": "Foldkit offers local download. The native campaign test calls Catalog directly and rejects cross-event retrieval; it is not a campaign HTTP pickup service.", "excerpts": ["pickup-download", "pickup-native-campaign", "pickup-connected"]},
+      "resource": {"text": "A remote service would need a delivery endpoint and scoped, expiring claims, plus rules for deletion and customer support.", "excerpts": ["pickup-native-check", "pickup-native-revoke"]},
+      "behaviour": {"text": "A local download works from the saved view. Delayed cross-device pickup for a campaign remains to be built and tested.", "excerpts": ["pickup-download", "print-regional"]},
+      "proof": {"text": "The documented campaign case is local download. The native recording reports two denied cross-event reads outside the HTTP event schema.", "kind": "proposal", "links": [{"label": "Foldkit campaign explanation", "path": "browser/src/frame/worldViews.ts"}, {"label": "Native campaign scope and limits", "path": "studies/frame-05/native.json"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Give a guest one photo without opening the whole event album.",
+    "moved": "The pickup service checks a scoped claim and returns one file. Station admission and claim revocation are separate controls.",
+    "remains": "The operator must choose claim expiry, post-event support and when to revoke. Files already downloaded cannot be recalled here.",
+    "simpler": "A parent can send the selected photo directly instead of maintaining tickets."
+  }
+}

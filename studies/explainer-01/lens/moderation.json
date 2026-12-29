@@ -1,0 +1,133 @@
+{
+  "headline": "The festival rehearsal needs an artist thumbnail before approval. The local campaign review can approve without one.",
+  "shared": [
+    {
+      "label": "Festival and campaign set approval after different checks",
+      "note": "The festival checks for an artist photo and a thumbnail. The campaign skips that check. Saving, pickup and approval remain separate.",
+      "excerpts": [
+        "mod-foldkit-rule"
+      ],
+      "focus": [
+        277,
+        278,
+        279,
+        280,
+        282
+      ]
+    },
+    {
+      "label": "The birthday host makes a separate wall decision",
+      "note": "The party uses a different approval path. Adding a photo to the album does not add it to the wall.",
+      "excerpts": [
+        "mod-party"
+      ],
+      "focus": [
+        144,
+        145
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "A saved photo is not an approval. Someone must decide whether to approve it."
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "The host decides what goes on the family wall. In the connected party, the wall must be enabled.",
+        "fragments": [
+          {
+            "excerpt": "mod-party-route",
+            "line": 222,
+            "text": "Enable the photo wall first."
+          }
+        ]
+      },
+      "festival": {
+        "say": "A reviewer makes the decision in the browser album.",
+        "code": {
+          "excerpt": "mod-browser-call",
+          "lines": [
+            1018,
+            1022
+          ],
+          "focus": [
+            1018,
+            1019,
+            1021,
+            1022
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "A reviewer makes the decision in the browser album.",
+        "code": {
+          "excerpt": "mod-browser-call",
+          "lines": [
+            1018,
+            1022
+          ],
+          "focus": [
+            1018,
+            1019,
+            1021,
+            1022
+          ]
+        },
+        "missing": {
+          "title": "No regional reviewer directory",
+          "text": "The campaign team would need to assign owners for each activation and build a service that enforces reviewer access."
+        }
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "The album holds the decision separately from the picture. Approving it does not edit the file."
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "Withdrawing approval takes the picture off the family wall without deleting it.",
+        "fragments": [
+          {
+            "excerpt": "display-feed",
+            "line": 242,
+            "text": "WHERE event=? AND approved=1"
+          }
+        ]
+      },
+      "festival": {
+        "say": "The preview approves nothing. Taking the picture off stage leaves pickup alone.",
+        "code": {
+          "excerpt": "process-artist-result",
+          "lines": [
+            256,
+            258
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "An approval adds to the activation’s count. It does not send the original to another album.",
+        "fragments": [
+          {
+            "excerpt": "mod-campaign-desk",
+            "line": 118,
+            "text": "Approval contributes to the central count. Originals stay in this activation."
+          }
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "title": "A different browser study has a different rule",
+    "text": "The later study checks a preparation flag, not an actual thumbnail. Its rule is not the one used by the local campaign review.",
+    "code": {
+      "excerpt": "mod-policy",
+      "lines": [
+        12,
+        14
+      ]
+    }
+  }
+}

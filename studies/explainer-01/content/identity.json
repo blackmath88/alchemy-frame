@@ -1,0 +1,49 @@
+{
+  "id": "identity",
+  "name": "Identity",
+  "question": "How can there be two photo number ones?",
+  "claim": "In FRAME 05’s browser study, the event, booth and sequence make the photo ID; the same WebP can have nine distinct device IDs.",
+  "shared": {
+    "status": "shared",
+    "excerpts": ["id-compose", "id-scenario", "id-stations", "save-studio", "id-nine"],
+    "why": "photoIdOf is the same function for Birthday A, Festival A–E and Enterprise A–C. Each studio action calls engine.run, which calls bindings.identity for that selection; identity calls photoIdOf. engine.run then uses saveAndRetrieve → booth.upload, which also calls photoIdOf. This names records, not people or permissions."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "One local photo number at booth A",
+      "count": "1 identity",
+      "presence": "operational",
+      "requirement": {"text": "Recognise a retry of the same capture without treating every replay as a new photo.", "excerpts": ["id-compose", "id-upload"]},
+      "binding": {"text": "identity supplies birthday, booth A and sequence 1. The fixture registry knows that one event and booth.", "excerpts": ["id-scenario", "save-binding"]},
+      "resource": {"text": "The original’s key contains the event and ID. Memory and IndexedDB can each hold that key; changing the backend does not rename or move the record.", "excerpts": ["save-core", "save-binding"]},
+      "behaviour": {"text": "The memory and device trials both report birthday.A.0001. They are separate stores using the same name.", "excerpts": ["id-compose", "id-scenario"]},
+      "proof": {"text": "The browser receipt records the same Birthday photo ID in both stores. It is not a family member’s identity.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}]}
+    },
+    "festival": {
+      "concrete": "Five booth names in a single event",
+      "count": "5 fixture identities",
+      "presence": "operational",
+      "requirement": {"text": "Tell booth A’s first photo from booth E’s first even though the fixture bytes match.", "excerpts": ["id-compose", "id-scenario"]},
+      "binding": {"text": "The browser study selects a booth A–E within festival. It constructs a one-station fixture registry for each invocation.", "excerpts": ["id-scenario", "save-binding"]},
+      "resource": {"text": "The booth name is part of the stored identity inside one local event partition. It does not create one database per booth.", "excerpts": ["save-core", "save-device"]},
+      "behaviour": {"text": "All five fixture captures start at sequence 1 and receive different IDs. Selecting a booth is not the same as authenticating a station.", "excerpts": ["id-compose", "id-scenario"]},
+      "proof": {"text": "The browser check reads five station records in one festival event. A separate Node negative check uses a campaign binding, not festival station credentials.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}, {"label": "FRAME 05 check source", "path": "browser/test05.mjs"}]}
+    },
+    "enterprise": {
+      "concrete": "Music, Sports and Retail activation keys",
+      "count": "3 fixture identities",
+      "presence": "operational",
+      "requirement": {"text": "Keep local numbering meaningful when each activation starts its own album.", "excerpts": ["id-scenario", "camera-positions"]},
+      "binding": {"text": "The browser maps A, B and C to separate activation keys. The native Catalog test instead uses station A and photo_0001 in all three events.", "excerpts": ["id-scenario", "camera-positions", "id-native"]},
+      "resource": {"text": "The browser uses event-prefixed keys in one IndexedDB database. The native fixture uses separate event rows in one local Catalog.", "excerpts": ["save-core", "save-device", "id-native"]},
+      "behaviour": {"text": "Identical fixture bytes do not collapse the three records or carry an approval between activations.", "excerpts": ["id-compose", "mod-review"]},
+      "proof": {"text": "The browser receipt lists distinct activation IDs. A separate native receipt repeats the local ID in three event rows and reports two refused cross-event reads.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}, {"label": "Separate native Catalog receipt", "path": "studies/frame-05/native.json"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Name a retry and distinguish first photos without a single counter for the whole festival.",
+    "moved": "The application has to choose the event key and booth before it derives the photo ID.",
+    "remains": "The event operator still assigns booth identities. A service owner must enforce access and decide how to allocate sequences safely if multiple clients share a booth.",
+    "simpler": "For one family album, date-stamped filenames in one folder may be enough."
+  }
+}
