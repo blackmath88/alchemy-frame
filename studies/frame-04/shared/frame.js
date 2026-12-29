@@ -280,8 +280,8 @@ function trace(p) {
   const route = physical
     ? `<div class="cutaway">${origin}<div class="mechanism"><small>SPEICHER</small><b>Album · ${pad(album().length)}</b><div class="rollers"></div>${destination}<div class="slot"></div></div></div>`
     : world
-      ? `<div class="trail">${origin}<svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M50 65Q80 160 147 119"/><path class="${connected ? 'linked' : ''}" d="M147 119Q211 80 240 146"/></svg>${btn('locate', 'Album', 'place')}${destination}</div>`
-      : `<div class="patch">${origin}<div class="channels"><div><small>01</small><b>Album</b><span>● Gespeichert</span></div><div><small>02</small>${destination}<span>${connected ? '● ' + pad(p.prints || 0) + ' Drucke' : 'Offen'}</span></div></div></div>`
+      ? `<div class="trail">${origin}<svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M50 65Q80 160 147 119"/><path class="${connected ? 'linked' : ''}" d="M147 119Q211 104 231 45"/></svg>${btn('locate', 'Album', 'place')}${destination}</div>`
+      : `<div class="patch">${origin}<div class="channels"><div><small>01</small><b>Album</b><span>● Gespeichert</span></div><div><small>02</small>${destination}<span>${connected ? '● ' + pad(p.prints || 0) + (p.prints === 1 ? ' Druck' : ' Drucke') : 'Offen'}</span></div></div></div>`
   const lessons = [
     'Dein Foto liegt im Album dieses Browsers. Es bleibt nach dem Neuladen erhalten.',
     connected
@@ -664,6 +664,8 @@ window.onstorage = (e) => {
     if (!timer && !['pickup', 'review'].includes(view)) {
       const focus = document.activeElement
       render(focus.dataset.do)
+      if (focus.dataset.do)
+        document.activeElement.scrollIntoView({ block: 'nearest' })
       if (focus.matches('.compact')) root.querySelector('.compact')?.focus()
     }
   }

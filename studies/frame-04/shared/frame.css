@@ -956,8 +956,8 @@ figcaption {
   background: var(--paper);
 }
 .trail > button:last-child {
-  top: 75%;
-  left: 80%;
+  top: 23%;
+  left: 77%;
   white-space: nowrap;
   animation: none;
 }
@@ -1164,5 +1164,17 @@ figcaption {
 @media (max-width: 365px) {
   .plate h1 {
     font-size: 18px;
+  }
+}
+
+@media (max-width: 620px) {
+  .world .v-camera {
+    padding-top: 6px;
+  }
+  .world .tent h1 {
+    margin: 8px 0;
+  }
+  .world .tent .actions {
+    margin-top: 16px;
   }
 }

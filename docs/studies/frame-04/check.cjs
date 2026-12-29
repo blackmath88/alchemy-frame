@@ -1,5 +1,4 @@
 const pw = require('playwright'),
-  path = require('node:path'),
   assert = require('node:assert/strict')
 const host = process.env.FRAME_URL || 'http://127.0.0.1:4176',
   engine = process.argv[2] || 'chromium'
