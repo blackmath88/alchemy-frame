@@ -131,3 +131,7 @@ The Bitfocus 5.1.4 study generated a Distilled reader from the official local ro
 ## FRAME 03–04 · 29 December 2026
 
 [Review the independent HTML studies](https://study.frame-04-alchemy-frame.pages.dev/) · [Five-minute guide](studies/frame-04/README.md) · [Verification and limits](studies/frame-04/verification.md). Use [standalone b3479b1](studies/frame-03/standalone.md) as the behaviour reference. [Lab PR 25](studies/frame-03/lab.md) remains the pinned teaching integration. Capture recipes and all new roles are synthetic. No change to the Foldkit app or companion. Await owner visual evaluation before adopting a direction or starting the [proposed Effect UI port](studies/frame-04/port.md).
+
+## FRAME 05 · 29 December 2026
+
+[Exhibit](https://study.frame-05-alchemy-frame.pages.dev/) · [Guide, reproduction and findings](studies/frame-05/README.md) · [Review limits](studies/frame-05/review.md). The second apply now has its own consumption proof. Its outputs equal the earlier values. Registration and handler checks reveal the difference. The new evidence is separate from the historical benchmark. No Effect UI migration yet.

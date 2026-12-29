@@ -4,6 +4,8 @@
 
 **One photograph. Three scales. How much code stays the same?**
 
+[Try FRAME 05](https://study.frame-05-alchemy-frame.pages.dev/) · [Walkthrough, comparison and reproducible evidence](docs/studies/frame-05/README.md)
+
 FRAME is an interactive demonstration of Effect and Alchemy. Repeat a familiar action at a birthday, a festival and a campaign. Find the shared lines, inspect what changes around them and see what that means for the photograph.
 
 [Follow the code and evidence](docs/EXPLAINING-SCALE.md) · Why adding four booths proposed two updates and zero new resources, and what the experiment actually ran.
