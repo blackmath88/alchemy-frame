@@ -2,13 +2,17 @@
 
 [The photograph that needed a stage](GENESIS.md) · how a photo booth became a question about infrastructure.
 
-**One photograph. Three scales. How much code stays the same?**
+**One app. Three levels of scale.**
+
+[Project vision](docs/FRAME-VISION.md) · [HTML build brief](docs/FRAME-HTML-MISSION.md) · [Layout references](studies/layout/README.md)
+
+The activity stays familiar. Which lines survive the move from a birthday laptop to a festival booth and an enterprise campaign?
 
 [Try FRAME 05](https://study.frame-05-alchemy-frame.pages.dev/) · [Walkthrough, comparison and reproducible evidence](docs/studies/frame-05/README.md)
 
 FRAME is an interactive demonstration of Effect and Alchemy. Repeat a familiar action at a birthday, a festival and a campaign. Find the shared lines, inspect what changes around them and see what that means for the photograph.
 
-[Follow the code and evidence](docs/EXPLAINING-SCALE.md) · Why adding four booths proposed two updates and zero new resources, and what the experiment actually ran.
+[Follow the code and evidence](docs/EXPLAINING-SCALE.md) · Why the FRAME 05 local run applied two updates and created zero additional resources, and what the experiment actually ran.
 
 FRAME is a working research artifact built with Effect, Foldkit and Alchemy.
 
