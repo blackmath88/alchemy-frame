@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="data:," />
+  <title>FRAME 04 · Vergleich</title>
+  <link rel="stylesheet" href="../shared/frame.css" />
+  <link rel="stylesheet" href="review.css" />
+  <header>
+    <strong><i></i>FRAME &nbsp;04</strong><span>Entwurfsstudien</span
+    ><button id="reset">Zurücksetzen</button>
+  </header>
+  <main>
+    <h1>Drei Wege zum Foto.</h1>
+    <form>
+      <label
+        >Szene<select name="mode">
+          <option value="birthday">Geburtstag</option>
+          <option value="festival">Festival</option>
+          <option value="campaign">Kampagne</option>
+        </select></label
+      >
+      <label
+        >Ansicht<select name="view">
+          <option value="">Einstieg</option>
+          <option value="camera">Kamera</option>
+          <option value="detail">Foto</option>
+          <option value="trace">Fotoweg</option>
+          <option value="print">Druck</option>
+          <option value="wall">Regie</option>
+          <option value="queue">Freigabe</option>
+          <option value="stage">Bühne</option>
+          <option value="pickup">Abholung</option>
+          <option value="overview">Zentrale</option>
+        </select></label
+      >
+      <label
+        >Format<select name="width">
+          <option>1440</option>
+          <option>1024</option>
+          <option>768</option>
+          <option>390</option>
+          <option>320</option>
+          <option>1920</option>
+        </select></label
+      >
+      <label
+        >Bewegung<select name="speed">
+          <option value="normal">1×</option>
+          <option value="slow">⅓×</option>
+          <option value="instant">Ohne Übergänge</option>
+        </select></label
+      >
+    </form>
+    <div id="compare"></div>
+    <details>
+      <summary>Bewegung testen</summary>
+      <p>
+        In der Kamera auslösen, den Countdown abbrechen, erneut auslösen und
+        speichern. Beobachte das Bild auf dem Weg ins Album. Unter „Fotoweg“ den
+        Drucker anschließen. Unter „Freigabe“ die Vorschau erstellen,
+        veröffentlichen und zurückziehen. Für denselben Ablauf das Tempo
+        wechseln und zurücksetzen. Die Systemeinstellung für reduzierte Bewegung
+        hat Vorrang.
+      </p>
+    </details>
+    <details>
+      <summary>Umfang und Grenzen</summary>
+      <p>
+        Alle Motive und Rollen sind simuliert. Bildausschnitt und Bearbeitung
+        bleiben lokal in diesem Browser. Keine echte Kamera, kein Druckgerät,
+        keine Cloud. Die Vergleichsbeispiele verwenden eigene Alben mit je einem
+        Startfoto. „Zurücksetzen“ leert nur diese Beispiele. Die direkten
+        Einstiege öffnen die eigenständigen Anwendungen. Vollbild öffnet den
+        gewählten Vergleich bei natürlicher Größe.
+      </p>
+    </details>
+  </main>
+  <script type="module" src="review.js"></script>
+</html>
