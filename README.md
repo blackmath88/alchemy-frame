@@ -2,9 +2,13 @@
 
 [The photograph that needed a stage](GENESIS.md) · how a photo booth became a question about infrastructure.
 
-**Infrastructure for experiences.**
+**One photograph. Three scales. How much code stays the same?**
 
-One application. Three worlds. Take a photograph, follow it from the shutter to its audience, then change what supports that journey. FRAME is a working research artifact built with Effect, Foldkit and Alchemy.
+FRAME is an interactive demonstration of Effect and Alchemy. Repeat a familiar action at a birthday, a festival and a campaign. Find the shared lines, inspect what changes around them and see what that means for the photograph.
+
+[Follow the code and evidence](docs/EXPLAINING-SCALE.md) · Why adding four booths proposed two updates and zero new resources, and what the experiment actually ran.
+
+FRAME is a working research artifact built with Effect, Foldkit and Alchemy.
 
 ![The Birthday booth with its garden replay and shutter controls](docs/evidence/v2-final/birthday.png)
 
