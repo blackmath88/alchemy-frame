@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "FRAME 04 synthetic browser studies",
+  "pins": {"source":"bd4312b", "playwright":"1.66.1", "axe-core":"4.14.1"},
+  "capability": "Visit three scales, retain a photo recipe and withdraw stage display",
+  "implementation": "Static HTML, CSS, JavaScript and same-origin browser storage",
+  "authority": "Simulated roles within one test browser profile",
+  "owner": "Browser profile",
+  "mode": "synthetic",
+  "plan": {"resources":[], "edges":[], "outputs":[], "provenance":"No Alchemy plan executed by the HTML studies"},
+  "runtime": {"bindings":["localStorage","storage event"], "provenance":"Chromium on the Pages preview"},
+  "receipt": {"operation":"prepare, approve, observe in second tab, withdraw and observe removal", "outcome":"passed across all three studies", "error":null, "provenance":"Two-tab browser check described in verification.md"},
+  "comparison": {"physical":"printer insert","world":"destination on map","instrument":"output channel"}
+}
