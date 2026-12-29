@@ -1,0 +1,824 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "frame-05",
+  "mode": "recorded-native-local",
+  "pins": {
+    "base": "caa9f9e4e631fa8e90b3a50dc8fea6326e43e2ba",
+    "effect": "4.1.4",
+    "alchemy": "2.0.0-beta.87",
+    "runner": "companion/native05.mjs",
+    "sourceSha256": "002a51d6cd34f5932a827bf75776f78ad7e2803d5517a95d1e286305ad8e1b2a",
+    "input": "studies/frame-04/shared/party.webp",
+    "inputSha256": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+  },
+  "capability": "save, claim, retrieve, verify",
+  "authority": "temporary station, operator and display roles",
+  "owner": "owned temporary workspace",
+  "implementation": "saveRetrieve05 via CatalogLayer (Effect), Catalog + SQLite + content-addressed files",
+  "plan": {
+    "resources": [
+      {
+        "id": "workspace",
+        "type": "FRAME.Workspace",
+        "action": "update"
+      },
+      {
+        "id": "catalog",
+        "type": "FRAME.Catalog",
+        "action": "update"
+      }
+    ],
+    "edges": [
+      [
+        "catalog",
+        "workspace"
+      ]
+    ],
+    "outputs": {
+      "directory": "event",
+      "profile": "birthday",
+      "printCapability": "none"
+    },
+    "provenance": "planStack and applyStack, one → five"
+  },
+  "runtime": {
+    "bindings": [
+      "CatalogService",
+      "VirtualIppService"
+    ],
+    "provenance": "exerciseStations opens each Apply result. The test reads stationCount from the registration."
+  },
+  "receipt": {
+    "operation": "one → five → one",
+    "outcome": "passed",
+    "error": null,
+    "provenance": "node companion/native05.mjs",
+    "sameOutputValues": true
+  },
+  "runs": [
+    {
+      "id": "one",
+      "config": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "create"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "create"
+        }
+      ],
+      "edges": [
+        [
+          "catalog",
+          "workspace"
+        ]
+      ],
+      "driftDetected": false,
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "create"
+        },
+        {
+          "id": "catalog",
+          "action": "create"
+        }
+      ],
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "registration": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "stations": [
+        "A"
+      ],
+      "status": {
+        "A": 200,
+        "B": 403,
+        "C": 403,
+        "D": 403,
+        "E": 403
+      },
+      "verified": 1,
+      "photos": [
+        {
+          "event": "birthday",
+          "station": "A",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        }
+      ],
+      "retained": 1,
+      "repeat": [
+        {
+          "id": "workspace",
+          "action": "noop"
+        },
+        {
+          "id": "catalog",
+          "action": "noop"
+        }
+      ],
+      "converged": true
+    },
+    {
+      "id": "five",
+      "config": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "update"
+        }
+      ],
+      "edges": [
+        [
+          "catalog",
+          "workspace"
+        ]
+      ],
+      "driftDetected": false,
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "action": "update"
+        }
+      ],
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "registration": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "stations": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "status": {
+        "A": 200,
+        "B": 200,
+        "C": 200,
+        "D": 200,
+        "E": 200
+      },
+      "verified": 5,
+      "photos": [
+        {
+          "event": "birthday",
+          "station": "A",
+          "id": "photo_0002",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "birthday",
+          "station": "B",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "birthday",
+          "station": "C",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "birthday",
+          "station": "D",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "birthday",
+          "station": "E",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        }
+      ],
+      "retained": 6,
+      "repeat": [
+        {
+          "id": "workspace",
+          "action": "noop"
+        },
+        {
+          "id": "catalog",
+          "action": "noop"
+        }
+      ],
+      "converged": true
+    },
+    {
+      "id": "back",
+      "config": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "update"
+        }
+      ],
+      "edges": [
+        [
+          "catalog",
+          "workspace"
+        ]
+      ],
+      "driftDetected": false,
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "action": "update"
+        }
+      ],
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "registration": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "stations": [
+        "A"
+      ],
+      "status": {
+        "A": 200,
+        "B": 403,
+        "C": 403,
+        "D": 403,
+        "E": 403
+      },
+      "verified": 1,
+      "photos": [
+        {
+          "event": "birthday",
+          "station": "A",
+          "id": "photo_0003",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        }
+      ],
+      "retained": 7,
+      "repeat": [
+        {
+          "id": "workspace",
+          "action": "noop"
+        },
+        {
+          "id": "catalog",
+          "action": "noop"
+        }
+      ],
+      "converged": true
+    },
+    {
+      "id": "printer",
+      "config": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "update"
+        },
+        {
+          "id": "virtual-ipp",
+          "type": "FRAME.VirtualIppSpool",
+          "action": "create"
+        }
+      ],
+      "edges": [
+        [
+          "catalog",
+          "workspace"
+        ],
+        [
+          "virtual-ipp",
+          "workspace"
+        ]
+      ],
+      "driftDetected": false,
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "action": "update"
+        },
+        {
+          "id": "virtual-ipp",
+          "action": "create"
+        }
+      ],
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "registration": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "stations": [],
+      "verified": 0,
+      "retained": 7,
+      "repeat": [
+        {
+          "id": "workspace",
+          "action": "noop"
+        },
+        {
+          "id": "catalog",
+          "action": "noop"
+        },
+        {
+          "id": "virtual-ipp",
+          "action": "noop"
+        }
+      ],
+      "converged": true
+    },
+    {
+      "id": "repair",
+      "config": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "update"
+        },
+        {
+          "id": "virtual-ipp",
+          "type": "FRAME.VirtualIppSpool",
+          "action": "update"
+        }
+      ],
+      "edges": [
+        [
+          "catalog",
+          "workspace"
+        ],
+        [
+          "virtual-ipp",
+          "workspace"
+        ]
+      ],
+      "driftDetected": true,
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "action": "update"
+        },
+        {
+          "id": "virtual-ipp",
+          "action": "update"
+        }
+      ],
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "registration": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "stations": [],
+      "verified": 0,
+      "retained": 7,
+      "repeat": [
+        {
+          "id": "workspace",
+          "action": "noop"
+        },
+        {
+          "id": "catalog",
+          "action": "noop"
+        },
+        {
+          "id": "virtual-ipp",
+          "action": "noop"
+        }
+      ],
+      "converged": true
+    },
+    {
+      "id": "release",
+      "config": null,
+      "resources": [
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "delete"
+        },
+        {
+          "id": "virtual-ipp",
+          "type": "FRAME.VirtualIppSpool",
+          "action": "delete"
+        },
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "delete"
+        }
+      ],
+      "edges": [],
+      "driftDetected": false,
+      "applied": [
+        {
+          "id": "catalog",
+          "action": "delete"
+        },
+        {
+          "id": "virtual-ipp",
+          "action": "delete"
+        },
+        {
+          "id": "workspace",
+          "action": "delete"
+        }
+      ],
+      "operations": [
+        "release"
+      ],
+      "outputs": {},
+      "registration": null,
+      "stations": [],
+      "verified": 0,
+      "retained": 7,
+      "repeat": [],
+      "converged": true
+    }
+  ],
+  "comparison": {
+    "steps": [
+      {
+        "id": "one",
+        "operation": "register",
+        "verified": 1,
+        "retained": 1
+      },
+      {
+        "id": "five",
+        "operation": "register",
+        "verified": 5,
+        "retained": 6
+      },
+      {
+        "id": "back",
+        "operation": "register",
+        "verified": 1,
+        "retained": 7
+      }
+    ],
+    "samePhotosAndAccess": true,
+    "manualDriftRepair": true,
+    "retained": 7
+  },
+  "sticker": {
+    "originalSha256": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+    "derivativeSha256": "4f66e00c963d9cc63e9d16796f8f2bd110fce1258464ce423b60bad9f206da13",
+    "format": "SVG with embedded WebP + star",
+    "resources": [
+      {
+        "id": "workspace",
+        "action": "noop"
+      },
+      {
+        "id": "catalog",
+        "action": "noop"
+      }
+    ],
+    "hasChanges": false
+  },
+  "campaign": {
+    "states": [
+      {
+        "event": "music",
+        "id": "photo_0001",
+        "saved": 1,
+        "approved": 1
+      },
+      {
+        "event": "sports",
+        "id": "photo_0001",
+        "saved": 1,
+        "approved": 0
+      },
+      {
+        "event": "retail",
+        "id": "photo_0001",
+        "saved": 1,
+        "approved": 0
+      }
+    ],
+    "refusedCrossEventReads": 2,
+    "storage": "one local Catalog, logical event keys",
+    "resources": [
+      {
+        "id": "workspace",
+        "action": "noop"
+      },
+      {
+        "id": "catalog",
+        "action": "noop"
+      }
+    ]
+  },
+  "print": {
+    "fixture": "syntheticPng(45,1)",
+    "validated": true,
+    "jobsBefore": 0,
+    "jobsAfter": 1,
+    "status": "accepted",
+    "jobState": 9,
+    "completion": "completed",
+    "digest": "e77e9916ff058fb4620c71f923a40ece79e981f31bfec59f32a8e5b82d66e83a",
+    "physicalPrint": false
+  },
+  "drift": {
+    "expected": {
+      "profile": "birthday",
+      "printCapability": "virtual-ipp",
+      "qrClaim": true,
+      "stationCount": 1,
+      "storageBackend": "local-filesystem"
+    },
+    "observed": {
+      "drifted": true,
+      "reason": "test-owned-drift"
+    },
+    "detected": true,
+    "repaired": {
+      "profile": "birthday",
+      "printCapability": "virtual-ipp",
+      "qrClaim": true,
+      "stationCount": 1,
+      "storageBackend": "local-filesystem"
+    },
+    "converged": true
+  },
+  "festival": {
+    "open": {
+      "config": {
+        "profile": "festival",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "create"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "create"
+        }
+      ],
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "create"
+        },
+        {
+          "id": "catalog",
+          "action": "create"
+        }
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "festival",
+        "printCapability": "none"
+      },
+      "operations": [
+        "register"
+      ],
+      "converged": true,
+      "stations": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "status": {
+        "A": 200,
+        "B": 200,
+        "C": 200,
+        "D": 200,
+        "E": 200
+      },
+      "verified": 5,
+      "photos": [
+        {
+          "event": "festival",
+          "station": "A",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "festival",
+          "station": "B",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "festival",
+          "station": "C",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "festival",
+          "station": "D",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        },
+        {
+          "event": "festival",
+          "station": "E",
+          "id": "photo_0001",
+          "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43"
+        }
+      ]
+    },
+    "close": {
+      "config": {
+        "profile": "festival",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "resources": [
+        {
+          "id": "workspace",
+          "type": "FRAME.Workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "type": "FRAME.Catalog",
+          "action": "update"
+        }
+      ],
+      "applied": [
+        {
+          "id": "workspace",
+          "action": "update"
+        },
+        {
+          "id": "catalog",
+          "action": "update"
+        }
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "festival",
+        "printCapability": "none"
+      },
+      "operations": [
+        "register"
+      ],
+      "converged": true,
+      "status": {
+        "A": 200,
+        "B": 403,
+        "C": 403,
+        "D": 403,
+        "E": 403
+      },
+      "retained": 5
+    },
+    "feedCounts": [
+      0,
+      1,
+      0
+    ],
+    "claimSurvivedReduction": true,
+    "explicitRevocation": true
+  },
+  "limits": [
+    "Sequential requests, no throughput measurement",
+    "Birthday profile, synthetic station identities A–E",
+    "Catalog alone does not gate station count",
+    "Print uses a separate PNG and a loopback listener",
+    "Campaign is a local Catalog experiment outside the HTTP event schema"
+  ]
+}
