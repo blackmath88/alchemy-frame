@@ -1038,3 +1038,20 @@ figure {
   max-width: 65ch;
   margin-bottom: 10vh;
 }
+/* Keep enlarged controls reachable when the content area is very narrow. */
+body { container-type: inline-size }
+@container (max-width: 300px) {
+  header { display:flex; position:static; flex-wrap:wrap; }
+  #scales {width:100%; flex-wrap:wrap}
+  #anchor {top:0;flex-wrap:wrap}
+  #anchor img {display:none}
+  .nodes {flex-wrap:wrap;gap:4px}
+  .wires {display:none}
+  .sinks {margin-top:8px;flex-wrap:wrap}
+  .sinks:has(:nth-child(3)) .sink {max-width:100%}
+  .world .diagram {position:relative;aspect-ratio:auto;padding-top:0}
+  .questions {grid-template-columns:1fr}
+  .delta {grid-template-columns:1fr}
+  .settings label {flex-wrap:wrap}
+  h1,h2,button,small {overflow-wrap:anywhere}
+}
