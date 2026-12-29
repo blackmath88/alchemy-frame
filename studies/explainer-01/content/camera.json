@@ -4,7 +4,7 @@
   "question": "Can I change the camera without changing what the shutter does?",
   "claim": "In the Foldkit booth, CaptureDraftPhoto reads PNGs through CaptureInput from a webcam, a replay or a generated image.",
   "shared": {
-    "status": "shared",
+    "status": "shared-core",
     "excerpts": ["camera-shutter", "camera-dispatch", "camera-caller", "camera-select", "camera-consume", "camera-provide"],
     "why": "In the Foldkit booth, Birthday, Festival and Enterprise all use view.ts’s Take photo → update.ts’s ClickedShutter or TickedCountdown → captureDraftCommand → CaptureDraftPhoto. For Birthday the caller supplies the birthday replay or opted-in webcam; Festival supplies the station replay or opted-in webcam; Enterprise omits replay and disables webcam toggle. This is not the separate Birthday party route or either numbered study."
   },

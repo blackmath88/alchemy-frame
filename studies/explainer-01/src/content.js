@@ -53,7 +53,7 @@ export const PROOF_KIND_META = {
 
 export const SHARED_STATUS_META = {
   shared: { symbol: '＝', label: 'Shared source', explain: 'The same lines run in every world. They appear once, here.' },
-  'shared-core': { symbol: '≈', label: 'Shared core', explain: 'One function serves several worlds, with different rules or wiring around it.' },
+  'shared-core': { symbol: '≈', label: 'Shared core', explain: 'One function runs in every world shown here. What is wired into it differs.' },
   changed: { symbol: '≠', label: 'No single shared path', explain: 'These worlds take different routes through the code. This is what each route starts from.' },
   unverified: { symbol: '?', label: 'Not verified', explain: 'Nobody has shown that these worlds share this code.' },
 };

@@ -77,6 +77,27 @@ test('every line in every excerpt is digest-checked; a one-character change name
   }
 })
 
+test('a line quoted twice names every excerpt it breaks', () => {
+  const byLine = new Map()
+  for (const [id, { path, lines }] of Object.entries(excerpts))
+    for (let n = lines[0]; n <= lines[1]; n++) byLine.set(path + ':' + n, [...(byLine.get(path + ':' + n) ?? []), id])
+  const [where, ids] = [...byLine].find(([, ids]) => ids.length > 1)
+  const temp = mkdtempSync(join(tmpdir(), 'frame-twice-'))
+  try {
+    for (const path of new Set([...Object.values(excerpts).map(entry => entry.path), ...capabilities.flatMap(value => Object.values(value.worlds).flatMap(world => world.proof.links.map(link => link.path)))])) {
+      mkdirSync(dirname(join(temp, path)), { recursive: true })
+      copyFileSync(sourceFile(root, path, path), join(temp, path))
+    }
+    const [path, line] = [where.slice(0, where.lastIndexOf(':')), Number(where.slice(where.lastIndexOf(':') + 1))]
+    const source = readFileSync(join(temp, path), 'utf8').split('\n')
+    source[line - 1] += ' '
+    writeFileSync(join(temp, path), source.join('\n'))
+    assert.throws(() => build({ root: temp }), error => ids.every(id => error.message.includes(id + ' (')))
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
+})
+
 test('CLI emits importable pinned output and rejects a changed source without replacing it', async () => {
   const temp = mkdtempSync(join(tmpdir(), 'frame-excerpts-'))
   try {

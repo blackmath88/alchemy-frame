@@ -30,8 +30,12 @@ export function verifyExcerpt(id, entry, bytes) {
 
 export function build({ study = STUDY, root = defaultRoot(study), ids } = {}) {
   const { excerpts, capabilities } = loadContent({ study, root, ids })
-  const entries = Object.fromEntries(Object.entries(excerpts).map(([id, entry]) =>
-    [id, verifyExcerpt(id, entry, readFileSync(sourceFile(root, entry.path, id)))]))
+  // Several excerpts can quote the same line, so report every broken one and not just the first.
+  const entries = {}, broken = []
+  for (const [id, entry] of Object.entries(excerpts)) {
+    try { entries[id] = verifyExcerpt(id, entry, readFileSync(sourceFile(root, entry.path, id))) } catch (error) { broken.push(error.message) }
+  }
+  if (broken.length) throw Error(broken.join('\n'))
   const lenses = loadLenses({ study, ids: capabilities.map(value => value.id), excerpts: entries })
   const output = resolve(study, 'content.generated.js')
   const temporary = output + '.' + process.pid + '.tmp'
