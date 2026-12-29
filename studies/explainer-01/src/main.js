@@ -152,8 +152,13 @@ export function boot() {
     pendingFocus = null;
     if (target && typeof target.focus === 'function') {
       target.focus({ preventScroll: true });
-      const { top, bottom } = target.getBoundingClientRect();
-      if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: 'center' });
+      const reveal = () => {
+        const { top, bottom } = target.getBoundingClientRect();
+        if (document.activeElement === target && (top < 0 || bottom > window.innerHeight)) target.scrollIntoView({ block: 'center' });
+      };
+      reveal();
+      // After Back, the browser restores its own scroll position a little later and may push the control out again.
+      requestAnimationFrame(() => requestAnimationFrame(reveal));
     }
   }
 
@@ -315,6 +320,7 @@ export function boot() {
   window.addEventListener('popstate', () => {
     const restored = parseStateFromLocation(window.location);
     const current = store.getState();
+    appController.closeModal();
     if (restored.view === 'entrance') {
       pendingFocus = { selector: '[data-action="start-birthday"]' };
     } else if (restored.depth === 'compare') {

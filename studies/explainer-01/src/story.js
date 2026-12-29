@@ -93,9 +93,9 @@ export const STORY_SCENES = [
     cap: 'pickup',
     kind: 'recorded',
     who: 'A guest, the morning after',
-    ask: 'The booths are gone. Can I still get my picture?',
+    ask: 'My booth is closed. Can I still get my picture?',
     decisions: [
-      { id: 'stop', label: 'Stop taking photos', note: 'The limit goes from five stations back to one.' },
+      { id: 'stop', label: 'Stop photos at B to E', note: 'The limit goes from five stations to one. The run never closed the last one.' },
       { id: 'cancel', label: 'Cancel the ticket', note: 'An operator removes the claim, not the picture.' },
       { id: 'release', label: 'Remove the resources', note: 'Recorded in a separate run: the registration goes, the files stay.' },
       { id: 'erase', label: 'Delete the files', note: 'Nobody ran this. It would be a separate and final step.' },
