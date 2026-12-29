@@ -2,6 +2,14 @@
 
 Programme context: read https://github.com/blackmath88/grimoire-effect-foldkit-alchemy/blob/main/AGENT-BRIEF.md first.
 
+## FRAME’s purpose
+
+Read [Explaining scale](docs/EXPLAINING-SCALE.md) before planning work. FRAME is a teaching exhibit about Effect and Alchemy. Repeat one operation at Birthday, Festival and Campaign scale. Show which code runs unchanged, which bindings, resources or policies change, and what that means for the photograph. Prioritise the explanation and reproducible evidence. Defer operational photo-booth features unless they teach a specific difference.
+
+Treat “same code” as a claim to verify per operation. Distinguish simulated, planned, applied and observed outcomes. The one-to-five comparison reused the initial outputs. Preserve existing studies and disclose divergent paths.
+
+## Working agreements
+
 Read FOLDKIT.md before browser changes and the installed version-matched Effect AGENTS.md before Effect changes. Preserve Foldkit model/message/update/view boundaries. Do not upgrade dependencies incidentally. Browser and companion intentionally have independent pinned dependency trees.
 
 subtree_prompted: true
