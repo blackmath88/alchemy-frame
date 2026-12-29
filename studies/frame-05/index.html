@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>FRAME 05 — Ein Foto, drei Maßstäbe</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="./"><i></i>FRAME <sup>05</sup></a>
+      <nav aria-label="Maßstab" id="scales"></nav>
+      <button id="lab" data-act="menu">Experimente <span>↗</span></button>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Ein Foto. Drei Maßstäbe.</h1>
+        <p>Was bleibt vom Code, wenn die Fotobox wächst?</p>
+      </div>
+      <div id="anchor"></div>
+      <div id="stage">
+        <section id="scene" aria-label="Foto und Architektur"></section>
+        <section id="reader" aria-label="Quellcode">
+          <div id="code"></div>
+          <div id="changes"></div>
+        </section>
+      </div>
+      <section id="experiment"></section>
+    </main>
+    <footer>
+      <a href="review.html">Studien vergleichen ↗</a
+      ><span>Nur Testmotiv · Lokal im Browser</span
+      ><button data-act="reset">Zurücksetzen</button>
+    </footer>
+    <dialog aria-labelledby="sheetTitle">
+      <div class="bar">
+        <h2 id="sheetTitle"></h2>
+        <button data-act="close" aria-label="Schließen">✕</button>
+      </div>
+      <div id="sheet"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script type="module" src="studio.js"></script>
+  </body>
+</html>

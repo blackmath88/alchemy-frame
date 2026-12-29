@@ -1,0 +1,35 @@
+# Exhibit review and verification
+
+[Desktop renders](desktop.webp) · [Phone renders](mobile.webp) · [Deployed revision](https://0c497c33.frame-05-alchemy-frame.pages.dev/) · [Owner review hub](https://study.frame-05-alchemy-frame.pages.dev/review)
+
+## Design judgement
+
+A gives the source the most space. It rewards developers but delays the first shutter on phones. B makes the difference between a shared destination and independent destinations easiest to see. It uses one illustrated park for all scales, so the physical geography should be read as a diagram. C makes the visitor predict something testable. It is strongest with a facilitator and weaker when someone wants to take a photo immediately.
+
+The integrated recommendation starts with the synthetic photograph, uses the park as the working connection diagram and pins the common lines beside it. The prediction follows the first action. It leaves detailed provider evidence in a reader. There is no inferred owner approval.
+
+[Victor's Learnable Programming](https://worrydream.com/LearnableProgramming/index.html) informed the local explanation of a selected line. [Ciechanowski's Cameras and Lenses](https://ciechanow.ski/cameras-and-lenses/) informed changing one input while keeping a visual reference. [Case's Evolution of Trust](https://ncase.me/trust/) suggested committing a prediction before observing an outcome. [VS Code comparison tools](https://code.visualstudio.com/docs/editing/getting-started/tips-and-tricks) informed keeping unchanged code stationary and concentrating differences in a short adjacent comparison. The prior [FRAME 04 research](../frame-04/README.md) informed the shutter, input photograph, operational indicators and accessible alternatives. DM Sans and JetBrains Mono are local with their licence files. The portrait and park are original FRAME 04 synthetic assets.
+
+## Refinement and review
+
+Applied the repository's refine-ui process from Effect UI tools/refine-ui at 92b9ccd.
+
+1. **Composition.** At 1440 the code and photograph could be read together. At 390 the first Predict layout looked like the default exhibit and hid the question below the camera. Move the experiment before the camera on mobile and put the scale-specific consequence beside the headline. Retain the photo in the sticky reference.
+2. **Detail.** The labels and controls on the map needed stronger separation. Added opaque surfaces, changed the mobile heading wrap, exposed the current binding by name and added an inline save where the shutter could be offscreen. At 200% CSS zoom in 390 px, content initially spanned 572 px. A narrow container rule wraps the navigation and stations and moves the diagram below the illustration. A repeat measured 390 px. This is a layout probe, not a physical pinch test.
+3. **Interaction.** An independent keyboard review found lesson changes left focus more than a screen away. Restore it to the first answer and scroll to the question. Remove the persistent save toast and clear other notices on the next action. Only successful readback triggers the transfer. The moving thumbnail is a visual summary, not the timing of the underlying write. Browser operations run even with animation disabled. The recording has four discrete states with forward, back, automatic playback, pause and replay. It never calls a provisioning service.
+
+The educational reviewer described the common save, shared festival album, three scoped first photos and separate publication rule unaided after operating the studies. Reviewers found that a missing sticker record incorrectly fell back to the five-station plan, and closing the Festival had shown a Birthday control. The recording selector now separates the sticker, real festival reduction, campaign, release and controlled count sequence. Screens and interactions were retested. These are agent reviews, not timed studies with new human visitors.
+
+The independent architecture check reproduced the native recording byte for byte after JSON serialization. It challenged the identical outputs, the separation between handler admission and catalog access, and the distinction between printer fixtures. The same function **within the browser** does not imply a common function across the companion and browser. See [the matrix](research.md). The implementation stops at byte verification. Capacity, physical printing, remote authorization, geographic isolation and multi-region operation remain unverified.
+
+## Evidence and deployment
+
+- Root typecheck, 20 browser tests, 16 companion tests and production build passed. A clean clone of 7385de5 separately passed installation, source extraction, engine build, ten browser calls with negative controls, two fresh native tests and typecheck. The subsequent deployment change was a CSS reflow fix. Existing FRAME 04, Foldkit runtime and archived receipts were left intact.
+- Chromium 155.0.8059.84, Firefox 162.0.1 and WebKit 27.2 passed the local four-study suite. Chromium sampled 320, 390, 430, 768, 1024, 1440 and 1920 px. The script checks keyboard activation, reload and persistence, approval and withdrawal, all three scopes, recording controls, evidence, reset, reduced motion, lesson focus, horizontal overflow and unexpected requests. WebKit used a disposable copy of the Playwright runtime with compatible ICU and XML libraries. No device, external camera or assistive technology user was involved.
+- Sampled Chromium axe scans returned no violations on the four saved Festival views at 390 and 1440. This does not establish full accessibility compliance. A separate deployed Chromium pass exercised all ten lessons, playback, source, evidence, manual comparison and the phone and desktop entries. The browser ran with the deployed content policy.
+- The public Pages study branch serves 16 static files plus response headers. All 16 responses matched the staged bytes with curl after a Python URL client returned HTTP 403. GitHub source reads matched the generated excerpts against the eight source files at revision 3d0942b. A source link identifies code. Only the paired test or recorded invocation establishes that it ran.
+- The header discourages indexing and forbids camera, microphone and geolocation. No companion service, native state, privileged endpoint or grant is deployed. Public means anyone with the URL can read the examples. A managed deployment is separate from the local Alchemy runs. The old preview remains independent.
+
+**Proposal for FRAME 06.** Freeze an owner-selected composition and test a single source selection, save and scale switch in Effect UI against these fixtures. Verify that removing the inspector does not affect storage, approval or pending work. Keep the two pinned Effect environments separate.
+
+**Final deployed rerun.** After the zoom correction, scripts/check05.cjs passed all four studies on the Pages alias in Chromium, Firefox and WebKit, including reload, cross-scale interactions and console and request checks. The read-only FRAME 04 preview remains at its own URL.

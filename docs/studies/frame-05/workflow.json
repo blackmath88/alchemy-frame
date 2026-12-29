@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "specimen": "FRAME",
+  "profile": "frame-05",
+  "pins": {
+    "effect": "4.2.0",
+    "chromium": "155.0.8059.84",
+    "sourceRevision": "f7897a35fc48ce785b48939a1e8e262337fd3400"
+  },
+  "capability": "save and retrieve",
+  "implementation": "browser/src/study05/workflow.ts#saveAndRetrieve",
+  "authority": "local scenario selection, no user authentication",
+  "owner": "browser profile",
+  "mode": "recorded local browser execution",
+  "plan": {
+    "resources": [],
+    "edges": [],
+    "outputs": [],
+    "provenance": "no infrastructure planner invoked"
+  },
+  "runtime": {
+    "bindings": [
+      [
+        "FixtureRegistry",
+        "MemoryStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ],
+      [
+        "FixtureRegistry",
+        "DeviceStore",
+        "LocalJobQueue"
+      ]
+    ],
+    "provenance": "same-origin isolated Playwright context, two pages"
+  },
+  "receipt": {
+    "operation": "saveAndRetrieve",
+    "outcome": "verified",
+    "error": null,
+    "provenance": "browser/test05.mjs",
+    "runs": [
+      {
+        "scale": "birthday",
+        "station": "A",
+        "eventId": "birthday",
+        "boothId": "A",
+        "captureSeq": 1,
+        "photoId": "birthday.A.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/birthday/originals/birthday.A.0001",
+        "verified": true,
+        "storage": "memory",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "MemoryStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "birthday",
+        "station": "A",
+        "eventId": "birthday",
+        "boothId": "A",
+        "captureSeq": 1,
+        "photoId": "birthday.A.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/birthday/originals/birthday.A.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "festival",
+        "station": "A",
+        "eventId": "festival",
+        "boothId": "A",
+        "captureSeq": 1,
+        "photoId": "festival.A.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/festival/originals/festival.A.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "festival",
+        "station": "B",
+        "eventId": "festival",
+        "boothId": "B",
+        "captureSeq": 1,
+        "photoId": "festival.B.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/festival/originals/festival.B.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "festival",
+        "station": "C",
+        "eventId": "festival",
+        "boothId": "C",
+        "captureSeq": 1,
+        "photoId": "festival.C.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/festival/originals/festival.C.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "festival",
+        "station": "D",
+        "eventId": "festival",
+        "boothId": "D",
+        "captureSeq": 1,
+        "photoId": "festival.D.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/festival/originals/festival.D.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "festival",
+        "station": "E",
+        "eventId": "festival",
+        "boothId": "E",
+        "captureSeq": 1,
+        "photoId": "festival.E.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/festival/originals/festival.E.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "campaign",
+        "station": "A",
+        "eventId": "cola-coca/music",
+        "boothId": "A",
+        "captureSeq": 1,
+        "photoId": "cola-coca/music.A.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/cola-coca/music/originals/cola-coca/music.A.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "campaign",
+        "station": "B",
+        "eventId": "cola-coca/sports",
+        "boothId": "B",
+        "captureSeq": 1,
+        "photoId": "cola-coca/sports.B.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/cola-coca/sports/originals/cola-coca/sports.B.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      },
+      {
+        "scale": "campaign",
+        "station": "C",
+        "eventId": "cola-coca/retail",
+        "boothId": "C",
+        "captureSeq": 1,
+        "photoId": "cola-coca/retail.C.0001",
+        "status": "accepted",
+        "digest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+        "jobs": [
+          "thumbnail"
+        ],
+        "key": "events/cola-coca/retail/originals/cola-coca/retail.C.0001",
+        "verified": true,
+        "storage": "device",
+        "uploadFingerprint": "6ff728a4",
+        "fixture": "party.webp",
+        "source": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+        "symbol": "saveAndRetrieve",
+        "services": [
+          "Registry",
+          "PhotoStore",
+          "JobQueue"
+        ],
+        "bindings": [
+          "FixtureRegistry",
+          "DeviceStore",
+          "LocalJobQueue"
+        ]
+      }
+    ],
+    "sticker": {
+      "originalDigest": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+      "derivativeDigest": "06a1f451053ab37907c5e8823e898237da5bd4174984ad69d0e341736570958e",
+      "verified": true
+    },
+    "checks": [
+      "cross-event and cross-station refusal in Node",
+      "conflicting bytes refused in Node",
+      "repeated browser save is duplicate",
+      "reload loses memory and retains nine device records",
+      "campaign approvals independent",
+      "withdrawal preserves original",
+      "study reset"
+    ]
+  },
+  "comparison": {
+    "workflow": "638e91b3df19385071035875c9b2b9763245598a7fa73efd8afcc6426048eb70",
+    "fixture": "0c2349d152d92274aa4e3aa86f268e06893bdd2df00a147a3946e6b36938cf43",
+    "limits": [
+      "logical isolation",
+      "no thumbnail processing",
+      "no cloud or throughput test"
+    ]
+  }
+}
