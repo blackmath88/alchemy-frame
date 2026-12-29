@@ -26,7 +26,7 @@
       "requirement": {"text": "Let a guest collect their original after intake changes, without letting them browse the album or giving them stage access.", "excerpts": ["pickup-visitor", "pickup-native-check"]},
       "binding": {"text": "Offline, RedeemBrowserTicket checks the scoped browser album. The connected route fetches one original from the companion; the native test calls Catalog.retrieve directly.", "excerpts": ["pickup-route", "pickup-browser", "pickup-connected", "pickup-native-check"]},
       "resource": {"text": "The browser needs the same profile and an unexpired, unrevoked ticket. Native retrieval uses the event’s claim row and the original file.", "excerpts": ["pickup-browser-check", "pickup-native-check"]},
-      "behaviour": {"text": "Reducing station access did not revoke the existing native claim. The operator’s explicit revoke removed the claim row, not the original.", "excerpts": ["pickup-festival-close", "pickup-native-revoke"]},
+      "behaviour": {"text": "Reducing station access did not revoke the existing native claim. The operator’s explicit revoke removed the claim row, not the original.", "excerpts": ["pickup-stage-withdraw", "pickup-festival-close", "pickup-native-revoke"]},
       "proof": {"text": "The browser replay matches a visitor download to station A. Separately, the native test checks the E claim after reduction and sees it fail after revoke.", "kind": "recorded", "links": [{"label": "Foldkit visitor replay receipt", "path": "evidence/v2/birthday-to-festival.json"}, {"label": "Separate native festival claim receipt", "path": "studies/frame-05/native.json"}]}
     },
     "enterprise": {

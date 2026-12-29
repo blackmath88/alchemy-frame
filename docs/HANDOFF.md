@@ -1,5 +1,17 @@
 # FRAME V2 handoff
 
+## HTML explainer 01 · ready for the owner's visual review
+
+[Study, local command and direct links](../studies/explainer-01/README.md) · [Evidence index](../studies/explainer-01/EVIDENCE.md) · branch `study/frame-html-explainer-01` from `dbe9fc0`. Nothing merged, deployed or ported to Effect UI. Only this file and `studies/explainer-01/` changed.
+
+**What exists.** An entrance with one booth drawn in three worlds, a workspace with a stable nine-part map, seven story scenes, the three FRAME 04 apps, and a three-way source comparison for all nine capabilities. The build reads 101 excerpts from the pinned files and fails with the name of every excerpt whose source changed.
+
+**Checked on 30 December 2026.** Node 25.8.2 on macOS. Typecheck and build passed, 20 of 20 browser tests and 16 of 16 companion tests passed. The known `print.digest` difference did not appear on this machine, and the archived receipt is untouched. The study has 13 content tests and a browser acceptance run of 69 checks, which passed in Playwright's Chromium, Firefox and WebKit: all 135 world, capability and depth routes at 1440 and 390 px, page overflow at eight widths from 320 to 1440 px, map text size and label overlaps, history, focus, app capture and separate albums, reduced motion, console errors and network requests.
+
+**Findings from the source.** The same shutter command runs in the three Foldkit worlds, with a different input each time: garden replay or webcam, a replay per station, or a generated image. No professional cabin adapter exists. FRAME 05 starts from a finished file and says nothing about cameras. The browser print rehearsal and the native spool test are two experiments.
+
+**Limits.** No physical phone, screen reader, camera, printer or display was used. No newcomer has tried the three-second and ninety-second goals. The embedded apps keep their German interface and store scene descriptions for the current tab, not image files. Two excerpts that quote the same line fail together by design. Perplexity models built first versions and judged them at the owner's request; their findings were reproduced before they were fixed.
+
 ## Explainer layout study 04 · direction accepted
 
 Read the [project vision](FRAME-VISION.md) and [next HTML mission](FRAME-HTML-MISSION.md). [Build both references](../studies/layout/README.md). Preserve 03’s structure and 04’s richer explanation. Next priorities are the entrance, a cleaner expandable map and a three-way code comparison. App styling remains open. This decision changes documentation only.

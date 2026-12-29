@@ -5,7 +5,7 @@
   "claim": "FRAME 05’s native five-station apply updated two resources, created none, and the handler admitted A–E through the new result.",
   "shared": {
     "status": "shared-core",
-    "excerpts": ["coord-apply", "coord-transition", "coord-admit", "coord-legacy"],
+    "excerpts": ["coord-apply", "coord-transition", "coord-admit", "coord-legacy", "coord-manual"],
     "why": "The native birthday-profile one/five/back transitions call companion/alchemy-ops.mjs’s applyStack and pass the result to exerciseStations. The separate native festival closure calls applyStack from festivalPolicy.provision. The local campaign uses the existing Catalog and does not apply a regional stack."
   },
   "worlds": {

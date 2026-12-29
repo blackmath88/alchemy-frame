@@ -1,0 +1,81 @@
+{
+  "headline": "The same test photo got nine names. The browser names a shot by its event, booth and shot number.",
+  "shared": [
+    {
+      "label": "Give each photo a name from its event, booth and shot number",
+      "note": "Two booths can both take shot one without using the same name. The name does not tell you who may open the photo.",
+      "excerpts": [
+        "id-compose"
+      ],
+      "focus": [
+        17,
+        18
+      ]
+    },
+    {
+      "label": "Check for nine names without changing the picture",
+      "note": "Every save uses the same test image. Nine device records still get different names.",
+      "excerpts": [
+        "id-nine"
+      ],
+      "focus": [
+        56,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "Tell two captures apart even if the pictures look identical."
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "One birthday album accepts booth A.",
+        "fragments": [
+          {
+            "excerpt": "id-scenario",
+            "line": 13,
+            "text": "scale === 'birthday' && station === 'A' ? 'birthday'"
+          }
+        ]
+      },
+      "festival": {
+        "say": "Five booth letters share one festival album.",
+        "fragments": [
+          {
+            "excerpt": "id-scenario",
+            "line": 14,
+            "text": "scale === 'festival' && /^[A-E]$/.test(station) ? 'festival'"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "Music, Sports and Retail each get their own album.",
+        "fragments": [
+          {
+            "excerpt": "id-scenario",
+            "line": 12,
+            "text": "scale === 'campaign' && tenant ? activationScope(tenant)"
+          }
+        ]
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "The device copies share a browser database. Different names do not create different databases."
+      }
+    },
+    "behaviour": {
+      "same": {
+        "say": "Sending the same capture again does not add another original. The browser trial checked this at the festival.",
+        "seeAbove": "test05.mjs, lines 64–65"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "claim": "In FRAME 05’s browser study, the event, booth and sequence make the photo ID; the same WebP can have nine distinct device IDs.",
   "shared": {
     "status": "shared",
-    "excerpts": ["id-compose", "id-scenario", "id-stations", "save-studio"],
+    "excerpts": ["id-compose", "id-scenario", "id-stations", "save-studio", "id-nine"],
     "why": "photoIdOf is the same function for Birthday A, Festival A–E and Enterprise A–C. Each studio action calls engine.run, which calls bindings.identity for that selection; identity calls photoIdOf. engine.run then uses saveAndRetrieve → booth.upload, which also calls photoIdOf. This names records, not people or permissions."
   },
   "worlds": {

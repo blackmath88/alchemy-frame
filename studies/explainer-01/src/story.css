@@ -1,0 +1,316 @@
+/* ==================== SEVEN SCENES ==================== */
+
+body[data-story]:not([data-story='']):not([data-depth='compare']) :is(.ws-header, #story-lead) {
+  display: none;
+}
+
+#story-title {
+  outline: none;
+}
+
+body[data-story]:not([data-story='']) .world-btn {
+  padding: 6px 8px 9px;
+}
+
+body[data-story]:not([data-story='']) .world-btn .world-scene-svg {
+  height: clamp(56px, 5vw, 74px);
+}
+
+body[data-story]:not([data-story='']) .world-btn span {
+  display: none;
+}
+
+body[data-story]:not([data-story='']) #story-title {
+  font-size: clamp(24px, 2.35vw, 34px);
+  letter-spacing: -0.036em;
+}
+
+body[data-depth='compare'] #story-scene-host {
+  display: none;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  column-gap: 52px;
+  padding-bottom: 30px;
+}
+
+.story-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  color: var(--blue);
+}
+
+.story-art > g {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The team the visitor picked stays sharp, the other two step back. */
+.story-art[data-team] g > g:nth-of-type(n + 2) {
+  opacity: 0.22;
+  transition: opacity 160ms ease-out;
+}
+
+.story-art[data-team='music'] g > g:nth-of-type(2),
+.story-art[data-team='sport'] g > g:nth-of-type(3),
+.story-art[data-team='retail'] g > g:nth-of-type(4) {
+  opacity: 1;
+}
+
+.story-art text {
+  fill: var(--ink-soft);
+  stroke: none;
+  font: 500 10.5px var(--font-sans);
+}
+
+.scene figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.scene figcaption strong {
+  font-weight: 600;
+  color: var(--blue-deep);
+}
+
+.scene-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.scene blockquote {
+  margin: 0;
+}
+
+.scene blockquote p {
+  font-size: clamp(19px, 1.65vw, 24px);
+  line-height: 1.32;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.scene blockquote footer {
+  margin-top: 5px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* The height stays put while the visitor steps through, so the button never moves away. */
+.story-result {
+  min-height: 98px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.story-outcome {
+  margin-bottom: 4px;
+  font-size: 17px;
+  line-height: 1.38;
+  font-weight: 610;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.text-btn,
+.next-btn {
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 580;
+  color: var(--blue);
+}
+
+.next-btn,
+.text-btn:hover {
+  color: var(--red);
+}
+
+.next-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.scene-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 32px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.scene-foot p {
+  flex: 1 0 100%;
+  max-width: none;
+  font-size: 15.5px;
+}
+
+.scene-foot .next-btn {
+  margin-left: auto;
+}
+
+.switches {
+  margin-top: -8px;
+}
+
+.switches button {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.switches strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.switches small {
+  grid-column: 2;
+  font: 400 13px/1.45 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.switch {
+  width: 36px;
+  height: 20px;
+  border: 1.5px solid #78849a;
+  border-radius: 10px;
+  position: relative;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  left: 2.5px;
+  top: 2.5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #78849a;
+  transition: transform 140ms ease-out;
+}
+
+[aria-checked='true'] .switch {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+[aria-checked='true'] .switch::after {
+  background: #fff;
+  transform: translateX(16px);
+}
+
+.switches button:hover strong {
+  color: var(--red);
+}
+
+.picker {
+  display: flex;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.picker button {
+  padding: 9px 18px 9px 0;
+  margin-right: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.picker button:hover,
+.picker button[aria-pressed='true'] {
+  color: var(--red);
+}
+
+.picker button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px 0 var(--red);
+}
+
+.campaign {
+  margin: 0;
+  min-height: 214px;
+}
+
+.campaign > div {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.campaign > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.campaign dt {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.campaign .is-missing dt {
+  color: var(--ink);
+}
+
+.campaign dd {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.campaign ul {
+  list-style: none;
+  padding: 0;
+}
+
+.story-resume-bar {
+  padding: 0 0 12px;
+}
+
+@media (max-width: 960px) {
+  .scene {
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 18px;
+  }
+  .story-art text {
+    font-size: 12.5px;
+  }
+  .scene-foot {
+    margin-top: 4px;
+  }
+  .scene-foot .next-btn {
+    margin-left: 0;
+  }
+  .campaign > div {
+    grid-template-columns: 128px minmax(0, 1fr);
+  }
+}

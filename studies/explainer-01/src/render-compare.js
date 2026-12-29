@@ -39,7 +39,23 @@ function moreAbout(text, ids, label = 'Detail and source') {
   return `<details class="more"><summary>${label}</summary>${text ? `<p>${escapeHtml(text)}</p>` : ''}${ids.map(renderExcerpt).join('')}</details>`;
 }
 
-function lensCell(cell, detail) {
+const quoted = (cell) => JSON.stringify([cell.fragments ?? null, cell.code ?? null]);
+
+// A world that runs the same lines as an earlier column points there instead of printing them again.
+function sameCodeAs(cells, worldId) {
+  const own = quoted(cells[worldId]);
+  if (own === '[null,null]') return null;
+  return WORLDS.slice(0, WORLDS.indexOf(worldId)).find((id) => quoted(cells[id]) === own) ?? null;
+}
+
+function lensCell(cell, detail, twin) {
+  if (twin) {
+    return `
+      <p class="say">${escapeHtml(cell.say)}</p>
+      <p class="same-code">＝ Same code as ${WORLD_META[twin].name}</p>
+      ${cell.missing ? missingBox(cell.missing) : ''}
+      ${moreAbout(detail.text, detail.excerpts)}`;
+  }
   return `
     <p class="say">${escapeHtml(cell.say)}</p>
     ${(cell.fragments ?? []).map(fragment).join('')}
@@ -90,7 +106,7 @@ function renderRow(row, cap, lens, sharedIds, activeWorld) {
       row.key === 'proof'
         ? proofCell(world.proof)
         : spec
-          ? lensCell(spec[id], world[row.key])
+          ? lensCell(spec[id], world[row.key], sameCodeAs(spec, id))
           : plainCell(world[row.key], sharedIds, world.presence);
     return `<div class="cmp-cell${id === activeWorld ? ' is-active' : ''}" data-world="${id}">${worldLabel(id)}${body}</div>`;
   }).join('');

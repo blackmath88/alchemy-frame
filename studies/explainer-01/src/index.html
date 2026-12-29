@@ -6,6 +6,7 @@
     <title>FRAME · One app. Three levels of scale.</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./compare.css" />
+    <link rel="stylesheet" href="./story.css" />
   </head>
   <body>
     <section id="entrance-view" aria-label="Entrance"></section>
@@ -42,10 +43,11 @@
 
         <div id="worlds-nav" class="worlds-nav" role="group" aria-label="Choose a world"></div>
 
-        <div class="story-banner">
-          <h2 id="story-title"></h2>
+        <section id="story-banner" class="story-banner" aria-label="Current view summary">
+          <h2 id="story-title" tabindex="-1"></h2>
           <p id="story-lead"></p>
-        </div>
+          <div id="story-scene-host" class="story-scene-host" hidden></div>
+        </section>
 
         <div class="work-grid">
           <section id="map-host" aria-label="System map"></section>
@@ -76,7 +78,7 @@
         <strong id="dialog-title"></strong>
         <button type="button" id="dialog-close" class="dialog-close">Close ×</button>
       </header>
-      <p id="dialog-hint" class="dialog-hint"></p>
+      <p id="dialog-hint" class="dialog-hint" aria-live="polite"></p>
       <div id="dialog-frame-host" class="dialog-frame-host"></div>
     </dialog>
 

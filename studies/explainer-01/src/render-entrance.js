@@ -3,19 +3,22 @@ import { WORLD_META, escapeHtml } from './content.js';
 import { worldSceneSvg } from './illustrations.js';
 
 export function renderEntrance(container, callbacks) {
-  const cardsHtml = WORLDS.map((wId) => {
+  const cardsHtml = WORLDS.map((wId, idx) => {
     const meta = WORLD_META[wId];
     return `
       <button type="button" class="entrance-world" data-world="${wId}">
+        <div class="entrance-world-top">
+          <span class="entrance-index">0${idx + 1}</span>
+          <span class="entrance-world-sub">${escapeHtml(meta.shortCaption)}</span>
+        </div>
         <div class="entrance-drawing">
           ${worldSceneSvg(wId)}
         </div>
-        <div class="entrance-world-meta">
+        <div class="entrance-world-copy">
           <span class="entrance-world-name">${escapeHtml(meta.name)}</span>
-          <span class="entrance-world-sub">${escapeHtml(meta.shortCaption)}</span>
+          <p class="entrance-question">${escapeHtml(meta.question)}</p>
+          <span class="entrance-enter">Enter ${escapeHtml(meta.name)} →</span>
         </div>
-        <p class="entrance-question">${escapeHtml(meta.question)}</p>
-        <span class="entrance-enter">Enter ${escapeHtml(meta.name)} →</span>
       </button>
     `;
   }).join('');
@@ -24,7 +27,7 @@ export function renderEntrance(container, callbacks) {
     <div class="entrance-shell">
       <header class="entrance-topbar">
         <div class="brand-mark">
-          <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M32 6L58 52H6Z" stroke="#12161c" stroke-width="3.5" fill="none"/>
             <circle cx="32" cy="36" r="9.5" fill="#12161c"/>
             <path stroke="#ffffff" stroke-width="3" d="M14 40H50"/>
@@ -45,9 +48,13 @@ export function renderEntrance(container, callbacks) {
         ${cardsHtml}
       </div>
 
-      <div class="entrance-actions">
-        <button type="button" class="primary-btn" data-action="start-birthday">Start at Birthday →</button>
-        <button type="button" class="secondary-btn" data-action="compare-camera">Go straight to Camera comparison</button>
+      <div class="entrance-bottom">
+        <div class="entrance-actions">
+          <button type="button" class="primary-btn" data-action="start-birthday">Start at Birthday →</button>
+          <button type="button" class="secondary-btn" data-action="start-story">Follow the seven-scene story</button>
+          <button type="button" class="secondary-btn" data-action="compare-camera">Go straight to Camera comparison</button>
+        </div>
+        <p class="entrance-note">Every photo here is synthetic. Every line of code is real.</p>
       </div>
     </div>
   `;
@@ -60,6 +67,10 @@ export function renderEntrance(container, callbacks) {
 
   container.querySelector('[data-action="start-birthday"]')?.addEventListener('click', () => {
     callbacks.onEnterWorld('birthday');
+  });
+
+  container.querySelector('[data-action="start-story"]')?.addEventListener('click', () => {
+    callbacks.onEnterStory(0);
   });
 
   container.querySelector('[data-action="compare-camera"]')?.addEventListener('click', () => {

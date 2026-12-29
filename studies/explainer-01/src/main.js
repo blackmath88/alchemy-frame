@@ -6,13 +6,14 @@ import {
   serializeStateToHash,
 } from './state.js';
 import {
-  STORY_STEPS,
   WORLD_META,
   escapeHtml,
   getCapability,
 } from './content.js';
+import { STORY_SCENES } from './story.js';
 import { svgDefsMarkup, worldSceneSvg } from './illustrations.js';
 import { renderEntrance } from './render-entrance.js';
+import { renderStoryScene } from './render-story.js';
 import { renderMap } from './render-map.js';
 import { renderInspector } from './render-inspector.js';
 import { createAppController } from './render-app.js';
@@ -36,6 +37,7 @@ export function boot() {
   const worldsNavEl = document.getElementById('worlds-nav');
   const storyTitleEl = document.getElementById('story-title');
   const storyLeadEl = document.getElementById('story-lead');
+  const storySceneHostEl = document.getElementById('story-scene-host');
   const mapHostEl = document.getElementById('map-host');
   const appHostEl = document.getElementById('app-host');
   const inspectorHostEl = document.getElementById('inspector-host');
@@ -44,102 +46,28 @@ export function boot() {
   const backToEntranceBtn = document.getElementById('back-to-entrance');
   const dialogEl = document.getElementById('app-dialog');
 
-  const appController = createAppController(appHostEl, dialogEl);
-
-  // Track whether the user has explicitly selected a node on the map so at rest
-  // the map starts with ONLY the clean main path (Capture -> Save -> Process -> Deliver).
-  let mapSelectionRevealed = false;
+  let mapSelectionRevealed = initial.story !== null || initial.cap !== 'camera';
+  let lastStoryId = initial.story;
   let pendingFocus = null;
   let shownDepth = null;
 
-  function renderStoryRail(state) {
-    storyNavEl.innerHTML = STORY_STEPS.map((step) => {
-      const current = state.story === step.id;
-      return `<button type="button" class="rail-btn" data-story="${step.id}" ${current ? 'aria-current="step"' : ''}><i>0${step.id + 1}</i><span>${escapeHtml(step.short)}</span></button>`;
-    }).join('');
-    storyNavEl.querySelectorAll('.rail-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.story);
-        const step = STORY_STEPS[idx];
-        mapSelectionRevealed = true;
-        store.setState({
-          view: 'workspace',
-          story: idx,
-          world: step.world,
-          cap: step.cap,
-        });
-      });
-    });
+  const appController = createAppController(appHostEl, dialogEl, {
+    onAlbumChange(worldId) {
+      const current = store.getState();
+      if (current.view === 'workspace' && current.world === worldId && current.depth !== 'compare') {
+        renderCurrentMap(current);
+      }
+    },
+  });
 
-    partNavEl.innerHTML = CAPABILITIES.map((capId) => {
-      const cap = getCapability(capId);
-      const current = state.cap === capId;
-      return `<button type="button" class="rail-btn" data-cap="${capId}" ${current ? 'aria-current="true"' : ''}>${escapeHtml(cap.name)}</button>`;
-    }).join('');
-    partNavEl.querySelectorAll('.rail-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        mapSelectionRevealed = true;
-        store.setState({ cap: btn.dataset.cap, story: null });
-      });
-    });
-  }
-
-  function renderWorldSwitcher(state) {
-    worldsNavEl.innerHTML = WORLDS.map((wId) => {
-      const meta = WORLD_META[wId];
-      const active = state.world === wId;
-      return `
-        <button type="button" class="world-btn" data-world="${wId}" aria-pressed="${active ? 'true' : 'false'}">
-          ${worldSceneSvg(wId)}
-          <strong>${escapeHtml(meta.name)}</strong>
-          <span>${escapeHtml(meta.shortCaption)}</span>
-        </button>
-      `;
-    }).join('');
-    worldsNavEl.querySelectorAll('.world-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        // World, capability and depth are independent: changing world preserves cap and depth!
-        pendingFocus = { selector: `#worlds-nav [data-world="${btn.dataset.world}"]` };
-        store.setState({ world: btn.dataset.world, story: null });
-      });
-    });
-  }
-
-  function render(state) {
-    const isEntrance = state.view === 'entrance';
-    entranceEl.hidden = !isEntrance;
-    workspaceEl.hidden = isEntrance;
-    document.body.dataset.view = state.view;
-    document.body.dataset.depth = isEntrance ? '' : state.depth;
-
-    if (isEntrance) {
-      renderEntrance(entranceEl, {
-        onEnterWorld(worldId) {
-          mapSelectionRevealed = false;
-          store.setState({ view: 'workspace', world: worldId, cap: 'camera', depth: 'app', story: null });
-        },
-        onEnterCameraCompare() {
-          mapSelectionRevealed = false;
-          store.setState({ view: 'workspace', world: 'birthday', cap: 'camera', depth: 'compare', story: null });
-        },
-      });
-      return;
-    }
-
-    renderStoryRail(state);
-    renderWorldSwitcher(state);
-
-    const activeStep = state.story !== null ? STORY_STEPS[state.story] : null;
-    const cap = getCapability(state.cap);
-    storyTitleEl.textContent = activeStep
-      ? activeStep.title
-      : `${cap.name} · ${WORLD_META[state.world].name}`;
-    storyLeadEl.textContent = activeStep ? activeStep.lead : cap.question;
-
+  function renderCurrentMap(state) {
     renderMap(
       mapHostEl,
       state,
-      { revealDirect: mapSelectionRevealed },
+      {
+        revealDirect: mapSelectionRevealed,
+        savedSummary: appController.getAlbumSummary(state.world),
+      },
       {
         onToggleMapMode() {
           pendingFocus = { selector: '[data-action="toggle-map-mode"]' };
@@ -159,22 +87,189 @@ export function boot() {
         },
       }
     );
+  }
+
+  function renderStoryRail(state) {
+    storyNavEl.innerHTML = STORY_SCENES.map((step) => {
+      const current = state.story === step.id;
+      return `<button type="button" class="rail-btn" data-story="${step.id}" ${current ? 'aria-current="step"' : ''}><i>0${step.id + 1}</i><span>${escapeHtml(step.short)}</span></button>`;
+    }).join('');
+    storyNavEl.querySelectorAll('.rail-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.story);
+        const step = STORY_SCENES[idx];
+        mapSelectionRevealed = true;
+        lastStoryId = idx;
+        pendingFocus = { selector: `#story-nav [data-story="${idx}"]` };
+        store.setState({
+          view: 'workspace',
+          story: idx,
+          world: step.world,
+          cap: step.cap,
+          depth: state.depth === 'compare' ? 'app' : state.depth,
+        });
+      });
+    });
+
+    partNavEl.innerHTML = CAPABILITIES.map((capId) => {
+      const cap = getCapability(capId);
+      const current = state.cap === capId;
+      return `<button type="button" class="rail-btn" data-cap="${capId}" ${current ? 'aria-current="true"' : ''}>${escapeHtml(cap.name)}</button>`;
+    }).join('');
+    partNavEl.querySelectorAll('.rail-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const capId = btn.dataset.cap;
+        mapSelectionRevealed = true;
+        pendingFocus = { selector: `#part-nav [data-cap="${capId}"]` };
+        store.setState({ cap: capId, story: null });
+      });
+    });
+  }
+
+  function renderWorldSwitcher(state) {
+    worldsNavEl.innerHTML = WORLDS.map((wId) => {
+      const meta = WORLD_META[wId];
+      const active = state.world === wId;
+      return `
+        <button type="button" class="world-btn" data-world="${wId}" aria-pressed="${active ? 'true' : 'false'}">
+          ${worldSceneSvg(wId)}
+          <strong>${escapeHtml(meta.name)}</strong>
+          <span>${escapeHtml(meta.shortCaption)}</span>
+        </button>
+      `;
+    }).join('');
+    worldsNavEl.querySelectorAll('.world-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pendingFocus = { selector: `#worlds-nav [data-world="${btn.dataset.world}"]` };
+        store.setState({ world: btn.dataset.world, story: null });
+      });
+    });
+  }
+
+  function applyPendingFocus() {
+    if (!pendingFocus) return;
+    const target = document.querySelector(pendingFocus.selector);
+    pendingFocus = null;
+    if (target && typeof target.focus === 'function') {
+      target.focus({ preventScroll: true });
+      const { top, bottom } = target.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  function render(state) {
+    const isEntrance = state.view === 'entrance';
+    entranceEl.hidden = !isEntrance;
+    workspaceEl.hidden = isEntrance;
+    document.body.dataset.view = state.view;
+    document.body.dataset.depth = isEntrance ? '' : state.depth;
+    document.body.dataset.story = isEntrance || state.story === null ? '' : String(state.story);
+
+    if (isEntrance) {
+      renderEntrance(entranceEl, {
+        onEnterWorld(worldId) {
+          mapSelectionRevealed = false;
+          pendingFocus = { selector: `#worlds-nav [data-world="${worldId}"]` };
+          store.setState({ view: 'workspace', world: worldId, cap: 'camera', depth: 'app', story: null });
+        },
+        onEnterStory(stepIdx) {
+          const step = STORY_SCENES[stepIdx] || STORY_SCENES[0];
+          mapSelectionRevealed = true;
+          lastStoryId = step.id;
+          pendingFocus = { selector: `#story-nav [data-story="${step.id}"]` };
+          store.setState({ view: 'workspace', world: step.world, cap: step.cap, depth: 'app', story: step.id });
+        },
+        onEnterCameraCompare() {
+          mapSelectionRevealed = false;
+          pendingFocus = { selector: '#compare-title' };
+          store.setState({ view: 'workspace', world: 'birthday', cap: 'camera', depth: 'compare', story: null });
+        },
+      });
+      applyPendingFocus();
+      return;
+    }
+
+    if (state.story !== null) {
+      lastStoryId = state.story;
+    }
+
+    renderStoryRail(state);
+    renderWorldSwitcher(state);
+
+    const activeStep = state.story !== null ? STORY_SCENES[state.story] : null;
+    const cap = getCapability(state.cap);
+    storyTitleEl.textContent = activeStep
+      ? activeStep.title
+      : `${cap.name} · ${WORLD_META[state.world].name}`;
+    storyLeadEl.textContent = activeStep ? '' : cap.question;
+
+    if (storySceneHostEl) {
+      if (activeStep) {
+        storySceneHostEl.hidden = false;
+        renderStoryScene(storySceneHostEl, activeStep, {
+          nextLabel: STORY_SCENES[activeStep.id + 1]?.short,
+          onNext() {
+            const step = STORY_SCENES[activeStep.id + 1];
+            pendingFocus = { selector: '#story-title' };
+            store.setState({ story: step.id, world: step.world, cap: step.cap, depth: 'app' });
+            window.scrollTo(0, 0);
+          },
+          onOpenCompare(capId, worldId) {
+            pendingFocus = { selector: '#compare-title' };
+            store.setState({ world: worldId, cap: capId, depth: 'compare' });
+          },
+          onOpenApp(worldId, triggerEl) {
+            appController.openModal(worldId, triggerEl);
+          },
+        });
+      } else if (lastStoryId !== null && STORY_SCENES[lastStoryId]) {
+        const resumeStep = STORY_SCENES[lastStoryId];
+        storySceneHostEl.hidden = false;
+        storySceneHostEl.innerHTML = `
+          <div class="story-resume-bar">
+            
+            <button type="button" class="story-resume-btn" data-action="resume-story">← Back to scene ${resumeStep.id + 1}: ${escapeHtml(resumeStep.short)}</button>
+          </div>
+        `;
+        storySceneHostEl.querySelector('[data-action="resume-story"]')?.addEventListener('click', () => {
+          mapSelectionRevealed = true;
+          pendingFocus = { selector: `#story-nav [data-story="${resumeStep.id}"]` };
+          store.setState({
+            view: 'workspace',
+            story: resumeStep.id,
+            world: resumeStep.world,
+            cap: resumeStep.cap,
+            depth: 'app',
+          });
+        });
+      } else {
+        storySceneHostEl.hidden = true;
+        storySceneHostEl.innerHTML = '';
+      }
+    }
+
+    renderCurrentMap(state);
 
     appController.renderPreview(state.world);
 
     renderInspector(inspectorHostEl, state, {
       onDepthChange(depthId) {
-        pendingFocus = { selector: depthId === 'compare' ? '#compare-title' : `.depth-tab[data-depth="${shownDepth === 'compare' ? 'compare' : depthId}"]` };
+        pendingFocus = {
+          selector:
+            depthId === 'compare'
+              ? '#compare-title'
+              : `.depth-tab[data-depth="${shownDepth === 'compare' ? 'compare' : depthId}"]`,
+        };
         store.setState({ depth: depthId });
       },
     });
 
     const curIdx = state.story !== null ? state.story : 0;
-    const prevIdx = (curIdx + STORY_STEPS.length - 1) % STORY_STEPS.length;
-    const nextIdx = (curIdx + 1) % STORY_STEPS.length;
-    prevBtn.textContent = `← ${STORY_STEPS[prevIdx].short}`;
+    const prevIdx = (curIdx + STORY_SCENES.length - 1) % STORY_SCENES.length;
+    const nextIdx = (curIdx + 1) % STORY_SCENES.length;
+    prevBtn.textContent = `← 0${prevIdx + 1} ${STORY_SCENES[prevIdx].short}`;
     prevBtn.dataset.targetStory = String(prevIdx);
-    nextBtn.textContent = `${STORY_STEPS[nextIdx].short} →`;
+    nextBtn.textContent = `0${nextIdx + 1} ${STORY_SCENES[nextIdx].short} →`;
     nextBtn.dataset.targetStory = String(nextIdx);
 
     // The comparison replaces the map, so entering it starts at the top and leaving it returns to the inspector.
@@ -185,34 +280,52 @@ export function boot() {
       else inspectorHostEl.scrollIntoView({ block: 'nearest' });
     }
 
-    if (pendingFocus) {
-      const target = document.querySelector(pendingFocus.selector);
-      pendingFocus = null;
-      if (target) target.focus({ preventScroll: true });
+    // On narrow screens both lists scroll sideways. Keep the current entry in sight.
+    for (const list of [storyNavEl, partNavEl]) {
+      const current = list.querySelector('[aria-current]');
+      if (current && list.scrollWidth > list.clientWidth) list.scrollLeft = current.offsetLeft - list.offsetLeft - 16;
     }
+
+    applyPendingFocus();
   }
 
   prevBtn.addEventListener('click', () => {
     const idx = Number(prevBtn.dataset.targetStory || 0);
-    const step = STORY_STEPS[idx];
+    const step = STORY_SCENES[idx];
     mapSelectionRevealed = true;
-    store.setState({ story: idx, world: step.world, cap: step.cap });
+    lastStoryId = idx;
+    pendingFocus = { selector: '#story-prev' };
+    store.setState({ story: idx, world: step.world, cap: step.cap, depth: 'app' });
   });
 
   nextBtn.addEventListener('click', () => {
     const idx = Number(nextBtn.dataset.targetStory || 0);
-    const step = STORY_STEPS[idx];
+    const step = STORY_SCENES[idx];
     mapSelectionRevealed = true;
-    store.setState({ story: idx, world: step.world, cap: step.cap });
+    lastStoryId = idx;
+    pendingFocus = { selector: '#story-next' };
+    store.setState({ story: idx, world: step.world, cap: step.cap, depth: 'app' });
   });
 
   backToEntranceBtn.addEventListener('click', () => {
+    pendingFocus = { selector: '[data-action="start-birthday"]' };
     store.setState({ view: 'entrance' });
   });
 
   window.addEventListener('popstate', () => {
     const restored = parseStateFromLocation(window.location);
-    if (restored.view === 'workspace') {
+    const current = store.getState();
+    if (restored.view === 'entrance') {
+      pendingFocus = { selector: '[data-action="start-birthday"]' };
+    } else if (restored.depth === 'compare') {
+      pendingFocus = { selector: '#compare-title' };
+    } else if (restored.story !== null) {
+      pendingFocus = { selector: `#story-nav [data-story="${restored.story}"]` };
+    } else if (restored.world !== current.world) {
+      pendingFocus = { selector: `#worlds-nav [data-world="${restored.world}"]` };
+    } else if (restored.cap === current.cap && restored.depth !== current.depth) {
+      pendingFocus = { selector: `.depth-tab[data-depth="${restored.depth}"]` };
+    } else {
       pendingFocus = { selector: `.map-node[data-cap="${restored.cap}"]` };
     }
     store.setState(restored, { silentUrl: true });
@@ -224,7 +337,29 @@ export function boot() {
   });
 
   bindFolds(document.body);
-  store.subscribe(render);
+  // The three drawings travel between the entrance and the workspace, so the visitor sees them become the navigation.
+  let shownView = initial.view;
+  let rendered = null;
+  store.subscribe((state) => {
+    const viewChanged = state.view !== shownView;
+    shownView = state.view;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!viewChanged || still || !document.startViewTransition) {
+      rendered = state;
+      render(state);
+      if (viewChanged) window.scrollTo(0, 0);
+      return;
+    }
+    const transition = document.startViewTransition(() => {
+      // A quick Back and Forward queues several callbacks. Only the latest state may draw, once.
+      const latest = store.getState();
+      if (latest === rendered) return;
+      rendered = latest;
+      render(latest);
+      window.scrollTo(0, 0);
+    });
+    transition.ready.catch(() => {});
+  });
   render(store.getState());
 }
 

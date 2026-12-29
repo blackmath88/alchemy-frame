@@ -1,0 +1,41 @@
+{
+  "headline": "All three browser trials read back the same photo. Reloading kept the device copies and lost the temporary copy.",
+  "shared": [
+    {
+      "label": "Save the original, open it again and compare every byte",
+      "note": "The check is the same for the birthday, the festival and the campaign.",
+      "excerpts": ["save-core"],
+      "focus": [11, 13, 14, 16, 17]
+    },
+    {
+      "label": "Reload the page and check which copies remain",
+      "note": "The device option saves to this browser profile. It is not a backup.",
+      "excerpts": ["save-reload"],
+      "focus": [391, 392]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "Keep the original exactly as it came in.",
+        "seeAbove": "workflow.ts, lines 11–17"
+      }
+    },
+    "binding": {
+      "same": {
+        "say": "Choose temporary memory or device storage. Changing the setting does not move earlier saves."
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "One browser profile holds the device copies. The trial does not give each event its own server."
+      }
+    },
+    "behaviour": {
+      "same": {
+        "say": "In the reload check, the temporary copy vanished. Nine device copies stayed.",
+        "seeAbove": "workflow.json, line 392"
+      }
+    }
+  }
+}

@@ -24,13 +24,15 @@ function buildEmbeddedFrame04() {
     .replaceAll('url(map.webp)', `url(${toDataUrl(path.join(sharedDir, 'map.webp'))})`);
   css += `
 header nav,footer{display:none!important}
-header{grid-template-columns:1fr auto!important;padding:9px 4%!important}
+header{grid-template-columns:1fr auto!important;padding:8px 4%!important}
 header strong{font-size:19px!important}
-main{padding:12px 0}
+main{padding:6px 0 18px}
 .case .photo,.instrument .finder .photo,.tent .photo{aspect-ratio:1.48}
-.world:has(.v-map) header{margin:10px 3%}
+.detail figure{max-width:340px!important;margin:6px auto!important}
+#status{top:10px!important;bottom:auto!important}
+.world:has(.v-map) header{margin:8px 3%}
 .park{min-height:335px}
-.legend{margin:10px 3%}
+.legend{margin:8px 3%}
 @media(max-width:500px){.hardware{margin-top:18px}.case{padding-bottom:10px}.shutter span{width:52px}.tools:not(:empty){padding:6px}.optics{min-width:0}}
 `;
 
@@ -47,7 +49,62 @@ main{padding:12px 0}
     .replaceAll('localStorage.', 'albumMemory.')
     .replaceAll('Bühne ↗', 'Bühne');
   js += `
-document.addEventListener('click', e => {
+const __worldId = 'WORLDIDHERE';
+let __lastAction = '';
+function __postToParent(payload) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, '*');
+    }
+  } catch {}
+}
+function __summarizeRaw(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    const photos = Array.isArray(parsed.photos) ? parsed.photos : [];
+    const first = photos[0];
+    const lastCode = first && first.station && typeof first.seq === 'number'
+      ? first.station + '·' + String(first.seq).padStart(4, '0')
+      : '';
+    return { count: photos.length, lastCode };
+  } catch {
+    return { count: 0, lastCode: '' };
+  }
+}
+albumMemory.onSet = function(k, v) {
+  const sum = __summarizeRaw(v);
+  __postToParent({
+    type: 'frame04:saved',
+    world: __worldId,
+    key: String(k),
+    raw: String(v),
+    count: sum.count,
+    lastCode: sum.lastCode,
+    action: __lastAction || 'save',
+  });
+};
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return;
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'frame04:hydrate' && d.world === __worldId && typeof d.raw === 'string') {
+    const targetKey = typeof d.key === 'string' && d.key ? d.key : key;
+    albumMemory.store['WORLDKEYHERE:' + targetKey] = d.raw;
+    db = read();
+    render();
+  }
+});
+document.addEventListener('click', (e) => {
+  const doEl = e.target.closest('[data-do]');
+  if (doEl) {
+    __lastAction = doEl.dataset.do || '';
+    __postToParent({
+      type: 'frame04:action',
+      world: __worldId,
+      action: __lastAction,
+      station: Array.isArray(station) ? String(station[0] || '') : '',
+    });
+  }
   if (e.target.closest('a[href*="view=stage"]')) {
     e.preventDefault();
     go('stage');
@@ -57,7 +114,8 @@ document.addEventListener('click', e => {
     close.onclick = () => { close.remove(); go('map'); };
     root.append(close);
   }
-});
+}, true);
+__postToParent({ type: 'frame04:ready', world: __worldId, key });
 `;
 
   const mediaNames = ['party.webp', 'artist.webp', 'gate.jpg', 'lakeshore.jpg', 'meadow.jpg', 'market.jpg', 'lounge.jpg'];
@@ -70,7 +128,7 @@ document.addEventListener('click', e => {
     `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<style>${css}</style><body class="STYLEHERE"><div id="app"></div><div role="status" id="status"></div>` +
     `<script type="module">` +
-    `const albumMemory={store:{},getItem(k){return this.store['WORLDKEYHERE:'+k]||null},setItem(k,v){this.store['WORLDKEYHERE:'+k]=String(v)}},` +
+    `const albumMemory={store:{},onSet:null,getItem(k){return this.store['WORLDKEYHERE:'+k]||null},setItem(k,v){this.store['WORLDKEYHERE:'+k]=String(v);if(typeof this.onSet==='function')this.onSet(k,String(v));}},` +
     `images=${JSON.stringify(media)};\n${js}` +
     `</script></body></html>`;
 
@@ -92,11 +150,14 @@ function bundleAppJs() {
     path.join(__dirname, 'src', 'embedded-apps.generated.js'),
     path.join(__dirname, 'src', 'state.js'),
     path.join(__dirname, 'src', 'content.js'),
+    path.join(__dirname, 'src', 'story.js'),
     path.join(__dirname, 'src', 'illustrations.js'),
     path.join(__dirname, 'src', 'render-code.js'),
     path.join(__dirname, 'src', 'render-compare.js'),
     path.join(__dirname, 'src', 'render-inspector.js'),
     path.join(__dirname, 'src', 'render-entrance.js'),
+    path.join(__dirname, 'src', 'story-art.js'),
+    path.join(__dirname, 'src', 'render-story.js'),
     path.join(__dirname, 'src', 'render-map.js'),
     path.join(__dirname, 'src', 'render-app.js'),
     path.join(__dirname, 'src', 'main.js'),
@@ -117,7 +178,7 @@ function main() {
   buildEmbeddedFrame04();
   fs.mkdirSync(distDir, { recursive: true });
   bundleAppJs();
-  for (const name of ['styles.css', 'compare.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
+  for (const name of ['styles.css', 'compare.css', 'story.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
   fs.cpSync(path.join(__dirname, 'fonts'), path.join(distDir, 'fonts'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'index.html'), path.join(distDir, 'index.html'));
   console.log(

@@ -6,8 +6,8 @@ export const WORLD_META = {
   birthday: {
     id: 'birthday',
     name: 'Birthday',
-    shortCaption: 'Laptop · 1 camera · 1 family',
-    question: 'Leni wants to keep a picture and take home a print.',
+    shortCaption: 'One booth, one family',
+    question: 'Can Leni keep her picture and take a print home?',
     appStyle: 'physical',
     appMode: 'birthday',
     appLabel: 'Birthday app',
@@ -16,8 +16,8 @@ export const WORLD_META = {
   festival: {
     id: 'festival',
     name: 'Festival',
-    shortCaption: '4 visitor booths + 1 artist camera',
-    question: 'Five stations share an album, pickup tickets, printing and a public stage.',
+    shortCaption: 'Four guest booths, one for artists',
+    question: 'Can hundreds of guests each find only their own?',
     appStyle: 'world',
     appMode: 'festival',
     appLabel: 'Festival app',
@@ -26,8 +26,8 @@ export const WORLD_META = {
   enterprise: {
     id: 'enterprise',
     name: 'Enterprise',
-    shortCaption: '3 venues · Independent teams',
-    question: 'Music, sport and retail teams launch different events without rebuilding every integration.',
+    shortCaption: 'Three venues, independent teams',
+    question: 'Can three teams each avoid starting from zero?',
     appStyle: 'instrument',
     appMode: 'campaign',
     appLabel: 'Enterprise app',
@@ -53,7 +53,7 @@ export const PROOF_KIND_META = {
 
 export const SHARED_STATUS_META = {
   shared: { symbol: '＝', label: 'Shared source', explain: 'The same lines run in every world. They appear once, here.' },
-  'shared-core': { symbol: '≈', label: 'Shared core', explain: 'One function runs in every world shown here. What is wired into it differs.' },
+  'shared-core': { symbol: '≈', label: 'Shared core', explain: 'A shared function with different wiring or rules around it. Where a world takes its own route, the notes say so.' },
   changed: { symbol: '≠', label: 'No single shared path', explain: 'These worlds take different routes through the code. This is what each route starts from.' },
   unverified: { symbol: '?', label: 'Not verified', explain: 'Nobody has shown that these worlds share this code.' },
 };
@@ -90,65 +90,6 @@ export const MAP_EDGES = [
   { from: 'coordination', to: 'pickup', label: 'Claim ticket', main: false, worlds: ['birthday'] },
   { from: 'processing', to: 'moderation', label: 'Review copy', main: false },
   { from: 'moderation', to: 'display', label: 'Approved feed', main: false },
-];
-
-export const STORY_STEPS = [
-  {
-    id: 0,
-    short: 'Keep a photo',
-    world: 'birthday',
-    cap: 'storage',
-    title: 'Keep the birthday photos',
-    lead: 'Leni wants to open her album tomorrow. Where should the original bytes live?',
-  },
-  {
-    id: 1,
-    short: 'Change camera',
-    world: 'festival',
-    cap: 'camera',
-    title: 'Replace the webcam',
-    lead: 'Four visitor cabins and an artist camera replace the laptop. Which lines of code must know the difference?',
-  },
-  {
-    id: 2,
-    short: 'Add printing',
-    world: 'festival',
-    cap: 'printing',
-    title: 'Print without stopping the booth',
-    lead: 'A visitor asks for a print. Queuing an order, provisioning a spool and completing a job are separate steps.',
-  },
-  {
-    id: 3,
-    short: 'Visitor pickup',
-    world: 'festival',
-    cap: 'pickup',
-    title: 'Give each visitor a ticket',
-    lead: 'Guests share a booth. Each guest needs to collect only their own photo without browsing the event album.',
-  },
-  {
-    id: 4,
-    short: 'Stage approval',
-    world: 'festival',
-    cap: 'moderation',
-    title: 'Decide what appears on stage',
-    lead: 'An artist agrees to a photo. Storage cannot decide who sees it — a moderator and policy do.',
-  },
-  {
-    id: 5,
-    short: 'After the festival',
-    world: 'festival',
-    cap: 'identity',
-    title: 'What survives when booths go offline?',
-    lead: 'Stopping intake, revoking pickup tickets and retaining original files are three separate decisions.',
-  },
-  {
-    id: 6,
-    short: 'Roll out events',
-    world: 'enterprise',
-    cap: 'coordination',
-    title: 'Assemble a different campaign',
-    lead: 'Music needs stage approval, sport adds scoring rules and retail wants a print. Show what is composed versus new.',
-  },
 ];
 
 // Short names for the map and column heads. The full wording and the status live in content/<id>.json.

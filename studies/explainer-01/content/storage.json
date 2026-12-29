@@ -16,7 +16,7 @@
       "requirement": {"text": "Keep the original byte for byte, and make it clear which option survives a reload.", "excerpts": ["save-core"]},
       "binding": {"text": "Effect supplies MemoryStore or DeviceStore as PhotoStore. The same saveAndRetrieve follows the selected binding.", "excerpts": ["save-binding", "camera-frame05"]},
       "resource": {"text": "A page-local Map lasts for the page. DeviceStore writes to IndexedDB in the browser profile.", "excerpts": ["save-memory", "save-device", "save-binding"]},
-      "behaviour": {"text": "The workflow saves and reads the original back to check every byte. Switching stores does not migrate files between them.", "excerpts": ["save-core", "save-binding"]},
+      "behaviour": {"text": "The workflow saves and reads the original back to check every byte. Switching stores does not migrate files between them.", "excerpts": ["save-core", "save-binding", "save-reload"]},
       "proof": {"text": "The archived test reloaded both pages: the memory original disappeared and the device original was still present.", "kind": "recorded", "links": [{"label": "FRAME 05 browser workflow receipt", "path": "docs/studies/frame-05/workflow.json"}]}
     },
     "festival": {
