@@ -4,9 +4,11 @@ Programme context: read https://github.com/blackmath88/grimoire-effect-foldkit-a
 
 ## FRAME’s purpose
 
+For explainer work read the [owner-approved layout direction and next-agent brief](studies/layout/README.md). Preserve the three-world navigation and capability map. Show the capability, its concrete implementation, the working application and relevant code together. Layout 04 remains a proposal.
+
 Read [Explaining scale](docs/EXPLAINING-SCALE.md) before planning work. FRAME is a teaching exhibit about Effect and Alchemy. Repeat one operation at Birthday, Festival and Campaign scale. Show which code runs unchanged, which bindings, resources or policies change, and what that means for the photograph. Prioritise the explanation and reproducible evidence. Defer operational photo-booth features unless they teach a specific difference.
 
-Treat “same code” as a claim to verify per operation. Distinguish simulated, planned, applied and observed outcomes. The one-to-five comparison reused the initial outputs. Preserve existing studies and disclose divergent paths.
+Treat “same code” as a claim to verify per operation. Distinguish simulated, planned, applied and observed outcomes. The historical one-to-five comparison reused the initial outputs. FRAME 05 separately applied five and read through those outputs. Preserve existing studies and disclose divergent paths.
 
 ## Working agreements
 
