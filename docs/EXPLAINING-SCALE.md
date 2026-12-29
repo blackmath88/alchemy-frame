@@ -1,5 +1,7 @@
 # One photograph. Three scales. How much code stays the same?
 
+> This document covers the original bounded experiment. For the current site direction read the [vision](FRAME-VISION.md) and [HTML brief](FRAME-HTML-MISSION.md). The [FRAME 05 native run](studies/frame-05/native.md) subsequently applied the five-station change and read through its outputs.
+
 FRAME is a teaching exhibit about Effect and Alchemy. The photo booth gives visitors a familiar action they can repeat. Judge a change by what it helps them understand. A feature that only improves running a real event can wait.
 
 **The question to answer in 90 seconds**

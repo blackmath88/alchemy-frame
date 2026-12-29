@@ -1,5 +1,11 @@
 # FRAME V2 handoff
 
+## Explainer layout study 04 · direction accepted
+
+Read the [project vision](FRAME-VISION.md) and [next HTML mission](FRAME-HTML-MISSION.md). [Build both references](../studies/layout/README.md). Preserve 03’s structure and 04’s richer explanation. Next priorities are the entrance, a cleaner expandable map and a three-way code comparison. App styling remains open. This decision changes documentation only.
+
+Chromium smoke checks covered six widths from 320 to 1440, four inspector views, all three app launches, synthetic capture/save, campaign album separation and return to the Birthday album. Typecheck and build passed. On Linux with Node 24.24.0 and 26.12.0, 20 browser tests and 15 of 16 companion tests passed. The baseline native05 deep comparison differs at print.digest only. The generated syntheticPng(45,1) digest starts with 66238e17, archived e77e9916. Job state 9 and one completed digital job matched. Cause unconfirmed. Preserve the original receipt for separate reproduction work.
+
 The collection opens into The Birthday, Lakeside Festival and the Cola Coca simulation. The standalone artifact and the loopback companion share the Foldkit product. The independent native Alchemy resource lifecycle and the comparable Manual Effect experiment remain available from the product’s architecture view.
 
 ## Issue #1 closeout
