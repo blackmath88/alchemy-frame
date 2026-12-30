@@ -18,12 +18,12 @@
       "declaration": "lab-declare",
       "initial": "one",
       "steps": [
-        { "id": "one", "from": "capacity.one", "action": "Go back to the first booth", "say": "One booth takes pictures.", "more": "Station A is let in. B to E are refused." },
-        { "id": "five", "from": "capacity.five", "action": "Change to five booths", "say": "Five booths take pictures. The same two resources serve all of them.", "more": "Alchemy planned two updates. On disk, only the settings file was rewritten. The catalogue kept every byte." },
+        { "id": "one", "from": "capacity.one", "action": "Go back to the first booth", "say": "One booth may take part.", "more": "Station A is let in. B to E are refused." },
+        { "id": "five", "from": "capacity.five", "action": "Change to five booths", "say": "Five booths may take part. The same two resources serve all of them.", "more": "Alchemy planned two updates. On disk, only the settings file was rewritten. The catalogue kept every byte." },
         { "id": "back", "from": "capacity.back", "action": "Return to one booth", "say": "One booth again, and all seven pictures are still there.", "more": "Fewer stations are let in. Nothing that was saved is touched." }
       ],
       "conclusion": "A booth is not a resource here. It is a number the workspace remembers and the app reads.",
-      "unproven": "The app let five stations in, and five pictures were saved and read back. No physical booth took part, and nothing here measures speed or load."
+      "unproven": "The app let five stations in. The test then saved and read back a picture for each, directly through the catalogue and not through the app’s upload. No physical booth took part, and nothing here measures speed or load."
     },
     {
       "id": "printing",
