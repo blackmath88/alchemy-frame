@@ -66,7 +66,7 @@ body[data-view="lab"] .rail-brand { white-space: nowrap; }
 .lab-footing-art { color: var(--blue); display: grid; place-items: center; width: min(100%, 90px); height: 61px; margin: auto; }
 .lab-footing-art svg { width: min(100%, 72px); display: block; }
 .lab-fate { font-size: 12.5px; line-height: 1.45; color: var(--muted); min-height: 38px; margin-top: 2px; }
-.lab-fate span { display: block; overflow-wrap: anywhere; }
+.lab-fate span { display: block; overflow-wrap: break-word; }
 .lab-fate code { font-size: 12px; }
 .lab-fate .is-changed { color: var(--blue-deep); font-weight: 600; }
 .lab-footing.is-gone strong { color: var(--muted); font-weight: 450; text-decoration: line-through; }

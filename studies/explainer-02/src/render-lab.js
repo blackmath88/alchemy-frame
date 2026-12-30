@@ -124,7 +124,7 @@ function labFate(step, resource) {
   const file = files.at(-1)?.split('/').at(-1);
   // A resource nobody removed, without a single file left on disk.
   if (!file && action === 'noop') return `<span>${labEsc(lab.words.plans[action])}</span><span class="is-lost">folder missing</span>`;
-  return `${step.hasPlan ? `<span>${labEsc(lab.words.plans[action])}</span>` : ''}${file ? `<span${fate === 'identical' ? '' : ' class="is-changed"'}>${labMono(file)} ${fate === 'identical' ? 'unchanged' : fate}</span>` : ''}`;
+  return `${step.hasPlan ? `<span>${labEsc(lab.words.plans[action])}</span>` : ''}${file ? `<span${fate === 'identical' ? '' : ' class="is-changed"'}>${labMono(file).replace(/\.(\w+)</, '<wbr>.$1<')} ${fate === 'identical' ? 'unchanged' : fate}</span>` : ''}`;
 }
 
 function labUpdateStage(stage, step) {
