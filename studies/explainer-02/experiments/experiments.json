@@ -106,9 +106,9 @@
   "deeper": {
     "title": "Why does the plan say two updates if only one file changes?",
     "steps": [
-      { "text": "The catalogue lives in the workspace folder, so it depends on the workspace.", "excerpt": "lab-declare" },
+      { "text": "The catalogue lives in the workspace folder, so it depends on the workspace.", "excerpt": "lab-declare", "focus": [203, 204, 205] },
       { "text": "While planning, the workspace is about to change. FRAME never says that its folder stays the same, so Alchemy cannot be sure and looks at the catalogue again.", "engine": "engine-assume" },
-      { "text": "Applying it opens the database and closes it. Nothing is written.", "excerpt": "lab-catalogue-write" }
+      { "text": "Applying it opens the database and closes it. Nothing is written.", "excerpt": "lab-catalogue-write", "focus": [131, 132] }
     ],
     "test": { "text": "We tried it: with one hint added to a temporary copy of the provider, the same change plans one update and leaves the catalogue alone.", "from": "stable.five", "engine": "engine-stables" },
     "lesson": "An update in a plan means “this may change”. It does not mean “this will be different”."

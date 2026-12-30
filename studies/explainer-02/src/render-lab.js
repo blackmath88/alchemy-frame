@@ -1,6 +1,6 @@
 import { lab } from '../content.generated.js';
 import { escapeHtml, getExcerpt } from './content.js';
-import { renderExcerpt, renderListing } from './render-code.js';
+import { renderListing } from './render-code.js';
 import { serializeStateToHash } from './state.js';
 
 const labEsc = escapeHtml;
@@ -16,17 +16,19 @@ const labSymbols = [
 ];
 
 const labHref = (experiment, step = experiment.initial) => serializeStateToHash({ view: 'lab', change: experiment.id, step });
-const labExcerpt = (id, tag) => `<div data-lab-source="${tag}-${labEsc(id)}">${renderExcerpt(id)}</div>`;
+const labExcerpt = (id, tag, options) => `<div data-lab-source="${tag}-${labEsc(id)}">${renderListing([id], options)}</div>`;
 const labFold = (id, label, markup) => `<details class="lab-fold"><summary data-lab-panel="${id}">${labEsc(label)}</summary><div class="lab-fold-body">${markup}</div></details>`;
 
 function labEngine(id) {
   const { package: name, version } = lab.engine;
   const quotation = lab.engine.excerpts[id];
   const [start, end] = quotation.lines;
-  return `<p class="excerpt-note">${labEsc(quotation.caption)}</p>
-    <figure class="listing"><pre><code>${quotation.text.split('\n').map((line, index) => {
+  const lines = quotation.text.split('\n');
+  const depth = line => line.match(/^ */)[0].length;
+  const base = Math.min(...lines.map(depth));
+  return `<figure class="listing"><pre><code>${lines.map((line, index) => {
     const n = start + index;
-    return `<span class="code-line${quotation.highlight.includes(n) ? ' is-key' : ''}"><span class="ln">${n}</span><span class="src" style="--folded-indent:0ch">${labEsc(line.trim())}</span></span>`;
+    return `<span class="code-line${quotation.highlight.includes(n) ? ' is-key' : ''}"><span class="ln">${n}</span><span class="src" style="--folded-indent:${depth(line) - base}ch">${labEsc(line.trim())}</span></span>`;
   }).join('')}</code></pre><figcaption><a class="source-link" href="https://unpkg.com/${labEsc(name)}@${labEsc(version)}/${labEsc(quotation.path)}#L${start}-L${end}" target="_blank" rel="noopener">${labEsc(quotation.path)}:${start}–${end}</a></figcaption></figure>`;
 }
 
@@ -45,11 +47,11 @@ function labDetails(experiment) {
   const { deeper, simpler, stable } = lab;
   const plan = `<p class="lab-conclusion">${labEsc(deeper.lesson)}</p>
     <ol class="lab-plan-notes">${deeper.steps.map(item => `<li><p>${labEsc(item.text)}</p>
-      ${item.engine ? labEngine(item.engine) : labExcerpt(item.excerpt, 'plan')}</li>`).join('')}</ol>
+      ${item.engine ? labEngine(item.engine) : labExcerpt(item.excerpt, 'plan', { focus: item.focus })}</li>`).join('')}</ol>
     <div class="lab-plan-trial"><h3>One hint, tried in a temporary copy</h3><p>${labEsc(deeper.test.text)}</p>
       <dl class="lab-file-trial">${Object.entries(stable.plan).map(([id, action]) => `<div><dt>${labEsc(lab.words.resources[id].name)}</dt><dd>${labEsc(lab.words.actions[action])}</dd></div>`).join('')}</dl>
       <pre class="lab-command"><code>${labEsc(stable.with)}</code></pre>${labEngine(deeper.test.engine)}</div>`;
-  const plain = `<p>${labEsc(simpler.text)}</p>${labExcerpt(simpler.excerpt, 'plain')}<p>${labEsc(simpler.worth)}</p>`;
+  const plain = `<p>${labEsc(simpler.text)}</p>${labExcerpt(simpler.excerpt, 'plain', { focus: Array.from({ length: getExcerpt(simpler.excerpt).lines[1] - getExcerpt(simpler.excerpt).lines[0] + 1 }, (_, i) => getExcerpt(simpler.excerpt).lines[0] + i) })}<p>${labEsc(simpler.worth)}</p>`;
   const repeat = `<p>Nothing runs when you press the control. Earlier steps keep their original recorded totals. To compare with a fresh run, install the locked companion dependencies and run the recorder from the repository root.</p>
     <pre class="lab-command"><code>npm ci --prefix companion
 node ${labEsc(lab.recorder)}</code></pre>
@@ -124,7 +126,7 @@ function labUpdateStage(stage, step) {
   const active = step.resources.filter(resource => resource.present);
   const links = active.filter(resource => active.some(other => resource.dependsOn === other.id));
   const slot = id => (labResourceIds.indexOf(id) + .5) * 100;
-  stage.querySelector('[data-lab-booth-count]').textContent = labNum(step.stations, 'booth');
+  stage.querySelector('[data-lab-booth-count]').textContent = step.registered ? labNum(step.stations, 'booth') : 'no settings left';
   stage.querySelector('[data-lab-resource-count]').textContent = labNum(active.length, 'resource');
   stage.querySelectorAll('.lab-booth svg').forEach((svg, i) => svg.toggleAttribute('hidden', i >= step.stations));
   for (const footing of stage.querySelectorAll('[data-slot]')) {
@@ -135,7 +137,8 @@ function labUpdateStage(stage, step) {
     if (diskChanged || resource?.plannedChange) footing.dataset.mark = diskChanged ? 'disk' : 'plan';
     else delete footing.dataset.mark;
     footing.querySelector('svg').toggleAttribute('hidden', !resource);
-    footing.querySelector('strong').hidden = !resource;
+    footing.querySelector('strong').hidden = !step.resources.some(item => item.id === footing.dataset.slot);
+    footing.classList.toggle('is-gone', !resource);
     footing.querySelector('.lab-vacancy').hidden = Boolean(resource);
     footing.querySelector('.lab-fate').innerHTML = labFate(step, step.resources.find(item => item.id === footing.dataset.slot));
   }

@@ -1,0 +1,24 @@
+{
+  "note": "Which managed resource, if any, stands behind a part. This describes the native companion. The embedded apps and the browser app keep their data in the browser and need none of these.",
+  "resources": {
+    "workspace": { "name": "Workspace", "holds": "Settings in one file" },
+    "catalog": { "name": "Catalogue", "holds": "Photos, tickets and approvals in one database", "dependsOn": "workspace" },
+    "spool": { "name": "Print spool", "holds": "A folder for print jobs", "dependsOn": "workspace" }
+  },
+  "parts": {
+    "camera": { "uses": null, "why": "Alchemy creates no camera." },
+    "identity": { "uses": null, "why": "A name for a picture is computed, not provisioned." },
+    "processing": { "uses": null, "why": "The copy is made by the app. No resource changes." },
+    "storage": { "uses": "catalog", "why": "The catalogue lists every saved original." },
+    "pickup": { "uses": "catalog", "why": "Tickets are rows in the same database." },
+    "display": { "uses": "catalog", "why": "The feed reads approved pictures from the same database." },
+    "moderation": { "uses": "catalog", "why": "Approval is a mark in the same database." },
+    "coordination": { "uses": "workspace", "why": "The number of admitted stations is a setting." },
+    "printing": { "uses": "spool", "why": "A place for jobs. Sending one is up to the app." }
+  },
+  "worlds": {
+    "birthday": { "workspace": "recorded", "catalog": "recorded", "spool": "recorded", "note": "Recorded with the birthday settings. The virtual printer was added in a separate experiment." },
+    "festival": { "workspace": "recorded", "catalog": "recorded", "spool": "not-in-this-run", "note": "The recorded festival run had no printer. The code can create a file spool for a festival." },
+    "enterprise": { "workspace": "shared", "catalog": "shared", "spool": "missing", "note": "Music, Sport and Retail shared one local catalogue under three names. Regional resources have not been built." }
+  }
+}
