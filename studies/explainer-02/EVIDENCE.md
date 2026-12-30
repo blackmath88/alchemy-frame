@@ -4,6 +4,28 @@ Source pin: `dbe9fc0677473811a18a4dd4a063733e5684f198`. File links open the file
 
 Presence describes the named capability, not a fully installed world. Operational means a local code path exists, even when its tested input was synthetic. Proposed means the named service is missing despite any local fallback. Counts identify what was exercised or illustrated, not capacity.
 
+## The Alchemy experiments
+
+`experiments/recorded.json` was made by [record.mjs](experiments/record.mjs) on 30 December 2026 with the unchanged companion stack. The archived FRAME 05 receipt is untouched and agrees where both cover the same step.
+
+| Finding | Observed | Why | Limit |
+| --- | --- | --- | --- |
+| One booth to five plans two updates and rewrites one file | Both resources `update`, `profile.json` rewritten, `catalog.sqlite` identical in bytes and inode, stations A–E answer 200 | [workspace.mjs](../../companion/workspace.mjs) 71–110 writes the setting. Its `diff` names no stable property, so Alchemy treats the folder as unknown (`src/Plan.ts` 929–951), the catalogue’s `diff` returns nothing (118–128), and the engine compares properties itself (`Plan.ts` 1989–1995) | Birthday profile throughout. Admission is asked at the state route. Pictures were then saved through the catalogue directly, not through an upload |
+| One hint removes the second update | With `stables: ['directory']` in a temporary copy the catalogue plans `noop` | `src/Diff.ts` 26–30 | The repository does not contain that change |
+| Declaring a printer creates a place, not a print | One resource created, zero jobs and documents, then one completed digital job after an explicit call | [ipp.mjs](../../companion/ipp.mjs) 675–724 | A loopback program. No paper |
+| Asking twice writes nothing | All `noop`, no provider operation, installation identical | | Alchemy’s own records in `.alchemy` do change and are not counted |
+| Damage is repaired only where a provider looks | A broken `profile.json` is rewritten. A deleted print queue folder plans `noop` and stays gone | The workspace provider reads its file, the catalogue provider checks existence, the print queue provider has no `diff` or `read` | A property of FRAME’s providers, not of Alchemy in general |
+| Removing three resources deletes one file | `profile.json` gone, catalogue, print queue and its document kept | Two providers’ `delete` do nothing | Nobody has run the deletion of the files |
+| An unmet wish fails quietly | Twelve booths become five, a camera property is dropped, `retail-lab` is stored without a resource | [workspace.mjs](../../companion/workspace.mjs) 25–52 normalises before the stack exists, 230–234 has no branch for it | |
+
+The running companion does not read `profile.json`. It takes over a new configuration in memory after an apply inside the app ([server.mjs](../../companion/server.mjs) 169–172). The recorder passes the file’s content on itself.
+
+## Corrections to Explainer 01
+
+- “Nothing in the command knows which input was used” was wrong. [command.ts](../../browser/src/frame/command.ts) 239 looks at the choice again to record the origin, and 227–228 and 244 choose and supply the camera in the same command.
+- The one-to-five run belongs to Birthday. An overview had filed it under Festival, whose own run opened with five and closed to one.
+- Only Camera, Identity, Storage and Processing get their supplier as an Effect service in the compared paths. The others vary through ordinary code and are no longer labelled Effect.
+
 ## Claim ledger
 
 | Claim | Source and trace | Receipt | Kind | Does not prove |

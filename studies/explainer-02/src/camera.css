@@ -114,7 +114,7 @@
 .cam-error { font-weight: 580; }
 .cam-error-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 7px; padding: 2px 0 7px; }
 .cam-error-path code { font-size: 12px; color: var(--blue-deep); }
-.cam-live { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; width: 1px; height: 1px; }
+.cam-live, .cam-spoken { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; width: 1px; height: 1px; }
 .cam-evidence .listing { margin: 6px 0 13px; }
 .cam-evidence .listing :is(.source-link, .src) { overflow-wrap: anywhere; min-width: 0; }
 .cam-evidence .listing .src { white-space: pre-wrap; }
@@ -181,3 +181,11 @@
 }
 
 .cam-elsewhere { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue-deep); font-weight: 580; }
+
+@media (max-width: 767px) {
+  #camera-host .fold-btn { min-width: 44px; justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #camera-host, #camera-host * { transition: none !important; animation: none !important; }
+}

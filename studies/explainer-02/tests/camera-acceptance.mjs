@@ -192,7 +192,21 @@ try {
   }
   await sweep.context().close();
   assert.deepEqual(problems, []);
-  console.log('Camera acceptance passed: offline routes, fixed geometry, first screens, folds, touch, focus, history, motion and no camera calls.');
+  {
+  // The cabin's plug stays round and clear of the socket at every width between phone and desktop.
+  const context = await browser.newContext({ viewport: { width: 768, height: 900 }, reducedMotion: 'reduce' }), page = await context.newPage();
+  await page.goto(base + '#view=camera&input=cabin');
+  for (const width of [761, 768, 820, 900, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const plug = await page.locator('.cam-lead circle').boundingBox(), jack = await page.locator('.cam-jack').boundingBox();
+    assert.ok(plug.x + plug.width < jack.x && Math.abs(plug.width - plug.height) < 1.5, `Cabin plug at ${width}: ${JSON.stringify([plug, jack.x])}`);
+  }
+  await page.goto(base + '#view=camera&input=webcam'); await page.locator('.cam-outcome-btn').click();
+  assert.match(await page.locator('.cam-live[role=status]').textContent(), /CameraUnavailable, then a failed draft/);
+  assert.match(await page.locator('.cam-error-path').textContent(), /CameraUnavailable.*then.*FailedCaptureDraft/);
+  await context.close();
+}
+console.log('Camera acceptance passed: offline routes, fixed geometry, first screens, folds, touch, focus, history, motion and no camera calls.');
 } finally {
   await browser.close();
 }

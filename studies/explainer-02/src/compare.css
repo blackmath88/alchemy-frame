@@ -1034,3 +1034,7 @@ body[data-depth='compare'] .world-btn span {
     align-items: center;
   }
 }
+
+@media (max-width: 767px) {
+  .fold-btn { min-width: 44px; justify-content: flex-end; }
+}

@@ -60,7 +60,7 @@ export function renderListing(ids, { focus, lines: range, highlight = true, open
       <pre tabindex="-1"><code>${rows.join('')}</code></pre>
       <figcaption>
         ${sourceLink(first.path, from, to)}
-        ${folded ? `<button type="button" class="fold-btn" data-action="toggle-fold" aria-expanded="${open}">${open ? 'Fold' : `All ${numbers.length} lines`}</button>` : ''}
+        ${folded ? `<button type="button" class="fold-btn" data-action="toggle-fold" data-closed="All ${numbers.length} lines" aria-expanded="${open}">${open ? 'Fold' : `All ${numbers.length} lines`}</button>` : ''}
       </figcaption>
     </figure>`;
 }

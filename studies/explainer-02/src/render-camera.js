@@ -131,9 +131,9 @@ const cameraLens = cameraSvg('0 0 118 48', `
 
 const cameraIncoming = id => `
   ${cameraDevice(id)}
-  <svg class="cam-lead" viewBox="0 0 46 20" preserveAspectRatio="none" aria-hidden="true"><g class="cam-engraving">
+  <svg class="cam-lead" viewBox="0 0 46 20" preserveAspectRatio="${id === 'cabin' ? 'xMinYMid meet' : 'none'}" aria-hidden="true"><g class="cam-engraving">
     ${id === 'cabin'
-      ? '<path class="cam-detail" d="M0 10h11"/><circle class="cam-light" cx="17" cy="10" r="6"/><path class="cam-fine" d="M16 8h2m-2 4h2"/>'
+      ? '<path class="cam-detail" d="M0 10h4"/><circle class="cam-light" cx="9.5" cy="10" r="5.5"/><path class="cam-fine" d="M8.5 8h2m-2 4h2"/>'
       : '<path class="cam-detail" d="M0 10h24"/><path class="cam-light" d="M23 5h16v10H23Z"/><path class="cam-white cam-detail" d="M39 7h7v6h-7Z"/><path class="cam-fine" d="M26 7v6m4-6v6"/>'}
   </g></svg>
   <svg class="cam-downlead" viewBox="0 0 56 48" aria-hidden="true"><g class="cam-engraving">
@@ -349,11 +349,11 @@ export function renderCameraSwap(container, state, callbacks) {
   container.querySelector('[data-camera-consequence]').innerHTML = `
     <h2>${absent ? 'Nobody has built the plug.' : failed ? 'Different cameras fail the same way.' : id === 'replay' ? 'A garden film answers the shutter.' : 'Another camera, the same shutter.'}</h2>
     ${failed ? `<p class="cam-error"><q>${choice.error}</q></p>
-    <p class="cam-error-path"><code>CameraUnavailable</code><span aria-hidden="true">→</span><span class="cam-live"> then </span><code>FailedCaptureDraft</code></p>` : ''}
+    <p class="cam-error-path"><code>CameraUnavailable</code><span aria-hidden="true">→</span><span class="cam-spoken"> then </span><code>FailedCaptureDraft</code></p>` : ''}
     ${choice.checks.map(check => `<p>${check}</p>`).join('')}
     <p class="cam-worlds"><b>Used in</b> ${choice.worlds}</p>`;
   if (sourceChanged) container.querySelector('[data-camera-branch]').innerHTML = cameraBranch(id);
-  container.querySelector('.cam-live').textContent = absent
+  container.querySelector('.cam-live[role=status]').textContent = absent
     ? 'Pro cabin. The socket is empty. No result.'
     : failed ? `${choice.name}. ${choice.error} CameraUnavailable, then a failed draft instead of a picture.`
       : `${choice.name} connected. Draft picture. The shutter stays the same.`;
