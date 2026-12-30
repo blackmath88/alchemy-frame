@@ -1,0 +1,49 @@
+{
+  "id": "coordination",
+  "name": "Coordination",
+  "question": "What changes when five booths share the same service?",
+  "claim": "FRAME 05’s native five-station apply updated two resources, created none, and the handler admitted A–E through the new result.",
+  "shared": {
+    "status": "shared-core",
+    "excerpts": ["coord-apply", "coord-transition", "coord-admit", "coord-legacy", "coord-manual"],
+    "why": "The native birthday-profile one/five/back transitions call companion/alchemy-ops.mjs’s applyStack and pass the result to exerciseStations. The separate native festival closure calls applyStack from festivalPolicy.provision. The local campaign uses the existing Catalog and does not apply a regional stack."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "One admitted station in a managed local workspace",
+      "count": "1 admitted test station initially",
+      "presence": "operational",
+      "requirement": {"text": "Open a local workspace with just one station allowed to submit work in the test.", "excerpts": ["coord-count", "coord-admit"]},
+      "binding": {"text": "The native runner applies the one-station configuration. The request handler uses the count read back from registration, not a list returned by Alchemy.", "excerpts": ["coord-transition", "coord-admit"]},
+      "resource": {"text": "Workspace and Catalog are the two local resources. The catalog depends on the workspace directory and uses a SQLite file there.", "excerpts": ["coord-count", "coord-transition"]},
+      "behaviour": {"text": "A’s state request passes and B–E are refused. The harness then calls Catalog directly to save for the admitted station; it does not test HTTP uploads.", "excerpts": ["coord-stations", "coord-capture"]},
+      "proof": {"text": "The initial native row records A admitted, B–E refused and one original verified. This is a local synthetic run, not a staffed booth.", "kind": "recorded", "links": [{"label": "Native one-station receipt", "path": "studies/frame-05/native.json"}]}
+    },
+    "festival": {
+      "concrete": "Five admitted test stations; one shared catalog directory",
+      "count": "5 admitted test stations at expansion",
+      "presence": "operational",
+      "requirement": {"text": "Change station intake without copying the album or assuming that closing a station erases its photos.", "excerpts": ["coord-five", "coord-retain"]},
+      "binding": {"text": "FRAME 05 applies five and uses that result. The old comparison planned five but ran both workloads through the one-station apply’s outputs.", "excerpts": ["coord-transition", "coord-five", "coord-legacy"]},
+      "resource": {"text": "In the birthday-profile scaling test, Workspace and Catalog updated. The directory stayed the same and no new resource was created.", "excerpts": ["coord-five", "coord-count"]},
+      "behaviour": {"text": "All five station state requests pass at five; B–E are refused again at one. A fresh Catalog can still read all seven originals from the scale test.", "excerpts": ["coord-admit", "coord-five", "coord-retain"]},
+      "proof": {"text": "The native receipt has fresh apply and read-back rows. A separate festival-profile closure retains five originals. Neither run measures throughput or exercises five devices.", "kind": "recorded", "links": [{"label": "Native scale and festival closure receipt", "path": "studies/frame-05/native.json"}, {"label": "Older comparison receipt", "path": "evidence/v2/final-native-comparison.json"}]}
+    },
+    "enterprise": {
+      "concrete": "Separate local activation keys; proposed rollout",
+      "count": "0 implemented regional stacks",
+      "presence": "proposed",
+      "requirement": {"text": "Let regional teams open and retire different event recipes without confusing intake, permission and retention.", "excerpts": ["id-native", "coord-release"]},
+      "binding": {"text": "The native activation harness supplies scoped Catalog roles in one workspace. No regional providers or campaign rollout planner are bound.", "excerpts": ["coord-campaign", "id-native"]},
+      "resource": {"text": "Operators would need regional providers, named owners, and explicit rules for keeping or deleting data after release.", "excerpts": ["coord-release", "coord-count"]},
+      "behaviour": {"text": "Music, Sports and Retail ran as logical event records; the local plan stayed unchanged. Release elsewhere in the test removes registration, not the originals.", "excerpts": ["coord-campaign", "coord-release"]},
+      "proof": {"text": "The archived activation section reports one local Catalog and no resource changes. The separate release row retains seven originals; neither is a rollout.", "kind": "proposal", "links": [{"label": "Native campaign and release receipt", "path": "studies/frame-05/native.json"}, {"label": "FRAME enterprise scenario", "path": "docs/FRAME-VISION.md"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Preview a local configuration change, apply it and check if anything still differs from the intended state.",
+    "moved": "The Alchemy provider reconciles owned registration and catalog resources. The handler decides which stations can act; the organiser owns access and retention decisions.",
+    "remains": "An operator must define closing policy and verify retained data. Repairing a registration cannot recreate lost photo bytes or validate capacity.",
+    "simpler": "For one owned directory, a small atomic config writer can suffice. The native manual control matched photos and access and repaired a changed registration."
+  }
+}

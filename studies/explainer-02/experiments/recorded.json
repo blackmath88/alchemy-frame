@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "mode": "recorded-native-local",
+  "recorder": "studies/explainer-02/experiments/record.mjs",
+  "pins": {
+    "alchemy": "2.0.0-beta.87",
+    "effect": "4.1.4",
+    "sources": {
+      "companion/workspace.mjs": "45fa1534e2563e8c505e96727d7169584af1b25e2c82ae19bbc38467da19f4ab",
+      "companion/alchemy-ops.mjs": "5a71abb5dc6122457f5735c4d3b9fd5d8dd905317d8188b79f49cb5eeb8c5725",
+      "companion/native05.mjs": "002a51d6cd34f5932a827bf75776f78ad7e2803d5517a95d1e286305ad8e1b2a",
+      "companion/handler.mjs": "fce3b5f68c5100ed4d98c3d2a9bb501d6649dec5b5f14d9e5f3f60415d799384",
+      "companion/catalog.mjs": "4f45e99d2275cd5778037f8a22710c75ae3e7257d492a6a0a5dfadd0cf12c7c7",
+      "companion/ipp.mjs": "ea9324744ccc6e83ec59754e839a7d612f541652d151a9340df63d441b968f10"
+    }
+  },
+  "capacity": {
+    "one": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "create",
+        "catalog": "create"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [
+          ".owner",
+          "catalog.sqlite",
+          "profile.json"
+        ],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      },
+      "access": {
+        "A": 200,
+        "B": 403,
+        "C": 403,
+        "D": 403,
+        "E": 403
+      },
+      "savedAndReadBack": 1,
+      "photosKept": 1
+    },
+    "five": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 5,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 1
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      },
+      "access": {
+        "A": 200,
+        "B": 200,
+        "C": 200,
+        "D": 200,
+        "E": 200
+      },
+      "savedAndReadBack": 5,
+      "photosKept": 6
+    },
+    "back": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 1
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      },
+      "access": {
+        "A": 200,
+        "B": 403,
+        "C": 403,
+        "D": 403,
+        "E": 403
+      },
+      "savedAndReadBack": 1,
+      "photosKept": 7
+    }
+  },
+  "printing": {
+    "before": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "create",
+        "catalog": "create"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [
+          ".owner",
+          "catalog.sqlite",
+          "profile.json"
+        ],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "declared": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update",
+        "virtual-ipp": "create"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [
+          "ipp-spool-<instance>/ipp-binding.json"
+        ],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop",
+          "virtual-ipp": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "used": {
+      "jobsBefore": 0,
+      "documentsBefore": 0,
+      "jobsAfter": 1,
+      "documentsAfter": 1,
+      "jobState": 9,
+      "completion": "completed",
+      "physicalPrint": false
+    },
+    "retired": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": null,
+      "plan": {
+        "catalog": "delete",
+        "virtual-ipp": "delete",
+        "workspace": "delete"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [],
+        "removed": [
+          "profile.json"
+        ],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite",
+          "ipp-spool-<instance>/ipp-binding.json",
+          "ipp-spool-<instance>/ipp-job-1.png"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "release"
+      ],
+      "outputs": {},
+      "again": {
+        "plan": {},
+        "operations": [],
+        "touchedFiles": false
+      }
+    }
+  },
+  "missing": {
+    "twelve": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 12,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "cabin": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "none",
+        "camera": "professional-cabin"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "noop",
+        "catalog": "noop"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite",
+          "profile.json"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "lab": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "retail-lab"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "retail-lab",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    }
+  },
+  "stable": {
+    "replaced": "return { action: current === JSON.stringify(news) ? 'noop' : 'update' }",
+    "with": "return { action: current === JSON.stringify(news) ? 'noop' : 'update', stables: ['directory'] }",
+    "five": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 5,
+        "printCapability": "none"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "none",
+        "qrClaim": true,
+        "stationCount": 5,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "noop"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "none"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    }
+  },
+  "limits": [
+    "One Mac, one temporary folder, requests one after the other. Nothing here measures speed or load.",
+    "Stations A to E are synthetic identities. No physical booth took part.",
+    "The spool completed a synthetic document. No paper was printed.",
+    "The stable run uses a temporary copy of the provider with one changed line. The repository does not contain that change."
+  ]
+}

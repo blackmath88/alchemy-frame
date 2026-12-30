@@ -1,0 +1,49 @@
+{
+  "id": "moderation",
+  "name": "Moderation",
+  "question": "Does saving a photo let me put it on stage?",
+  "claim": "Foldkit’s festival rehearsal requires a prepared artist photo for approval; its local campaign approval does not require that step.",
+  "shared": {
+    "status": "shared-core",
+    "excerpts": ["mod-browser-call", "mod-foldkit-rule", "mod-policy", "mod-party"],
+    "why": "Foldkit’s festival review and campaign desk use ClickedApprovePhoto → AccessBrowserAlbum → client.access → domain.apply, which changes the approved flag under different rules. The Birthday party app instead calls its own ModerateBirthdayPhoto command. FRAME 05’s browser decide function is a separate policy exercise."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "Host’s family-wall approval",
+      "count": "1 decision per photo",
+      "presence": "operational",
+      "requirement": {"text": "The host decides which picture goes on the family wall. A guest contribution alone is not approval.", "excerpts": ["mod-party", "display-feed"]},
+      "binding": {"text": "The party command calls client.approve. The connected app requires the host, then binds PhotoWall only if the recipe enables the wall.", "excerpts": ["mod-party", "mod-party-route", "display-party-service"]},
+      "resource": {"text": "The local Catalog stores approval for a particular event, station and photo. The approval is not saved into the image bytes.", "excerpts": ["mod-native-catalog"]},
+      "behaviour": {"text": "The host can approve or withdraw the photo. The same bytes stay in the album and the wall feed changes.", "excerpts": ["mod-native-catalog", "display-feed"]},
+      "proof": {"text": "The Birthday party test records contributions, approval and withdrawal. FRAME 05 separately refuses public review of its Birthday fixture.", "kind": "recorded", "links": [{"label": "Birthday party approval receipt", "path": "docs/evidence/birthday-party/receipt.json"}, {"label": "Separate FRAME 05 policy check", "path": "browser/test05.mjs"}]}
+    },
+    "festival": {
+      "concrete": "Operator reviews station E in the Foldkit rehearsal",
+      "count": "1 artist review rule",
+      "presence": "operational",
+      "requirement": {"text": "Keep the artist capture private until it has a thumbnail and the reviewer approves it.", "excerpts": ["process-controls", "mod-foldkit-rule"]},
+      "binding": {"text": "The offline operator action runs through the browser album. In the native Catalog the operator role is checked, but the E-and-thumbnail rule is not applied there.", "excerpts": ["mod-browser-call", "mod-foldkit-rule", "mod-native-catalog"]},
+      "resource": {"text": "The rehearsal stores the thumbnail and approved flag with the local photo record. Browser roles in this mode are a rehearsal, not server authorisation.", "excerpts": ["process-artist-result", "mod-foldkit-rule", "mod-browser-role"]},
+      "behaviour": {"text": "Preparation alone does not publish. Approve makes the original eligible for stage; withdrawal clears approval without revoking a pickup claim.", "excerpts": ["mod-foldkit-rule", "display-stage"]},
+      "proof": {"text": "The replay receipt records the artist photo appearing after approval and disappearing after withdrawal. The domain test checks preparation does not approve it.", "kind": "recorded", "links": [{"label": "Foldkit artist replay receipt", "path": "evidence/v2/birthday-to-festival.json"}, {"label": "Artist preparation domain test", "path": "browser/tests/frame.test.ts"}]}
+    },
+    "enterprise": {
+      "concrete": "Local approval and withdrawal on the activation desk",
+      "count": "3 local activation scopes",
+      "presence": "simulated",
+      "requirement": {"text": "A decision for Music must not approve a Sports or Retail photo. Real activations would need their own owners and rules.", "excerpts": ["mod-campaign-desk", "mod-activation"]},
+      "binding": {"text": "Foldkit calls the same browser album action as the rehearsal but skips the E-and-thumbnail guard for a recognised activation.", "excerpts": ["mod-browser-call", "mod-foldkit-rule", "mod-activation"]},
+      "resource": {"text": "Approval is held with the activation’s album and reflected in local count rows. There is no regional reviewer directory in this path.", "excerpts": ["display-count-write", "mod-activation"]},
+      "behaviour": {"text": "Foldkit can approve directly on the activation desk. The separate FRAME 05 browser study instead requires a prepared flag, not a thumbnail.", "excerpts": ["mod-campaign-desk", "mod-foldkit-rule", "mod-policy"]},
+      "proof": {"text": "Foldkit’s check approves only Music. Separately, FRAME 05 denies unprepared approval, keeps Sports private, then verifies a duplicate save and read-back after withdrawal.", "kind": "recorded", "links": [{"label": "Archived Foldkit closeout", "path": "evidence/v2/final-verification.json"}, {"label": "Foldkit activation test", "path": "scripts/check-worlds.mjs"}, {"label": "FRAME 05 browser receipt", "path": "docs/studies/frame-05/workflow.json"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Reverse an audience decision without deleting the original.",
+    "moved": "The application owns the approval rules and records the decision. Storage only keeps it; Alchemy does not grant consent or access.",
+    "remains": "A named reviewer must decide who may see the image. A service owner must enforce the rules and support withdrawal and disputes.",
+    "simpler": "At a birthday, ask before showing the picture and let the host control the slideshow."
+  }
+}

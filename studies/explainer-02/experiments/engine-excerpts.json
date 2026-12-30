@@ -1,0 +1,33 @@
+{
+  "package": "alchemy",
+  "version": "2.0.0-beta.87",
+  "excerpts": {
+    "engine-assume": {
+      "path": "src/Plan.ts",
+      "lines": [
+        941,
+        949
+      ],
+      "highlight": [
+        946,
+        947
+      ],
+      "sha256": "8ba9acc7861c9a12af79a3f20e783006108f0ad6e4622eaccc8d8a31d471ebe6",
+      "caption": "Alchemy: with no hint from the provider, everything that depends on a changing resource has to be looked at again.",
+      "text": "        if (diff == null) {\n          if (\n            havePropsChanged(oldProps, props) ||\n            (!blind && haveBindingsChanged(oldBindings, newBindings))\n          ) {\n            // the props have changed but the provider did not provide any hints as to what is stable\n            // so we must assume everything has changed\n            return surviving;\n          }"
+    },
+    "engine-stables": {
+      "path": "src/Diff.ts",
+      "lines": [
+        26,
+        30
+      ],
+      "highlight": [
+        29
+      ],
+      "sha256": "1be507b5ef6e527340e89e008d71ff1a744970630a3ce247238c6812ec9770bb",
+      "caption": "Alchemy: a provider may say which properties an update leaves alone.",
+      "text": "export interface UpdateDiff {\n  action: \"update\";\n  /** properties that won't change as part of this update */\n  stables?: string[];\n}"
+    }
+  }
+}
