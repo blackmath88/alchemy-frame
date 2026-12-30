@@ -70,15 +70,15 @@ export const DEPTH_TABS = [
 // Top-anchored row positions (y = top of node figure) so figures stay pixel-identical across all worlds
 // while node bottoms hug actual text cleanly.
 export const MAP_POSITIONS = {
-  camera: { x: 9.5, y: 12, col: 0, row: 0 },
-  storage: { x: 29.75, y: 12, col: 1, row: 0 },
-  processing: { x: 50, y: 12, col: 2, row: 0 },
-  coordination: { x: 70.25, y: 12, col: 3, row: 0 },
-  printing: { x: 90.5, y: 12, col: 4, row: 0 },
-  identity: { x: 9.5, y: 61, col: 0, row: 1 },
-  moderation: { x: 50, y: 61, col: 2, row: 1 },
-  display: { x: 70.25, y: 61, col: 3, row: 1 },
-  pickup: { x: 90.5, y: 61, col: 4, row: 1 },
+  camera: { x: 9.5, y: 7, col: 0, row: 0 },
+  storage: { x: 29.75, y: 7, col: 1, row: 0 },
+  processing: { x: 50, y: 7, col: 2, row: 0 },
+  coordination: { x: 70.25, y: 7, col: 3, row: 0 },
+  printing: { x: 90.5, y: 7, col: 4, row: 0 },
+  identity: { x: 9.5, y: 60, col: 0, row: 1 },
+  moderation: { x: 50, y: 60, col: 2, row: 1 },
+  display: { x: 70.25, y: 60, col: 3, row: 1 },
+  pickup: { x: 90.5, y: 60, col: 4, row: 1 },
 };
 
 export const MAP_EDGES = [

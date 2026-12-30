@@ -631,7 +631,7 @@ export function renderMap(container, state, options, callbacks) {
         resBoxes[el.dataset.resource] = getBox(art, canvasRect);
       });
       const groundEl = canvasEl.querySelector('.map-ground-line');
-      const groundY = groundEl ? groundEl.getBoundingClientRect().top - canvasRect.top : 416;
+      const groundY = groundEl ? groundEl.getBoundingClientRect().top - canvasRect.top : canvasRect.height;
       const worldRes = RESOURCES.worlds[worldId];
 
       const resPaths = isPhone
