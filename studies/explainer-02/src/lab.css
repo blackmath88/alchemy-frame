@@ -5,7 +5,7 @@ body[data-view="lab"] .workspace-main > :not(.ws-topbar, #lab-host, #camera-host
 body[data-view="lab"] :is(small, .rail-btn i) { font-size: 12px; }
 body[data-view="lab"] .rail-brand { white-space: nowrap; }
 
-#lab-host {
+:is(#lab-host, #camera-host) {
   --lab-meta: 12px;
   --lab-copy: 15px;
   --lab-rule: 1px solid var(--line);
@@ -109,13 +109,13 @@ body[data-view="lab"] .rail-brand { white-space: nowrap; }
 .lab-action span:last-child { font-size: 21px; line-height: 1; }
 .lab-rewind { font-size: 12px; color: var(--muted); margin-top: 3px; }
 .lab-source { padding-top: 19px; }
-#lab-host .listing { background: var(--surface); border-block: var(--lab-rule); margin-top: 6px; }
-#lab-host .listing pre { padding-block: 7px; }
-#lab-host .listing figcaption { font-size: var(--lab-meta); padding: 0 0 6px; }
-#lab-host .source-link { color: var(--blue-deep); }
-#lab-host .code-gap::after { font-size: inherit; }
-#lab-host .code-line .ln, #lab-host .code-gap { color: var(--muted); }
-#lab-host .code-line.is-key { background: var(--blue-wash); }
+:is(#lab-host, #camera-host) .listing { background: var(--surface); border-block: var(--lab-rule); margin-top: 6px; }
+:is(#lab-host, #camera-host) .listing pre { padding-block: 7px; }
+:is(#lab-host, #camera-host) .listing figcaption { font-size: var(--lab-meta); padding: 0 0 6px; }
+:is(#lab-host, #camera-host) .source-link { color: var(--blue-deep); }
+:is(#lab-host, #camera-host) .code-gap::after { font-size: inherit; }
+:is(#lab-host, #camera-host) :is(.code-line .ln, .code-gap) { color: var(--muted); }
+:is(#lab-host, #camera-host) .code-line.is-key { background: var(--blue-wash); }
 
 .lab-result, .lab-receipt { border-top: 1px solid var(--ink); }
 .lab-result { grid-area: result; padding: 15px var(--lab-figure-gutter) 15px 0; }
@@ -167,9 +167,9 @@ body[data-view="lab"] .rail-brand { white-space: nowrap; }
   cursor: pointer;
   list-style: none;
 }
-.lab-fold summary::-webkit-details-marker { display: none; }
-.lab-fold summary::after { content: "+"; font: 500 21px var(--font-mono); }
-.lab-fold[open] summary::after { content: "−"; }
+.lab-fold > summary::-webkit-details-marker { display: none; }
+.lab-fold > summary::after { content: "+"; font: 500 21px var(--font-mono); }
+.lab-fold[open] > summary::after { content: "−"; }
 .lab-fold-body { padding: 4px 0 16px; }
 .lab-fold-body > p { max-width: 76ch; margin-block: 0 9px; }
 .lab-conclusion { font-size: clamp(17px, 2vw, 24px); line-height: 1.25; max-width: 58ch; }

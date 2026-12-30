@@ -9,7 +9,8 @@ const here = fileURLToPath(new URL('.', import.meta.url)), dist = join(here, 'di
 const port = Number(process.env.PORT ?? 4180)
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.txt': 'text/plain' }
 
-execFileSync(process.execPath, [join(here, 'build.mjs')], { stdio: 'inherit' })
+// --dist serves the checked bundle from a standalone archive without rebuilding.
+if (!process.argv.includes('--dist')) execFileSync(process.execPath, [join(here, 'build.mjs')], { stdio: 'inherit' })
 createServer(async (request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname))
   const file = join(dist, path.endsWith(sep) ? path + 'index.html' : path)

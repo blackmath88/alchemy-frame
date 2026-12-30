@@ -1,326 +1,355 @@
-import { escapeHtml } from './content.js';
-import { renderListing, sourceLink } from './render-code.js';
+import { getExcerpt, escapeHtml } from './content.js';
+import { renderListing } from './render-code.js';
 
-const SOURCES = {
+const cameraChoices = {
   replay: {
-    id: 'replay',
-    name: 'Garden replay',
-    tag: 'local-replay',
-    worldHint: 'Birthday · Festival',
-    inputExpr: "{ kind: 'local-replay', source: 'birthday' }",
-    captureInputField: "'local-replay'",
-    branchPath: 'browser/src/frame/cameraSources.ts',
-    branchLines: [126, 135],
-    excerpts: ['camera-replay', 'camera-canvas'],
-    focus: [126, 127, 128, 134, 135],
-    checks: [
-      'Finds #booth-display video[data-scenic-source] in the page.',
-      'Checks dataset.scenicSource matches input.source and playback is not failed.',
-      'Checks !video.error, readyState >= 2 and videoWidth > 0.',
-      'Creates a 2D canvas, draws the current frame and returns PNG base64.',
-    ],
-    okSummary: 'Draws the current replay video frame onto a canvas and returns PNG bytes.',
-    failError: 'Scenic replay unavailable. Retry when the video is ready or choose Enable webcam.',
-    failLine: 128,
-    artLabel: 'Garden replay PNG (illustration)',
+    name: 'Garden replay', worlds: 'Birthday and Festival', excerpts: ['camera-replay', 'camera-canvas'], lines: [126, 135],
+    checks: ['Finds the matching garden video and checks it is ready, with no playback error.', 'Draws the current frame to a canvas and reads it as PNG.'],
+    error: 'Scenic replay unavailable. Retry when the video is ready or choose Enable webcam.',
   },
   webcam: {
-    id: 'webcam',
-    name: 'Webcam',
-    tag: 'local-webcam',
-    worldHint: 'Birthday · Festival',
-    inputExpr: "{ kind: 'local-webcam' }",
-    captureInputField: "'webcam'",
-    branchPath: 'browser/src/frame/cameraSources.ts',
-    branchLines: [115, 119],
-    excerpts: ['camera-adapter'],
-    focus: [115, 116, 117, 118],
-    checks: [
-      'Calls captureWebcamPngBase64() in browser/src/frame/webcam.ts:78–97.',
-      'Checks an opted-in MediaStream is active, readyState >= 2 and the video track is live.',
-      'Draws the hidden stream video to a 2D canvas and slices base64 PNG.',
-      'Throws if no PNG string comes back; never prompts on page load.',
-    ],
-    okSummary: 'Reads one PNG frame from the opted-in browser MediaStream.',
-    failError: 'Webcam frame unavailable.',
-    failLine: 117,
-    artLabel: 'Live webcam PNG (illustration)',
+    name: 'Webcam', worlds: 'Birthday and Festival', excerpts: ['camera-adapter'], lines: [115, 119],
+    checks: ['Checks that the stream you enabled is ready and its video track is live.', 'Draws a frame from the hidden video to a canvas and reads it as PNG.'],
+    error: 'Webcam frame unavailable.',
   },
   generated: {
-    id: 'generated',
-    name: 'Generated image',
-    tag: 'generated',
-    worldHint: 'Enterprise',
-    inputExpr: "{ kind: 'generated' }",
-    captureInputField: "'generated'",
-    branchPath: 'browser/src/frame/cameraSources.ts',
-    branchLines: [120, 125],
-    excerpts: ['camera-adapter'],
-    focus: [120, 121, 122, 123, 124],
-    checks: [
-      'Finds .fixture-feed img already rendered in the booth.',
-      'Checks frame.complete and frame.naturalWidth > 0.',
-      'Checks frame.src starts with data:image/png;base64,.',
-      'Slices the base64 PNG directly without opening a camera or canvas.',
-    ],
-    okSummary: 'Slices PNG bytes straight from the generated image already on screen.',
-    failError: 'Generated camera frame unavailable. Please retry.',
-    failLine: 123,
-    artLabel: 'Generated studio PNG (illustration)',
+    name: 'Test image', worlds: 'Enterprise', excerpts: ['camera-adapter'], lines: [120, 125],
+    checks: ['Checks that the image in the booth is loaded, has a width and contains PNG data.', 'Reads the PNG straight from that image. No camera or canvas needed.'],
+    error: 'Generated camera frame unavailable. Please retry.',
   },
   cabin: {
-    id: 'cabin',
-    name: 'Professional cabin',
-    tag: 'no branch',
-    worldHint: 'Not written yet',
-    inputExpr: '— no BoothInput variant —',
-    captureInputField: null,
-    branchPath: 'browser/src/frame/cameraSources.ts',
-    branchLines: [106, 139],
-    excerpts: [],
-    focus: [],
-    checks: [],
-    okSummary: null,
-    failError: null,
-    failLine: null,
-    artLabel: null,
+    name: 'Pro cabin', worlds: 'None', checks: ['There is no cabin input to check or a driver to ask.'],
   },
 };
 
-const SOURCE_ORDER = ['replay', 'webcam', 'generated', 'cabin'];
+// Oblique front faces, depth (+d, -d/2), upper-left light and 1.5 / 1.15 / .95 scene strokes.
+const cameraGarden = `
+  <path class="cam-light" d="M0 0H44V31H0Z"/>
+  <path class="cam-mid cam-detail" d="M0 23Q12 11 25 22Q34 16 44 20V31H0Z"/>
+  <path class="cam-white cam-fine" d="M4 31Q25 23 38 22Q30 26 23 31Z"/>
+  <circle class="cam-white cam-fine" cx="32" cy="8" r="3.5"/>
+  <path class="cam-shade cam-fine" d="m8 20 4-10 4 10Z"/>
+  <path class="cam-fine" d="M12 19v4m24 3h7m-5-3v6m4-6v6"/>`;
+const cameraTarget = `
+  <path class="cam-light" d="M0 0H44V31H0Z"/>
+  <path class="cam-mid cam-fine" d="M3 3h6v25H3Zm8 0h6v25h-6Z"/>
+  <path class="cam-white cam-fine" d="M27 3h14v25H27Z"/>
+  <circle class="cam-shade cam-detail" cx="27" cy="15.5" r="9"/>
+  <circle class="cam-white cam-fine" cx="27" cy="15.5" r="5"/>
+  <path class="cam-fine" d="M15 15.5h24M27 4v23"/>`;
+const cameraArt = {
+  replay: `
+    <path class="cam-light" d="M6 17 14 13h56l-8 4Z"/>
+    <path class="cam-shade" d="M62 17l8-4v49l-8 4Z"/>
+    <path class="cam-white" d="M6 17h56v49H6Z"/>
+    <g transform="translate(12 26)">${cameraGarden}</g>
+    <path class="cam-ink" d="M11 20h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5zM11 61h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5zm10 0h5v2h-5z"/>`,
+  webcam: `
+    <path class="cam-light" d="M11 17l6-3h55l-6 3Z"/>
+    <path class="cam-shade" d="M66 17l6-3v38l-6 3Z"/>
+    <path class="cam-white" d="M11 17h55v38H11Z"/>
+    <path class="cam-light cam-detail" d="M15 24h47v27H15Z"/>
+    <path class="cam-white cam-detail" d="M33 18v-5h12v5Z"/>
+    <circle class="cam-ink" cx="39" cy="15.5" r="1"/>
+    <use href="#sym-person-child" transform="translate(37 50) scale(.52)" stroke="none"/>
+    <path class="cam-light" d="M11 55h55l9 9H2Z"/>
+    <path class="cam-shade" d="M2 64h73v3H2Z"/>
+    <path class="cam-fine" d="M16 58h44m-47 2h49m-30 2h13"/>`,
+  generated: `
+    <path class="cam-light" d="M10 15l8-4h52l-8 4Z"/>
+    <path class="cam-shade" d="M62 15l8-4v47l-8 4Z"/>
+    <path class="cam-white" d="M10 15h52v47H10Z"/>
+    <g transform="translate(14 22)">${cameraTarget}</g>
+    <path class="cam-detail" d="M14 57h18m4 0h7m4 0h11m-25 5-7 5h24l-7-5"/>`,
+  cabin: `
+    <path class="cam-light" d="M8 27l12-6h45l-12 6Z"/>
+    <path class="cam-shade" d="M53 27l12-6v32l-12 6Z"/>
+    <path class="cam-white" d="M8 27h45v32H8Z"/>
+    <path class="cam-mid" d="M19 27v-8l7-4h19v12Z"/>
+    <path class="cam-white cam-detail" d="M22 18v-4h16v4Z"/>
+    <path class="cam-mid cam-detail" d="M28 34 39 28q8 0 8 9t-8 12l-11 6Z"/>
+    <ellipse class="cam-shade" cx="28" cy="44" rx="9" ry="11"/>
+    <ellipse class="cam-ink" cx="28" cy="44" rx="5.6" ry="7.5"/>
+    <path class="cam-glint cam-fine" d="M25 42q0-3 3-3"/>
+    <path class="cam-fine" d="M57 33l4-2m-4 6 4-2m-4 6 4-2"/>
+    <path class="cam-detail" d="M19 59l-5 9m29-9 5 9m-17-9v9"/>`,
+};
 
-function illustratedFrameSvg(id) {
-  if (id === 'replay') {
-    return `<svg class="cam-result-svg" viewBox="0 0 180 96" aria-hidden="true">
-      <rect x="4" y="4" width="172" height="88" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <path d="M18 74 L58 38 L92 64 L122 44 L162 74" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <circle cx="136" cy="26" r="9" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <line x1="18" y1="74" x2="162" y2="74" stroke="#164bad" stroke-width="1"/>
-    </svg>`;
-  }
-  if (id === 'webcam') {
-    return `<svg class="cam-result-svg" viewBox="0 0 180 96" aria-hidden="true">
-      <rect x="4" y="4" width="172" height="88" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <circle cx="90" cy="40" r="15" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <path d="M58 82 C62 63 118 63 122 82" fill="none" stroke="#164bad" stroke-width="1.5"/>
-      <circle cx="156" cy="18" r="4" fill="#164bad"/>
-    </svg>`;
-  }
-  return `<svg class="cam-result-svg" viewBox="0 0 180 96" aria-hidden="true">
-    <rect x="4" y="4" width="172" height="88" fill="none" stroke="#164bad" stroke-width="1.5"/>
-    <rect x="26" y="20" width="44" height="56" fill="none" stroke="#164bad" stroke-width="1.5"/>
-    <circle cx="122" cy="48" r="24" fill="none" stroke="#164bad" stroke-width="1.5"/>
-    <line x1="70" y1="48" x2="98" y2="48" stroke="#164bad" stroke-width="1.5" stroke-dasharray="3 3"/>
-  </svg>`;
+const cameraSvg = (viewBox, art, klass = '') =>
+  `<svg class="${klass}" viewBox="${viewBox}" aria-hidden="true" focusable="false"><g class="cam-engraving">${art}</g></svg>`;
+const cameraDevice = id => cameraSvg('0 7 78 65', cameraArt[id], 'cam-device');
+
+const cameraBooth = `<svg class="cam-booth" viewBox="0 0 680 315" preserveAspectRatio="none" aria-hidden="true">
+  <g class="cam-engraving">
+    <path class="cam-light" d="M12 52l42-21h616l-42 21Z"/>
+    <path class="cam-shade" d="M628 52l42-21v254l-42 21Z"/>
+    <path class="cam-light" d="M12 280l42-21h616l-42 21Z"/>
+    <path class="cam-white" d="M12 280h616v26H12Z"/>
+    <path class="cam-shade" d="M12 52l42-21v228l-42 21Z"/>
+    <path class="cam-white" d="M12 52h616v15H12Z"/>
+    <path class="cam-mid" d="M32 44l22-11h130l-22 11Z"/>
+    <path class="cam-white" d="M32 44h130v-24H32Z"/>
+    <path class="cam-shade" d="M162 44l22-11V9l-22 11Z"/>
+    <path class="cam-light" d="M32 20 54 9h130l-22 11Z"/>
+    <path class="cam-ink" d="M44 28h76v7H44Z"/>
+    <circle class="cam-light cam-detail" cx="142" cy="31" r="5"/>
+    <path class="cam-fine" d="M18 57v5m7-5v5m7-5v5m581-5v5m7-5v5M18 287v11m7-11v11m7-11v11m581-11v11m7-11v11"/>
+    <path class="cam-detail" d="M210 265h320m-300 7h278M64 87h103m372 0h69"/>
+    <path class="cam-white" d="M628 52l12-6v254l-12 6Z"/>
+    <path class="cam-detail" d="M647 66v76m7-80v76m7-80v76"/>
+    <path class="cam-mid cam-detail" d="M643 149l21-10v103l-21 10Z"/>
+    <path class="cam-fine" d="M650 153v85m7-89v85"/>
+  </g>
+</svg>`;
+
+const cameraUpright = `<svg class="cam-booth cam-upright" viewBox="0 0 360 294" preserveAspectRatio="none" aria-hidden="true">
+  <g class="cam-engraving">
+    <path class="cam-light" d="M5 38 31 25h321l-26 13Z"/>
+    <path class="cam-shade" d="m326 38 26-13v248l-26 13Z"/>
+    <path class="cam-light" d="m5 267 26-13h321l-26 13Z"/>
+    <path class="cam-shade" d="m5 38 19-9v229l-19 9Z"/>
+    <path class="cam-white" d="M5 38h321v12H5Zm0 229h321v19H5Z"/>
+    <path class="cam-light" d="m19 14 18-9h65l-18 9Z"/>
+    <path class="cam-shade" d="m84 14 18-9v21l-18 9Z"/>
+    <path class="cam-white" d="M19 14h65v21H19Z"/>
+    <path class="cam-ink" d="M26 21h33v6H26Z"/>
+    <circle class="cam-light cam-detail" cx="73" cy="24" r="4"/>
+    <path class="cam-fine" d="M11 42v4m6-4v4m297-4v4m6-4v4M11 273v7m6-7v7m297-7v7m6-7v7"/>
+    <path class="cam-detail" d="M37 241h67m-51 8h79m206-196v69m7-73v69m-7 54v81m7-85v81"/>
+  </g>
+</svg>`;
+
+const cameraLens = cameraSvg('0 0 118 48', `
+  <path class="cam-light" d="M7 14 25 5h81l-18 9Z"/>
+  <path class="cam-shade" d="m88 14 18-9v30l-18 9Z"/>
+  <path class="cam-white" d="M7 14h81v30H7Z"/>
+  <path class="cam-light cam-detail" d="M13 21h15v6H13Zm54 12h14v5H67Z"/>
+  <circle class="cam-shade" cx="48" cy="29" r="11"/>
+  <circle class="cam-ink" cx="48" cy="29" r="6"/>
+  <path class="cam-glint cam-detail" d="M44 28q0-3 3-3"/>
+  <path class="cam-fine" d="m93 21 8-4m-8 8 8-4m-8 8 8-4"/>`, 'cam-lens');
+
+const cameraIncoming = id => `
+  ${cameraDevice(id)}
+  <svg class="cam-lead" viewBox="0 0 46 20" preserveAspectRatio="none" aria-hidden="true"><g class="cam-engraving">
+    ${id === 'cabin'
+      ? '<path class="cam-detail" d="M0 10h11"/><circle class="cam-light" cx="17" cy="10" r="6"/><path class="cam-fine" d="M16 8h2m-2 4h2"/>'
+      : '<path class="cam-detail" d="M0 10h24"/><path class="cam-light" d="M23 5h16v10H23Z"/><path class="cam-white cam-detail" d="M39 7h7v6h-7Z"/><path class="cam-fine" d="M26 7v6m4-6v6"/>'}
+  </g></svg>
+  <svg class="cam-downlead" viewBox="0 0 56 48" aria-hidden="true"><g class="cam-engraving">
+    ${id === 'cabin'
+      ? '<path class="cam-detail" d="M0 10h13"/><circle class="cam-light" cx="19" cy="10" r="6"/><path class="cam-fine" d="M18 8h2m-2 4h2"/>'
+      : '<path class="cam-detail" d="M0 10h25q10 0 10 10v10"/><path class="cam-light" d="M30 30h10v13H30Z"/><path class="cam-white cam-detail" d="M32 43h6v5h-6Z"/><path class="cam-fine" d="M32 33h6m-6 3h6"/>'}
+  </g></svg>`;
+
+const cameraSocket = `<span class="cam-jack">${cameraSvg('0 0 28 24', `
+  <path class="cam-light" d="M1 5 9 1h18l-8 4Z"/>
+  <path class="cam-shade" d="m19 5 8-4v18l-8 4Z"/>
+  <path class="cam-white" d="M1 5h18v18H1Z"/>
+  <path class="cam-ink" d="M3 10h11v7H3Z"/>
+  <path class="cam-glint cam-fine" d="M5 13h6"/>`)}</span>`;
+
+const cameraPrint = (id, failed) => cameraSvg('0 0 62 56', id === 'cabin'
+  ? '<path class="cam-dotted cam-detail" d="M5 7h52v43H5Z"/><path class="cam-fine" d="M24 28h14"/>'
+  : `<path class="cam-light cam-detail" d="M5 7l3-1.5h52l-3 1.5Z"/>
+    <path class="cam-shade cam-detail" d="M57 7l3-1.5v43l-3 1.5Z"/>
+    <path class="cam-white" d="M5 7h52v43H5Z"/>
+    ${failed ? '<path class="cam-light cam-detail" d="M9 11h44v30H9Z"/><circle class="cam-white cam-detail" cx="31" cy="26" r="9"/><path d="m25 32 12-12"/>' :
+      id === 'webcam' ? '<path class="cam-light cam-detail" d="M9 11h44v31H9Z"/><use href="#sym-person-child" transform="translate(28 40) scale(.64)" stroke="none"/>'
+        : `<g transform="translate(9 11)">${id === 'replay' ? cameraGarden : cameraTarget}</g>`}
+    <path class="cam-fine" d="M10 46h11m3 0h3"/>`, 'cam-print');
+
+const cameraShutter = () => getExcerpt('camera-consume').text.split('\n').map((line, i) =>
+  `<span class="cam-fixed-line" data-line="${230 + i}">${escapeHtml(line.trim())}</span>`).join('');
+
+const cameraPlainExample = `type Camera = () => Promise<string>
+
+async function shutter(camera: Camera) {
+  const png = await camera()
+  return png
 }
 
-function renderResultPanel(src, outcome) {
-  if (src.id === 'cabin') {
-    return `
-      <div class="cam-result is-empty">
-        <span class="cam-panel-eyebrow">Output · empty socket</span>
-        <div class="cam-empty-socket">
-          <strong>No result</strong>
-          <p><code>captureInputLayer</code> has no branch for a professional cabin. Nothing supplies <code>CaptureInput</code>.</p>
-        </div>
-      </div>`;
-  }
-  if (outcome === 'fail') {
-    return `
-      <div class="cam-result is-fail">
-        <span class="cam-panel-eyebrow">Output · same failure path</span>
-        <div class="cam-fail-box">
-          <strong>CameraUnavailable → FailedCaptureDraft</strong>
-          <p class="cam-fail-reason">“${escapeHtml(src.failError)}”</p>
-          <p class="cam-fail-trace">
-            Caught at ${sourceLink('browser/src/frame/cameraSources.ts', 137, 137, 'cameraSources.ts:137')} as <code>CameraUnavailable</code>, then turned into <code>Message.FailedCaptureDraft</code> at ${sourceLink('browser/src/frame/command.ts', 245, 245, 'command.ts:245')}.
-          </p>
-        </div>
-      </div>`;
-  }
-  return `
-    <div class="cam-result is-ok">
-      <span class="cam-panel-eyebrow">Output · CompletedCaptureDraft</span>
-      ${illustratedFrameSvg(src.id)}
-      <p class="cam-result-note">${escapeHtml(src.okSummary)}</p>
-      <p class="cam-result-meta">
-        <span><code>captureInput: ${escapeHtml(src.captureInputField)}</code></span>
-        ${sourceLink('browser/src/frame/command.ts', 239, 239, 'command.ts:239')}
-      </p>
-    </div>`;
-}
+await shutter(readReplay)
+await shutter(readWebcam)`;
 
-function renderBranchSection(src) {
-  if (src.id === 'cabin') {
-    return `
-      <section class="cam-branch is-missing" aria-label="Missing camera branch">
-        <header class="cam-branch-head">
-          <h3>No branch in <code>captureInputLayer</code></h3>
-          <span>${sourceLink('browser/src/frame/cameraSources.ts', 106, 139, 'browser/src/frame/cameraSources.ts:106–139')}</span>
-        </header>
-        <p class="cam-branch-lead">
-          <code>BoothInput</code> only defines three kinds: <code>local-replay</code>, <code>local-webcam</code> and <code>generated</code>. The socket stays empty until someone writes a fourth adapter.
-        </p>
-        <div class="cam-todo">
-          <h4>What somebody would have to write</h4>
-          <ul>
-            <li>Add a fourth variant to <code>BoothInput</code> in <code>cameraSources.ts</code> and handle it in <code>captureInputLayer</code>.</li>
-            <li>Connect a device driver and shutter protocol that return original PNG bytes as <code>framePng</code>.</li>
-            <li>Map disconnects, timeouts and busy hardware to <code>CameraUnavailable</code> so line 245 handles them.</li>
-            <li>Update line 239 in <code>command.ts</code> if the draft must record the new source name, and test on the real booth at the venue.</li>
-          </ul>
-        </div>
-      </section>`;
-  }
-
+const cameraBranch = id => {
+  const source = cameraChoices[id];
+  if (id === 'cabin') return `
+    <p>There’s nothing to call. <code>BoothInput</code> has these three kinds, and a provider player doesn’t supply a capture layer.</p>
+    ${renderListing(['camera-contract'], { lines: [106, 113], open: true })}`;
   return `
-    <section class="cam-branch" aria-label="Real branch in captureInputLayer">
-      <header class="cam-branch-head">
-        <h3>Real branch answering <code>CaptureInput</code></h3>
-        <span>${sourceLink(src.branchPath, src.branchLines[0], src.branchLines[1])}</span>
-      </header>
-      <div class="cam-branch-grid">
-        <div class="cam-branch-code">
-          ${renderListing(src.excerpts, { lines: src.branchLines, focus: src.focus, open: true })}
+    <p><code>captureInputLayer</code> supplies <code>CaptureInput</code>. This is the branch that answers for ${id === 'generated' ? 'the generated test image' : escapeHtml(source.name)}.</p>
+    ${renderListing(source.excerpts, { lines: source.lines, open: true })}
+    ${id === 'webcam' ? `<p>Enabling the webcam is a separate, explicit action. If the stream isn’t ready or live, the helper throws its own error. The branch shown in “Let it fail” is the one where the helper returns no PNG.</p>
+    ${renderListing(['camera-webcam-check', 'camera-webcam-frame'], { open: true })}` : ''}
+    ${id === 'replay' ? '<p>If the video is ready but the canvas is unavailable, the branch has a separate error for that too.</p>' : ''}
+    <p>Each of the three routes returns PNG data. If a reader throws, the layer keeps the reason and wraps it as <code>CameraUnavailable</code>.</p>
+    ${renderListing(['camera-unavailable'], { open: true })}
+    <p>The command catches the typed failure and returns a <code>FailedCaptureDraft</code> message with that reason.</p>
+    ${renderListing(['camera-provide'], { lines: [244, 246], open: true })}`;
+};
+
+const cameraEvidence = () => `
+  <details class="lab-fold cam-look">
+    <summary>Look closer</summary>
+    <div class="lab-fold-body">
+      <details class="lab-fold cam-subfold">
+        <summary>The code that answers</summary>
+        <div class="lab-fold-body" data-camera-branch></div>
+      </details>
+      <details class="lab-fold cam-subfold">
+        <summary>Is the shutter really blind?</summary>
+        <div class="lab-fold-body">
+          <p>Not the whole command. Lines 230–231 just ask for a picture. Line 239 looks at the choice again to label where it came from. A successful capture returns a draft with the PNG and its digest, not a saved photo.</p>
+          ${renderListing(['camera-draft'], { lines: [239, 239], open: true })}
         </div>
-        <div class="cam-branch-checks">
-          <h4>What this branch checks</h4>
-          <ul>
-            ${src.checks.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-          <p class="cam-branch-catch">
-            Any thrown error is wrapped into <code>CameraUnavailable</code> at ${sourceLink('browser/src/frame/cameraSources.ts', 137, 137, 'line 137')}.
-          </p>
+      </details>
+      <details class="lab-fold cam-subfold">
+        <summary>Would a plain parameter do?</summary>
+        <div class="lab-fold-body cam-comparison">
+          <div>
+            <h3>Plain TypeScript</h3>
+            <p>Yes, if all you need is to swap cameras. Pass a different function and leave the shutter alone.</p>
+            <figure class="cam-plain">
+              <figcaption class="lab-label">Illustration, not FRAME source</figcaption>
+              <pre><code>${escapeHtml(cameraPlainExample)}</code></pre>
+            </figure>
+          </div>
+          <div>
+            <h3>Effect 4.2.0 in FRAME</h3>
+            <p><code>CaptureInput</code> is part of the effect’s requirement type. The effect can be written on its own, but FRAME’s command runner won’t accept it with that requirement still open. Line 244 supplies it.</p>
+            <p><code>CameraUnavailable</code> is a value in the error type. It can be passed on in an effect, but this command has to return a message. Line 245 catches it (and the digest error) and turns the reason into a failed-draft message.</p>
+            ${renderListing(['camera-provide'], { lines: [244, 246], open: true })}
+          </div>
         </div>
+      </details>
+      <details class="lab-fold cam-subfold">
+        <summary>What would a professional camera take?</summary>
+        <div class="lab-fold-body">
+          <ol class="cam-cabin-work">
+            <li>Add a cabin kind to <code>BoothInput</code> and a matching branch in <code>captureInputLayer</code>.</li>
+            <li>Write the driver and shutter protocol so <code>framePng</code> can return the original PNG data.</li>
+            <li>Recover after a disconnect. Report disconnects, timeouts and busy hardware as <code>CameraUnavailable</code>.</li>
+            <li>Make line 239 record the new source, and test the actual cabin at the venue.</li>
+          </ol>
+          ${renderListing(['camera-contract'], { lines: [100, 113], open: true })}
+        </div>
+      </details>
+    </div>
+  </details>`;
+
+function cameraBuild(container) {
+  container.innerHTML = `
+    <header class="lab-heading cam-heading">
+      <h1 id="camera-title" tabindex="-1">Can I change the camera without rewriting the shutter?</h1>
+    </header>
+    <section class="cam-spread" aria-label="Swap the camera">
+      <aside class="cam-controls" aria-labelledby="camera-choose">
+        <h2 class="lab-label" id="camera-choose">Which camera?</h2>
+        <div class="cam-choices" role="group" aria-labelledby="camera-choose">
+          ${Object.entries(cameraChoices).map(([id, choice]) => `<button type="button" class="cam-source-btn" data-input="${id}" aria-pressed="false">${cameraDevice(id)}<span>${choice.name}</span></button>`).join('')}
+        </div>
+        <button type="button" class="cam-outcome-btn lab-action" aria-pressed="false"><span>Let it fail</span><span class="cam-toggle-mark" aria-hidden="true"></span></button>
+      </aside>
+      <figure class="cam-stage" aria-label="A cutaway drawing of the booth">
+        <div class="lab-layer"><span>Inside the booth</span><strong data-camera-socket></strong></div>
+        <div class="cam-machine">
+          ${cameraBooth}${cameraUpright}
+          <div class="cam-path">
+            <div class="cam-input-track" data-camera-input-art></div>
+            <div class="cam-shutter">
+              ${cameraLens}
+              <span class="cam-part">Shutter</span>
+              <pre><code>${cameraShutter()}</code></pre>
+              ${cameraSocket}
+            </div>
+            <div class="cam-output-track" data-camera-output-art></div>
+          </div>
+        </div>
+      </figure>
+      <div class="lab-result cam-consequence">
+        <div class="lab-label">What happens</div>
+        <div data-camera-consequence></div>
       </div>
-    </section>`;
+      <div class="cam-record">
+        <p class="lab-lesson">The shutter asks for a picture. Someone else supplies the camera.</p>
+        <p class="cam-honest">This is a drawing of the source. It doesn’t run the shutter code or ask for a camera.</p>
+      </div>
+    </section>
+    <div class="lab-deep cam-evidence">${cameraEvidence()}</div>
+    <div class="cam-live" role="status" aria-atomic="true"></div>
+    <button type="button" class="cam-back" data-action="back-to-camera-compare">← Camera comparison</button>`;
 }
+
+function cameraMotion(container, moved, output, initial) {
+  const active = container.cameraAnimations ??= new Set();
+  for (const animation of active) animation.cancel();
+  container.querySelectorAll('.cam-ghost').forEach(ghost => ghost.remove());
+  if (initial || container.hidden || cameraMotionPreference.matches) return;
+  const incoming = container.querySelector('.cam-incoming');
+  const travel = [{ opacity: 0, transform: 'var(--cam-from)' }, { opacity: 1, transform: 'none' }];
+  const ease = 'cubic-bezier(.2,.7,.25,1)';
+  function move(element, frames, options, done) {
+    const animation = element.animate(frames, options);
+    active.add(animation);
+    const clean = () => { active.delete(animation); done?.(); };
+    animation.finished.then(clean, clean);
+  }
+  if (moved) {
+    moved.classList.add('cam-ghost');
+    incoming.before(moved);
+    move(moved, [...travel].reverse(), { duration: 135, easing: ease }, () => moved.remove());
+    move(incoming, travel, { delay: 120, duration: 200, easing: ease, fill: 'backwards' });
+  }
+  move(output, [{ opacity: 0, transform: 'var(--cam-out-from)' }, { opacity: 1, transform: 'none' }],
+    { delay: moved ? 305 : 65, duration: 165, easing: ease, fill: 'backwards' });
+}
+
+const cameraMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export function renderCameraSwap(container, state, callbacks) {
-  const input = SOURCES[state.input] ? state.input : 'replay';
-  const src = SOURCES[input];
-  const outcome = input === 'cabin' ? 'ok' : state.outcome === 'fail' ? 'fail' : 'ok';
-
-  const sourceButtons = SOURCE_ORDER.map((id) => {
-    const item = SOURCES[id];
-    const active = id === input;
-    return `
-      <button
-        type="button"
-        class="cam-source-btn${active ? ' is-active' : ''}${id === 'cabin' ? ' is-empty-source' : ''}"
-        data-action="select-camera-input"
-        data-input="${id}"
-        aria-pressed="${active ? 'true' : 'false'}"
-      >
-        <strong>${escapeHtml(item.name)}</strong>
-        <span>${escapeHtml(item.worldHint)}</span>
-      </button>`;
-  }).join('');
-
-  const outcomeControls = `
-    <div class="cam-outcome-group" role="group" aria-label="Source outcome">
-      <button
-        type="button"
-        class="cam-outcome-btn${outcome === 'ok' && input !== 'cabin' ? ' is-active' : ''}"
-        data-action="select-camera-outcome"
-        data-outcome="ok"
-        aria-pressed="${outcome === 'ok' && input !== 'cabin' ? 'true' : 'false'}"
-        ${input === 'cabin' ? 'disabled' : ''}
-      >Source returns PNG</button>
-      <button
-        type="button"
-        class="cam-outcome-btn${outcome === 'fail' ? ' is-active' : ''}"
-        data-action="select-camera-outcome"
-        data-outcome="fail"
-        aria-pressed="${outcome === 'fail' ? 'true' : 'false'}"
-        ${input === 'cabin' ? 'disabled' : ''}
-      >Let source fail</button>
-    </div>`;
-
-  container.innerHTML = `
-    <div class="cam-shell">
-      <header class="cam-topbar">
-        <button type="button" class="back-btn cam-back-btn" data-action="back-to-camera-compare">← Camera comparison</button>
-        <small>Illustration of pinned source · never asks for a camera</small>
-      </header>
-
-      <header class="cam-head">
-        <h1 id="camera-title" tabindex="-1">Can I change the camera without rewriting the shutter?</h1>
-        <p class="cam-sub">
-          Plug four sources into the same two lines of <code>CaptureDraftPhoto</code>. This view illustrates the pinned code and never accesses any device.
-        </p>
-      </header>
-
-      <section class="cam-workbench" aria-label="Camera swap workbench">
-        <div class="cam-controls">
-          <span class="cam-panel-eyebrow">1 · Plug in a source</span>
-          <div class="cam-source-list" role="group" aria-label="Camera source">
-            ${sourceButtons}
-          </div>
-          <span class="cam-panel-eyebrow cam-outcome-eyebrow">2 · Test success or failure</span>
-          ${outcomeControls}
-        </div>
-
-        <div class="cam-shutter-fixed" id="cam-shutter-fixed" aria-label="Fixed shutter lines">
-          <span class="cam-panel-eyebrow">Fixed shutter core · never rewritten</span>
-          <div class="cam-socket-line">
-            <span>Input:</span>
-            <code>${escapeHtml(src.inputExpr)}</code>
-          </div>
-          <figure class="cam-fixed-code">
-            <pre><code><span class="cam-fixed-line"><span class="ln">230</span><span class="src">const camera = yield* CaptureInput</span></span><span class="cam-fixed-line"><span class="ln">231</span><span class="src">const png = yield* camera.framePng</span></span></code></pre>
-            <figcaption>
-              ${sourceLink('browser/src/frame/command.ts', 230, 231, 'browser/src/frame/command.ts:230–231')}
-              <span class="cam-provide-tag">${input === 'cabin' ? '○ Unprovided' : '← Effect.provide(captureInputLayer(input))'}</span>
-            </figcaption>
-          </figure>
-        </div>
-
-        ${renderResultPanel(src, outcome)}
-      </section>
-
-      ${renderBranchSection(src)}
-
-      <section class="cam-honest" aria-label="Two honest qualifications">
-        <div class="cam-honest-col">
-          <h3>The command is not blind</h3>
-          <p>
-            Lines 230–231 ask <code>CaptureInput</code> for PNG bytes without naming a device, but <code>CaptureDraftPhoto</code> is not blind to the source. Line 239 looks at the chosen <code>input</code> again to record where the picture came from:
-          </p>
-          ${renderListing(['camera-draft'], { lines: [237, 241], focus: [239], open: true })}
-        </div>
-
-        <div class="cam-honest-col">
-          <h3>An ordinary function parameter could also swap the camera</h3>
-          <p>
-            You do not need Effect just to pass in a different picture source. Plain TypeScript can swap the camera with a callback argument:
-          </p>
-          <figure class="listing is-open cam-illustration-listing">
-            <pre><code><span class="code-line" style="--indent:0ch;--folded-indent:0ch"><span class="ln">1</span><span class="src">// Illustration — not in this repository</span></span><span class="code-line" style="--indent:0ch;--folded-indent:0ch"><span class="ln">2</span><span class="src">async function captureDraft(getFramePng: () =&gt; Promise&lt;string&gt;) {</span></span><span class="code-line" style="--indent:2ch;--folded-indent:2ch"><span class="ln">3</span><span class="src">const png = await getFramePng()</span></span><span class="code-line" style="--indent:2ch;--folded-indent:2ch"><span class="ln">4</span><span class="src">return buildDraft(png)</span></span><span class="code-line" style="--indent:0ch;--folded-indent:0ch"><span class="ln">5</span><span class="src">}</span></span></code></pre>
-            <figcaption><span>Illustration (plain TypeScript alternative)</span></figcaption>
-          </figure>
-          <p class="cam-effect-adds">
-            <strong>What Effect 4.2.0 adds here:</strong> the need for <code>CaptureInput</code> is part of the Effect’s requirement type (<code>R</code>); TypeScript rejects <code>CaptureDraftPhoto</code> until <code>Effect.provide(captureInputLayer(input))</code> (line 244) supplies it; and failure (<code>CameraUnavailable</code>) is a typed error value in <code>E</code> that <code>Effect.catch</code> (line 245) must handle alongside the digest error before the command compiles.
-          </p>
-        </div>
-      </section>
-    </div>
-  `;
-
-  container.querySelector('[data-action="back-to-camera-compare"]').addEventListener('click', () => {
-    callbacks.onBackToCompare();
-  });
-
-  container.querySelectorAll('[data-action="select-camera-input"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      callbacks.onInputChange(btn.dataset.input);
+  const id = Object.hasOwn(cameraChoices, state.input) ? state.input : 'replay';
+  const choice = cameraChoices[id];
+  const absent = id === 'cabin';
+  const failed = !absent && state.outcome === 'fail';
+  const outcome = failed ? 'fail' : 'ok';
+  if (!container.firstElementChild) {
+    cameraBuild(container);
+    cameraMotionPreference.addEventListener('change', ({ matches }) => {
+      if (matches) for (const animation of container.cameraAnimations ?? []) animation.cancel();
     });
-  });
-
-  container.querySelectorAll('[data-action="select-camera-outcome"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      callbacks.onOutcomeChange(btn.dataset.outcome);
+    container.addEventListener('click', event => {
+      const source = event.target.closest('.cam-source-btn');
+      if (source) container.cameraActions.onInputChange(source.dataset.input);
+      if (event.target.closest('.cam-outcome-btn')) container.cameraActions.onOutcomeChange(container.dataset.outcome === 'fail' ? 'ok' : 'fail');
+      if (event.target.closest('.cam-back')) container.cameraActions.onBackToCompare();
     });
-  });
+  }
+  container.cameraActions = callbacks;
+  if (container.dataset.input === id && container.dataset.outcome === outcome) return;
+  const initial = !container.dataset.input;
+  const sourceChanged = container.dataset.input !== id;
+  const previous = sourceChanged && container.querySelector('.cam-incoming:not(.cam-ghost)')?.cloneNode(true);
+  container.dataset.input = id;
+  container.dataset.outcome = outcome;
+  container.querySelectorAll('.cam-source-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.input === id)));
+  const toggle = container.querySelector('.cam-outcome-btn');
+  toggle.disabled = absent;
+  toggle.setAttribute('aria-pressed', String(failed));
+  container.querySelector('[data-camera-socket]').textContent = absent ? 'Socket empty' : 'Socket connected';
+  if (sourceChanged) container.querySelector('[data-camera-input-art]').innerHTML = `<div class="cam-incoming">${cameraIncoming(id)}</div>`;
+  const outputTrack = container.querySelector('[data-camera-output-art]');
+  outputTrack.innerHTML = `<div class="cam-output ${absent ? 'is-empty' : ''}">${cameraPrint(id, failed)}<span>${absent ? 'No result' : failed ? 'Picture refused' : 'Draft picture'}</span></div>`;
+  cameraMotion(container, previous, outputTrack.firstElementChild, initial);
+  container.querySelector('[data-camera-consequence]').innerHTML = `
+    <h2>${absent ? 'Nobody has built the plug.' : failed ? 'Different cameras fail the same way.' : 'Another camera, the same shutter.'}</h2>
+    ${failed ? `<p class="cam-error"><q>${choice.error}</q></p>
+    <p class="cam-error-path"><code>CameraUnavailable</code><span aria-hidden="true">→</span><span class="cam-live"> then </span><code>FailedCaptureDraft</code></p>` : ''}
+    ${choice.checks.map(check => `<p>${check}</p>`).join('')}
+    <p class="cam-worlds"><b>Used in</b> ${choice.worlds}</p>`;
+  if (sourceChanged) container.querySelector('[data-camera-branch]').innerHTML = cameraBranch(id);
+  container.querySelector('.cam-live').textContent = absent
+    ? 'Pro cabin. The socket is empty. No result.'
+    : failed ? `${choice.name}. ${choice.error} CameraUnavailable, then a failed draft instead of a picture.`
+      : `${choice.name} connected. Draft picture. The shutter stays the same.`;
 }
