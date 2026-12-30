@@ -204,7 +204,7 @@ async function main() {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
   bundleAppJs();
-  for (const name of ['styles.css', 'compare.css', 'story.css', 'lab.css', 'camera.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
+  for (const name of ['styles.css', 'map.css', 'compare.css', 'story.css', 'lab.css', 'camera.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
   fs.cpSync(path.join(__dirname, 'fonts'), path.join(distDir, 'fonts'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'index.html'), path.join(distDir, 'index.html'));
   await writeHeaders();

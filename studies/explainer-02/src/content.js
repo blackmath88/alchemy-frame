@@ -1,6 +1,7 @@
-import { capabilities, commit, excerpts, lenses } from '../content.generated.js';
+import { capabilities, commit, excerpts, lenses, resources } from '../content.generated.js';
 
 export const COMMIT = commit;
+export const RESOURCES = resources;
 
 export const WORLD_META = {
   birthday: {
@@ -36,11 +37,11 @@ export const WORLD_META = {
 };
 
 export const PRESENCE_META = {
-  operational: { symbol: '■', label: 'Operational', cls: 'status-operational' },
-  simulated: { symbol: '◧', label: 'Simulated', cls: 'status-simulated' },
-  proposed: { symbol: '◇', label: 'Proposed', cls: 'status-proposed' },
-  manual: { symbol: '○', label: 'Manual', cls: 'status-manual' },
-  absent: { symbol: '×', label: 'Not in this world', cls: 'status-absent' },
+  operational: { symbol: '■', label: 'Working', cls: 'status-operational', built: true },
+  simulated: { symbol: '◧', label: 'Simulated', cls: 'status-simulated', built: false },
+  proposed: { symbol: '◇', label: 'Proposed', cls: 'status-proposed', built: false },
+  manual: { symbol: '○', label: 'Manual', cls: 'status-manual', built: false },
+  absent: { symbol: '×', label: 'Not in this world', cls: 'status-absent', built: false },
 };
 
 export const PROOF_KIND_META = {
@@ -66,17 +67,18 @@ export const DEPTH_TABS = [
   { id: 'compare', question: 'Compare all three', shortLabel: 'Compare all three', isCompare: true },
 ];
 
-// Fixed spatial positions across all three worlds (percentages in the 4-col drafting grid)
+// Top-anchored row positions (y = top of node figure) so figures stay pixel-identical across all worlds
+// while node bottoms hug actual text cleanly.
 export const MAP_POSITIONS = {
-  camera: { x: 12.5, y: 26, col: 0, row: 0 },
-  identity: { x: 12.5, y: 76, col: 0, row: 1 },
-  storage: { x: 37.5, y: 26, col: 1, row: 0 },
-  processing: { x: 37.5, y: 76, col: 1, row: 1 },
-  coordination: { x: 62.5, y: 26, col: 2, row: 0 },
-  moderation: { x: 62.5, y: 76, col: 2, row: 1 },
-  printing: { x: 87.5, y: 17, col: 3, row: 0 },
-  pickup: { x: 87.5, y: 50, col: 3, row: 1 },
-  display: { x: 87.5, y: 83, col: 3, row: 2 },
+  camera: { x: 9.5, y: 12, col: 0, row: 0 },
+  storage: { x: 29.75, y: 12, col: 1, row: 0 },
+  processing: { x: 50, y: 12, col: 2, row: 0 },
+  coordination: { x: 70.25, y: 12, col: 3, row: 0 },
+  printing: { x: 90.5, y: 12, col: 4, row: 0 },
+  identity: { x: 9.5, y: 61, col: 0, row: 1 },
+  moderation: { x: 50, y: 61, col: 2, row: 1 },
+  display: { x: 70.25, y: 61, col: 3, row: 1 },
+  pickup: { x: 90.5, y: 61, col: 4, row: 1 },
 };
 
 export const MAP_EDGES = [
@@ -94,15 +96,15 @@ export const MAP_EDGES = [
 
 // Short names for the map and column heads. The full wording and the status live in content/<id>.json.
 const MAP_LABELS = {
-  camera: { birthday: ['Laptop webcam', '1'], festival: ['4 booths + 1 artist', '5'], enterprise: ['Venue profiles', '3'] },
-  identity: { birthday: ['One booth', '1'], festival: ['Stations A–E', '5'], enterprise: ['Event keys', '3'] },
-  storage: { birthday: ['Browser album', '1'], festival: ['One shared album', '1'], enterprise: ['Separate albums', '3'] },
-  processing: { birthday: ['Framed copy', '1'], festival: ['Artist thumbnail', '1'], enterprise: ['Event branding', '–'] },
-  printing: { birthday: ['Print dialog', '1'], festival: ['Print desk', '1'], enterprise: ['Retail queue', '–'] },
+  camera: { birthday: ['Laptop webcam or replay', '1'], festival: ['4 booths + 1 artist', '5'], enterprise: ['3 venue profiles', '3'] },
+  identity: { birthday: ['One booth', '1'], festival: ['Stations A–E', '5'], enterprise: ['3 event keys', '3'] },
+  storage: { birthday: ['Browser album', '1'], festival: ['One shared album', '1'], enterprise: ['3 scoped albums', '3'] },
+  processing: { birthday: ['Framed copy', '1'], festival: ['Artist thumbnail', '1'], enterprise: ['Output recipes', '–'] },
+  printing: { birthday: ['Print dialog', '1'], festival: ['Rehearsal print desk', '1'], enterprise: ['Retail queue', '–'] },
   pickup: { birthday: ['Direct download', '1'], festival: ['Private ticket', '1'], enterprise: ['Remote pickup', '–'] },
-  display: { birthday: ['Family wall', '1'], festival: ['Stage screen', '1'], enterprise: ['Central overview', '1'] },
+  display: { birthday: ['Family wall', '1'], festival: ['Stage screen', '1'], enterprise: ['Central overview', '3'] },
   moderation: { birthday: ['Host approves', '1'], festival: ['Stage operator', '1'], enterprise: ['Local approval', '3'] },
-  coordination: { birthday: ['1 station', '1'], festival: ['5 stations admitted', '5'], enterprise: ['Regional rollout', '–'] },
+  coordination: { birthday: ['1 admitted station', '1'], festival: ['5 admitted stations', '5'], enterprise: ['Regional rollout', '–'] },
 };
 
 export function mapLabel(capId, worldId) {
