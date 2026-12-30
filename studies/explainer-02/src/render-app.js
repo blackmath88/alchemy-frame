@@ -1,5 +1,5 @@
 import { EMBEDDED_FRAME04_HTML } from './embedded-apps.generated.js';
-import { WORLD_META, escapeHtml } from './content.js';
+import { WORLD_META, escapeHtml, getCapability } from './content.js';
 
 const STORAGE_PREFIX = 'frame04:album:';
 const MAX_RAW_LEN = 200000;
@@ -17,6 +17,11 @@ const ACTIONS = {
   overview: 'Overview opened. It counts the three albums in this tab.',
   wall: 'Control desk opened.',
 };
+
+// The part of the system a step in the simulation stands for. The comparison shows the code that really does it.
+const ACTION_PART = { shoot: 'camera', save: 'storage', copy: 'processing', order: 'printing', pickup: 'pickup', queue: 'moderation', stage: 'display' };
+
+const SIMULATION_NOTE = 'You are trying a browser simulation. It does not run the code quoted on this page.';
 
 function readSessionAlbum(worldId) {
   try {
@@ -52,6 +57,7 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
   const knownSources = new Map(); // contentWindow -> { worldId, iframe, isPreview }
   const albumSummaries = new Map(); // worldId -> { count, lastCode }
   const lastActions = new Map(); // worldId -> sentence
+  const lastParts = new Map(); // worldId -> capability id
 
   let currentPreviewWorld = null;
   let returnFocusEl = null;
@@ -121,7 +127,7 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
         savedEl.textContent =
           summary.count > 0
             ? `◧ Simulation · ${summary.count} saved ${summary.count === 1 ? 'photo' : 'photos'}${summary.lastCode ? ` (${summary.lastCode})` : ''}`
-            : '◧ FRAME 04 · Interactive simulation · German UI';
+            : SIMULATION_NOTE;
         savedEl.classList.toggle('has-saved', summary.count > 0);
       }
       if (handlerEl) {
@@ -136,6 +142,10 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
 
     if (dialogEl.open && dialogEl.dataset.world === worldId) {
       dialogEl.querySelector('#dialog-hint').textContent = act ?? WORLD_META[worldId].appHint;
+      const part = lastParts.get(worldId) ?? 'camera';
+      const link = dialogEl.querySelector('#dialog-code');
+      link.href = `#view=workspace&world=${worldId}&cap=${part}&depth=compare`;
+      link.textContent = `See the real code for ${getCapability(part).name} →`;
     }
   }
 
@@ -167,6 +177,7 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
       if (typeof data.action !== 'string' || data.action.length > 40) return;
       const station = typeof data.station === 'string' ? data.station.slice(0, 8) : '';
       lastActions.set(worldId, describeAction(data.action));
+      if (Object.hasOwn(ACTION_PART, data.action)) lastParts.set(worldId, ACTION_PART[data.action]);
       updateStatusReadouts(worldId);
       return;
     }
@@ -230,7 +241,7 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
           <button type="button" id="app-open-overlay" class="app-open-overlay" aria-label="Enlarge interactive app"></button>
         </div>
         <div class="map-legend app-legend">
-          <span id="app-saved-status">◧ FRAME 04 · Interactive simulation · German UI</span>
+          <span id="app-saved-status">${SIMULATION_NOTE}</span>
           <span id="app-handler-status" class="app-handler-status" hidden></span>
         </div>
       `;

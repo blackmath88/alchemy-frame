@@ -406,7 +406,9 @@ export function boot() {
     if (!entry || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const target = parseStateFromLocation(new URL(entry.href, window.location.href));
+    appController.closeModal();
     if (target.view === 'lab') pendingFocus = { selector: '#lab-title' };
+    else if (target.depth === 'compare') pendingFocus = { selector: '#compare-title' };
     else if (target.view === 'camera') pendingFocus = { selector: '#camera-title' };
     else if (target.story !== null) {
       mapSelectionRevealed = true;

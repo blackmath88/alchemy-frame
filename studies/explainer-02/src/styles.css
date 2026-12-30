@@ -340,8 +340,8 @@ code {
 
 .rail-heading {
   display: block;
-  margin-top: 20px;
-  padding: 14px 5px 8px;
+  margin-top: 12px;
+  padding: 12px 5px 5px;
   border-top: 1px solid var(--line);
 }
 
@@ -351,7 +351,8 @@ code {
   align-items: baseline;
   gap: 9px;
   font-size: 13.5px;
-  padding: 7px 6px;
+  line-height: 1.4;
+  padding: 6px 6px;
   color: var(--ink);
 }
 
@@ -1467,4 +1468,20 @@ body:has(.app-dialog[open]) {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.dialog-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 20px;
+}
+
+.dialog-hint a {
+  color: var(--blue);
+  font-weight: 580;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
 }

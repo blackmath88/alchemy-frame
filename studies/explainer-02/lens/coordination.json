@@ -43,10 +43,21 @@
       },
       {
         "label": "Saved originals kept",
-        "same": {
-          "text": "All retained",
+        "birthday": {
+          "text": "All seven",
           "excerpt": "coord-retain",
           "line": 94
+        },
+        "festival": {
+          "text": "All five",
+          "excerpt": "pickup-festival-close",
+          "line": 373
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
         }
       },
       {
