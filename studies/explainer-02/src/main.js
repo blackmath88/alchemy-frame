@@ -189,20 +189,7 @@ export function boot() {
           pendingFocus = { selector: `#worlds-nav [data-world="${worldId}"]` };
           store.setState({ view: 'workspace', world: worldId, cap: 'camera', depth: 'app', story: null });
         },
-        onEnterStory(stepIdx) {
-          const step = STORY_SCENES[stepIdx] || STORY_SCENES[0];
-          mapSelectionRevealed = true;
-          lastStoryId = step.id;
-          pendingFocus = { selector: `#story-nav [data-story="${step.id}"]` };
-          store.setState({ view: 'workspace', world: step.world, cap: step.cap, depth: 'app', story: step.id });
-        },
-        onEnterCameraCompare() {
-          mapSelectionRevealed = false;
-          pendingFocus = { selector: '#compare-title' };
-          store.setState({ view: 'workspace', world: 'birthday', cap: 'camera', depth: 'compare', story: null });
-        },
       });
-      entranceEl.querySelector('.entrance-actions').insertAdjacentHTML('beforeend', '<a class="secondary-btn lab-entry" href="#view=lab">Try FRAME Lab →</a>');
       applyPendingFocus();
       return;
     }
@@ -334,7 +321,7 @@ export function boot() {
   });
 
   backToEntranceBtn.addEventListener('click', () => {
-    pendingFocus = { selector: '[data-action="start-birthday"]' };
+    pendingFocus = { selector: '.entrance-world' };
     store.setState({ view: 'entrance' });
   });
 
@@ -344,12 +331,18 @@ export function boot() {
   });
   labEntry.href = serializeStateToHash({ view: 'lab', change: labDefault.experiment.id, step: labDefault.step.id });
   document.addEventListener('click', event => {
-    const entry = event.target.closest('.lab-entry');
+    const entry = event.target.closest('[data-go], .lab-entry');
     if (!entry || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const target = parseStateFromLocation(new URL(entry.href, window.location.href));
-    if (store.getState().view !== 'lab') pendingFocus = { selector: '#lab-title' };
+    if (target.view === 'lab') pendingFocus = { selector: '#lab-title' };
+    else if (target.story !== null) {
+      mapSelectionRevealed = true;
+      lastStoryId = target.story;
+      pendingFocus = { selector: '#story-title' };
+    }
     store.setState(target);
+    window.scrollTo(0, 0);
   });
 
   window.addEventListener('popstate', () => {
@@ -357,7 +350,7 @@ export function boot() {
     const current = store.getState();
     appController.closeModal();
     if (restored.view === 'entrance') {
-      pendingFocus = { selector: '[data-action="start-birthday"]' };
+      pendingFocus = { selector: '.entrance-world' };
     } else if (restored.view === 'lab') {
       if (current.view !== 'lab') pendingFocus = { selector: '#lab-title' };
     } else if (restored.depth === 'compare') {

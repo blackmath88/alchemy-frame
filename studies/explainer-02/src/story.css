@@ -129,6 +129,7 @@ body[data-depth='compare'] #story-scene-host {
   gap: 10px 22px;
 }
 
+.dig-link,
 .text-btn,
 .next-btn {
   padding: 8px 0;
@@ -137,6 +138,13 @@ body[data-depth='compare'] #story-scene-host {
   color: var(--blue);
 }
 
+.dig-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.dig-link:hover,
 .next-btn,
 .text-btn:hover {
   color: var(--red);
@@ -252,7 +260,7 @@ body[data-depth='compare'] #story-scene-host {
 
 .campaign {
   margin: 0;
-  min-height: 214px;
+  min-height: 250px;
 }
 
 .campaign > div {

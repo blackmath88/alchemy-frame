@@ -2,6 +2,12 @@ import { WORLDS } from './state.js';
 import { WORLD_META, escapeHtml } from './content.js';
 import { worldSceneSvg } from './illustrations.js';
 
+const WAYS = [
+  { hash: '#view=workspace&world=birthday&cap=camera&depth=app&story=0', ask: 'How does a photo booth become an enterprise system?', does: 'Follow the story in seven scenes' },
+  { hash: '#view=camera&input=replay', ask: 'Can I change the camera?', does: 'Swap it, and see what Effect does' },
+  { hash: '#view=lab&change=capacity&step=one', ask: 'What happens when one booth becomes five?', does: 'Try it, and see what Alchemy does' },
+];
+
 export function renderEntrance(container, callbacks) {
   const cardsHtml = WORLDS.map((wId, idx) => {
     const meta = WORLD_META[wId];
@@ -40,7 +46,7 @@ export function renderEntrance(container, callbacks) {
       <div class="entrance-hero">
         <h1>One app. Three levels of scale.</h1>
         <p class="entrance-lead">
-          What happens to the software when a birthday photo booth becomes a festival service and then a reusable enterprise campaign?
+          Take a picture, keep it, hand it over. Everybody knows a photo booth. Follow one from a birthday to a festival to a campaign, and see which code stays, what changes underneath, and what somebody still has to write.
         </p>
       </div>
 
@@ -48,14 +54,10 @@ export function renderEntrance(container, callbacks) {
         ${cardsHtml}
       </div>
 
-      <div class="entrance-bottom">
-        <div class="entrance-actions">
-          <button type="button" class="primary-btn" data-action="start-birthday">Start at Birthday →</button>
-          <button type="button" class="secondary-btn" data-action="start-story">Follow the seven-scene story</button>
-          <button type="button" class="secondary-btn" data-action="compare-camera">Go straight to Camera comparison</button>
-        </div>
-        <p class="entrance-note">Every photo here is synthetic. Every line of code is real.</p>
-      </div>
+      <nav class="entrance-ways" aria-label="Ways to begin">
+        ${WAYS.map(({ hash, ask, does }) => `<a data-go href="${hash}"><strong>${escapeHtml(ask)}</strong><span>${escapeHtml(does)} →</span></a>`).join('')}
+      </nav>
+      <p class="entrance-note">Every photo here is synthetic. Every quoted line of code is real.</p>
     </div>
   `;
 
@@ -63,17 +65,5 @@ export function renderEntrance(container, callbacks) {
     btn.addEventListener('click', () => {
       callbacks.onEnterWorld(btn.dataset.world);
     });
-  });
-
-  container.querySelector('[data-action="start-birthday"]')?.addEventListener('click', () => {
-    callbacks.onEnterWorld('birthday');
-  });
-
-  container.querySelector('[data-action="start-story"]')?.addEventListener('click', () => {
-    callbacks.onEnterStory(0);
-  });
-
-  container.querySelector('[data-action="compare-camera"]')?.addEventListener('click', () => {
-    callbacks.onEnterCameraCompare();
   });
 }

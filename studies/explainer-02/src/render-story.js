@@ -56,6 +56,7 @@ function campaignBody(scene) {
     </div>
     <dl class="campaign" aria-live="polite">
       <div><dt>＝ Already there</dt><dd>${list(current.reuse)}</dd></div>
+      <div><dt>≈ Only a setting</dt><dd>${list(current.set)}</dd></div>
       <div class="is-missing"><dt>× Not written yet</dt><dd>${list(current.write)}</dd></div>
       <div><dt>? Who has to say yes</dt><dd>${escapeHtml(current.ask)}</dd></div>
     </dl>`;
@@ -78,7 +79,8 @@ export function renderStoryScene(container, scene, ctx) {
         </div>
         <footer class="scene-foot">
           <p>${escapeHtml(scene.learn)}</p>
-          <button type="button" class="text-btn" data-story="compare">See it in the code: ${escapeHtml(getCapability(scene.cap).name)} in all three worlds →</button>
+          ${scene.dig ? `<a class="dig-link" data-go href="${escapeHtml(scene.dig.hash)}">${escapeHtml(scene.dig.label)} →</a>` : ''}
+          <button type="button" class="text-btn" data-story="compare">Compare the code of all three worlds: ${escapeHtml(getCapability(scene.cap).name)} →</button>
           ${ctx.nextLabel ? `<button type="button" class="next-btn" data-story="next">Next: ${escapeHtml(ctx.nextLabel)} →</button>` : ''}
         </footer>
       </div>`;

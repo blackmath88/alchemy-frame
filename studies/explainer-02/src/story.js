@@ -20,6 +20,7 @@ export const STORY_SCENES = [
       { result: 'The picture is on the screen. The album is still empty.', detail: 'The shutter returns a draft. Keeping it is a second decision.', next: 'Try again' },
     ],
     appLabel: 'Take one in the working app',
+    dig: { hash: '#view=camera&input=replay', label: 'Swap the camera and watch the shutter' },
     learn: 'Taking a picture and keeping it are two steps, in every world.',
   },
   {
@@ -36,6 +37,7 @@ export const STORY_SCENES = [
       { result: 'Zero jobs.', detail: 'Alchemy made a folder and a settings file. Nobody has asked for a print.', next: 'Send a test image' },
       { result: 'One digital job, completed. Still no paper.', detail: 'The local test used its own image and a virtual printer. No physical printer took part.', next: 'Start over' },
     ],
+    dig: { hash: '#view=lab&change=printing&step=before', label: 'Declare the printer yourself' },
     learn: 'Ready to print, asked to print, job done and paper in hand are four different things.',
   },
   {
@@ -49,8 +51,9 @@ export const STORY_SCENES = [
     ask: 'We need four more booths. Do we need four more albums?',
     steps: [
       { result: 'Station A may enter. B to E are refused.', detail: 'The registered limit is one station.', next: 'Raise the limit to five' },
-      { result: 'A to E may enter. The album is the same one.', detail: 'Two resources updated, none created. These were test stations on one computer, not five real booths.', next: 'Go back to one' },
+      { result: 'A to E may enter. The album is the same one.', detail: 'Nothing was added, and one file was rewritten. These were test stations on one computer, not five real booths.', next: 'Go back to one' },
     ],
+    dig: { hash: '#view=lab&change=capacity&step=one', label: 'Look under the floor: what Alchemy does' },
     learn: 'More booths changed one number in the setup. The app decides what that number means.',
   },
   {
@@ -95,11 +98,12 @@ export const STORY_SCENES = [
     who: 'A guest, the morning after',
     ask: 'My booth is closed. Can I still get my picture?',
     decisions: [
-      { id: 'stop', label: 'Stop photos at B to E', note: 'The limit goes from five stations to one. The run never closed the last one.' },
+      { id: 'stop', label: 'Close booths B to E', note: 'The limit goes from five stations to one. The run never closed the last one, and nobody loses a picture.' },
       { id: 'cancel', label: 'Cancel the ticket', note: 'An operator removes the claim, not the picture.' },
       { id: 'release', label: 'Remove the resources', note: 'Recorded in a separate run: the registration goes, the files stay.' },
       { id: 'erase', label: 'Delete the files', note: 'Nobody ran this. It would be a separate and final step.' },
     ],
+    dig: { hash: '#view=lab&change=retire&step=running', label: 'Remove the resources and look at the files' },
     learn: 'Closing a festival is four separate decisions. In the recorded run, only cancelling the ticket stopped the guest.',
   },
   {
@@ -114,23 +118,27 @@ export const STORY_SCENES = [
     campaigns: {
       music: {
         name: 'Music',
-        reuse: ['The shutter command', 'An album of its own', 'Approval and withdrawal'],
+        reuse: ['The shutter command', 'Approval and withdrawal'],
+        set: ['Its name, place and station', 'With them, an album of its own'],
         write: ['A camera adapter for the venue', 'A feed for a real stage screen'],
         ask: 'The stage team, before a picture goes up',
       },
       sport: {
         name: 'Sport',
-        reuse: ['The shutter command', 'An album of its own', 'Approval and withdrawal'],
+        reuse: ['The shutter command', 'Approval and withdrawal'],
+        set: ['Its name, place and station', 'With them, an album of its own'],
         write: ['Scoring. Nobody has written it', 'A results board', 'A camera adapter for the venue'],
         ask: 'Whoever owns the rules of the competition',
       },
       retail: {
         name: 'Retail',
-        reuse: ['The shutter command', 'An album of its own', 'The system print dialog'],
+        reuse: ['The shutter command', 'The system print dialog'],
+        set: ['Its name, place and station', 'With them, an album of its own'],
         write: ['Routing each print to the right shop', 'A branded template', 'A camera adapter for the venue'],
         ask: 'The shop that prints it and hands it over',
       },
     },
+    dig: { hash: '#view=lab&change=missing&step=lab', label: 'Ask Alchemy for something nobody built' },
     learn: 'Known parts can be combined. A new rule still has to be written, and somebody has to answer for it.',
   },
 ];
