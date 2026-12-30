@@ -74,7 +74,7 @@ export function parseStateFromLocation(loc = window.location) {
     world: valid(WORLDS, params.get('world'), DEFAULT_STATE.world),
     cap: valid(CAPABILITIES, params.get('cap'), DEFAULT_STATE.cap),
     depth: valid(DEPTHS, params.get('depth'), DEFAULT_STATE.depth),
-    map: params.get('map') === 'full' ? 'full' : 'focused',
+    map: valid(['focused', 'full', 'resources'], params.get('map'), 'focused'),
     story,
     change: experiment.id,
     step: step.id,
@@ -101,7 +101,7 @@ export function serializeStateToHash(state) {
   params.set('world', state.world);
   params.set('cap', state.cap);
   params.set('depth', state.depth);
-  if (state.map === 'full') params.set('map', 'full');
+  if (state.map === 'full' || state.map === 'resources') params.set('map', state.map);
   if (state.story !== null) params.set('story', String(state.story));
   return '#' + params.toString();
 }

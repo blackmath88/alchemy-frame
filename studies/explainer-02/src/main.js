@@ -53,6 +53,7 @@ export function boot() {
   const dialogEl = document.getElementById('app-dialog');
 
   let mapSelectionRevealed = initial.story !== null || initial.cap !== 'camera';
+  let lastAppsMapMode = initial.map === 'full' ? 'full' : 'focused';
   let lastStoryId = initial.story;
   let pendingFocus = null;
   let shownDepth = null;
@@ -67,6 +68,9 @@ export function boot() {
   });
 
   function renderCurrentMap(state) {
+    if (state.map === 'full' || state.map === 'focused') {
+      lastAppsMapMode = state.map;
+    }
     renderMap(
       mapHostEl,
       state,
@@ -77,10 +81,38 @@ export function boot() {
       {
         onToggleMapMode() {
           pendingFocus = { selector: '[data-action="toggle-map-mode"]' };
-          store.setState({ map: state.map === 'full' ? 'focused' : 'full' });
+          const next = state.map === 'full' ? 'focused' : 'full';
+          if (next === 'focused') mapSelectionRevealed = false;
+          store.setState({ map: next });
+        },
+        onReturnToRest() {
+          if (!mapSelectionRevealed && state.map === 'focused') return;
+          mapSelectionRevealed = false;
+          if (state.map !== 'focused') {
+            store.setState({ map: 'focused' });
+          } else {
+            renderCurrentMap(store.getState());
+          }
+        },
+        onSetMapView(view) {
+          pendingFocus = { selector: `[data-map-view="${view}"]` };
+          if (view === 'resources') {
+            store.setState({ map: 'resources' });
+          } else {
+            store.setState({ map: lastAppsMapMode });
+          }
         },
         onSelectCap(capId, opts = {}) {
           const wasRevealed = mapSelectionRevealed;
+          if (opts.toggleRest && wasRevealed && state.cap === capId && state.map === 'focused' && state.story === null) {
+            mapSelectionRevealed = false;
+            if (opts.focusMapNode) {
+              pendingFocus = { selector: `.map-node[data-cap="${capId}"]` };
+            }
+            renderCurrentMap(store.getState());
+            applyPendingFocus();
+            return;
+          }
           mapSelectionRevealed = true;
           if (opts.focusMapNode) {
             pendingFocus = { selector: `.map-node[data-cap="${capId}"]` };
@@ -368,6 +400,14 @@ export function boot() {
       pendingFocus = { selector: `#worlds-nav [data-world="${restored.world}"]` };
     } else if (restored.cap === current.cap && restored.depth !== current.depth) {
       pendingFocus = { selector: `.depth-tab[data-depth="${restored.depth}"]` };
+    } else if (restored.cap === current.cap && restored.map !== current.map) {
+      pendingFocus = {
+        selector: restored.map === 'resources'
+          ? '[data-map-view="resources"]'
+          : current.map === 'resources'
+            ? '[data-map-view="needs"]'
+            : '[data-action="toggle-map-mode"]',
+      };
     } else {
       pendingFocus = { selector: `.map-node[data-cap="${restored.cap}"]` };
     }
@@ -376,6 +416,9 @@ export function boot() {
 
   window.addEventListener('hashchange', () => {
     const restored = parseStateFromLocation(window.location);
+    if (restored.cap !== 'camera' || restored.story !== null) {
+      mapSelectionRevealed = true;
+    }
     store.setState(restored, { silentUrl: true });
   });
 
