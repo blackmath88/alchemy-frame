@@ -2,8 +2,8 @@
   "note": "Which managed resource, if any, stands behind a part. This describes the native companion. The embedded apps and the browser app keep their data in the browser and need none of these.",
   "resources": {
     "workspace": { "name": "Workspace", "holds": "Settings in one file" },
-    "catalog": { "name": "Catalogue", "holds": "Photos, tickets and approvals in one database", "dependsOn": "workspace" },
-    "spool": { "name": "Print spool", "holds": "A folder for print jobs", "dependsOn": "workspace" }
+    "catalog": { "name": "Catalogue", "holds": "Photo list, tickets and approvals. The image files lie beside it", "dependsOn": "workspace" },
+    "spool": { "name": "Print queue", "holds": "A folder for print jobs", "dependsOn": "workspace" }
   },
   "parts": {
     "camera": { "uses": null, "why": "Alchemy creates no camera." },

@@ -157,7 +157,7 @@
 
 /* Quiet / dimmed depths */
 .map-node.is-quiet {
-  opacity: 0.56;
+  opacity: 0.74;
 }
 
 .map-node.is-quiet:hover,
@@ -166,7 +166,7 @@
 }
 
 .map-node.is-dimmed {
-  opacity: 0.34;
+  opacity: 0.62;
 }
 
 .map-node.is-dimmed:hover,
@@ -175,7 +175,7 @@
 }
 
 .map-node.is-no-resource {
-  opacity: 0.58;
+  opacity: 0.74;
 }
 
 .map-node.is-no-resource.is-selected,
@@ -632,6 +632,7 @@
   }
 
   .map-bar-actions {
+    min-height: 44px;
     width: 100%;
     justify-content: space-between;
   }

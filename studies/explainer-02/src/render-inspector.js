@@ -6,6 +6,7 @@ import {
   escapeHtml,
   getCapability,
   mapLabel,
+  suppliedByEffect,
 } from './content.js';
 import { renderCompare } from './render-compare.js';
 import { renderExcerpt, sourceLink } from './render-code.js';
@@ -103,7 +104,7 @@ export function renderInspector(container, state, callbacks) {
         aria-pressed="${active ? 'true' : 'false'}"
       >
         <span class="depth-q">${escapeHtml(tab.question)}</span>
-        ${tab.isCompare ? '' : `<span class="depth-tag">${escapeHtml(tab.shortLabel)}</span>`}
+        ${tab.isCompare ? '' : `<span class="depth-tag">${escapeHtml(tab.id === 'effect' ? (suppliedByEffect(state.cap) ? 'Effect' : 'Ordinary code') : tab.shortLabel)}</span>`}
       </button>
     `;
   }).join('');

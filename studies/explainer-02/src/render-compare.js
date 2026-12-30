@@ -8,12 +8,13 @@ import {
   getExcerpt,
   getLens,
   mapLabel,
+  suppliedByEffect,
 } from './content.js';
 import { renderExcerpt, renderListing, sourceLink } from './render-code.js';
 
 const ROWS = {
   requirement: { key: 'requirement', question: 'What does the app ask for?', term: 'Requirement' },
-  binding: { key: 'binding', question: 'What supplies it?', term: 'Binding · Effect' },
+  binding: { key: 'binding', question: 'What supplies it?', term: 'Binding' },
   resource: { key: 'resource', question: 'What must exist first?', term: 'Resource · Alchemy' },
   behaviour: { key: 'behaviour', question: 'What happens then?', term: 'Behaviour' },
   proof: { key: 'proof', question: 'How do we know?', term: 'Proof' },
@@ -22,7 +23,7 @@ const ROWS = {
 export const COMPARE_DEPTH_BAR = [
   { id: 'overview', label: 'Overview' },
   { id: 'app', label: 'The app’s code' },
-  { id: 'effect', label: 'What gets swapped (Effect)' },
+  { id: 'effect', label: 'What supplies it' },
   { id: 'alchemy', label: 'What must exist (Alchemy)' },
   { id: 'tested', label: 'What was tested' },
   { id: 'worth', label: 'Is it worth it?' },
@@ -343,7 +344,7 @@ export function renderCompare(cap, activeWorld, options = {}) {
       <div class="matrix">
         <div class="cmp-cols${pairWorlds ? ' is-pair' : ''}">${heads}</div>
         ${renderSection('app', 'The app’s code', 'Shared source and what the app asks for', appHtml, openFor('app'))}
-        ${renderSection('effect', 'What gets swapped (Effect)', 'What supplies it and what happens then', effectHtml, openFor('effect'))}
+        ${renderSection('effect', 'What supplies it', suppliedByEffect(cap.id) ? 'Effect plugs it in, and what happens then' : 'Ordinary code here, and what happens then', effectHtml, openFor('effect'))}
         ${renderSection('alchemy', 'What must exist (Alchemy)', 'What resources must be prepared first', alchemyHtml, openFor('alchemy'))}
         ${renderSection('tested', 'What was tested', 'Proof receipts and where the test stops', testedHtml, openFor('tested'))}
         ${renderSection('worth', 'Is it worth it?', 'Six-part engineering judgement', worthHtml, openFor('worth'))}

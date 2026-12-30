@@ -15,7 +15,7 @@ const base = new URL('../dist/index.html', import.meta.url).href;
 const shotDir = new URL('../screenshots/', import.meta.url);
 const failures = {
   replay: 'Scenic replay unavailable. Retry when the video is ready or choose Enable webcam.',
-  webcam: 'Webcam frame unavailable.',
+  webcam: 'Camera frame unavailable. Retry or select a fixture camera.',
   generated: 'Generated camera frame unavailable. Please retry.',
 };
 const cameras = [...Object.keys(failures), 'cabin'];

@@ -1,12 +1,39 @@
 {
   "words": {
     "resources": {
-      "workspace": { "name": "Workspace", "holds": "The settings of this installation, in one file", "file": "profile.json" },
-      "catalog": { "name": "Catalogue", "holds": "The list of photos, in one small database", "file": "catalog.sqlite", "dependsOn": "workspace" },
-      "virtual-ipp": { "name": "Print spool", "holds": "A folder where print jobs wait", "file": "ipp-binding.json", "dependsOn": "workspace" }
+      "workspace": {
+        "name": "Workspace",
+        "holds": "The settings of this installation, in one file",
+        "file": "profile.json",
+        "type": "FRAME.Workspace"
+      },
+      "catalog": {
+        "name": "Catalogue",
+        "holds": "The list of photos and tickets, in one small database",
+        "file": "catalog.sqlite",
+        "dependsOn": "workspace",
+        "type": "FRAME.Catalog"
+      },
+      "virtual-ipp": {
+        "name": "Print queue",
+        "holds": "A folder where print jobs wait",
+        "file": "ipp-binding.json",
+        "dependsOn": "workspace",
+        "type": "FRAME.VirtualIppSpool"
+      }
     },
-    "plans": { "create": "planned: create", "update": "planned: update", "noop": "planned: no change", "delete": "planned: remove" },
-    "actions": { "create": "Create", "update": "Update", "noop": "No change", "delete": "Remove" }
+    "plans": {
+      "create": "planned: create",
+      "update": "planned: update",
+      "noop": "planned: no change",
+      "delete": "planned: remove"
+    },
+    "actions": {
+      "create": "Create",
+      "update": "Update",
+      "noop": "No change",
+      "delete": "Remove"
+    }
   },
   "experiments": [
     {
@@ -19,11 +46,32 @@
       "declaration": "lab-declare",
       "initial": "one",
       "steps": [
-        { "id": "one", "from": "capacity.one", "action": "Go back to the first booth", "say": "One booth may take part.", "more": "Station A is let in. B to E are refused." },
-        { "id": "five", "from": "capacity.five", "action": "Change to five booths", "say": "Five booths may take part. The same two resources serve all of them.", "more": "Alchemy planned two updates. On disk, only the settings file was rewritten. The catalogue kept every byte." },
-        { "id": "back", "from": "capacity.back", "replayTo": "five", "action": "Return to one booth", "say": "One booth again, and all seven pictures are still there.", "more": "Fewer stations are let in. Nothing that was saved is touched." }
+        {
+          "id": "one",
+          "from": "capacity.one",
+          "action": "Go back to the first booth",
+          "say": "One booth may take part.",
+          "more": "Station A is let in. B to E are refused.",
+          "lesson": "The number of booths is one line in the declaration. Change it and watch what is really touched."
+        },
+        {
+          "id": "five",
+          "from": "capacity.five",
+          "action": "Change to five booths",
+          "say": "Five booths may take part. The same two resources serve all of them.",
+          "more": "The plan lists two updates, because the catalogue lives in the workspace folder and has to be looked at too. Only the settings file was rewritten. The catalogue kept every byte."
+        },
+        {
+          "id": "back",
+          "from": "capacity.back",
+          "replayTo": "five",
+          "action": "Return to one booth",
+          "say": "One booth again, and all seven pictures are still there.",
+          "more": "Fewer stations are let in. Nothing that was saved is touched.",
+          "lesson": "Fewer booths is the same change backwards. Pictures are data, and this change never touches them."
+        }
       ],
-      "conclusion": "A booth is not a resource here. It is a number the workspace remembers and the app reads.",
+      "conclusion": "Alchemy did not build four booths. It changed one number in the settings, and the app now lets five booths in.",
       "unproven": "The app let five stations in. The test then saved and read back a picture for each, directly through the catalogue and not through the app’s upload. No physical booth took part, and nothing here measures speed or load."
     },
     {
@@ -31,33 +79,87 @@
       "scale": "Something new",
       "title": "Add a printer",
       "question": "What does it take to print?",
-      "answer": "One new resource, a place for print jobs. Printing itself is still a call somebody has to make.",
+      "answer": "One new resource, a folder for print jobs. Printing itself is still a call somebody has to make.",
       "property": "printCapability",
       "declaration": "lab-declare-print",
       "initial": "before",
       "steps": [
-        { "id": "before", "from": "printing.before", "action": "Take the printer away", "say": "No printer is declared, so there is nowhere to send a picture.", "more": "Two resources, as before." },
-        { "id": "declared", "from": "printing.declared", "action": "Declare a virtual printer", "say": "The print spool exists, and it is empty.", "more": "One resource was created. Setting it up made no job and no document." },
-        { "id": "used", "from": "printing.used", "after": "declared", "action": "Send one picture", "say": "One digital job is complete. No paper came out.", "more": "The app submitted the job. Alchemy had nothing to do, and a completed job says nothing about paper." }
+        {
+          "id": "before",
+          "from": "printing.before",
+          "action": "Take the printer away",
+          "say": "No printer is declared, so there is nowhere to send a picture.",
+          "more": "Two resources, as before.",
+          "lesson": "So far there is nowhere to send a print."
+        },
+        {
+          "id": "declared",
+          "from": "printing.declared",
+          "action": "Declare a virtual printer",
+          "say": "The print queue exists, and it is empty.",
+          "more": "One resource was created: a folder. Setting it up made no job and no document.",
+          "lesson": "Alchemy prepared a place for print jobs. Nothing has been printed."
+        },
+        {
+          "id": "used",
+          "from": "printing.used",
+          "after": "declared",
+          "action": "Send one picture",
+          "say": "One digital job is complete. No paper came out.",
+          "more": "The app sent the job. Alchemy had nothing to do, and a finished job says nothing about paper."
+        }
       ],
       "conclusion": "Alchemy prepared the place. The app did the printing.",
-      "unproven": "The spool is a program on the same computer. A real printer, its paper and its queue were never part of the run."
+      "unproven": "The printer is a program on the same computer. A real printer, its paper and its own queue were never part of the run."
     },
     {
       "id": "same",
       "scale": "Nothing new",
       "title": "Ask for the same again",
-      "question": "What happens if nothing changed?",
-      "answer": "Nothing runs. Every resource already is what the declaration asks for.",
-      "property": "stationCount",
-      "declaration": "lab-declare",
+      "question": "What happens if you ask twice?",
+      "answer": "Nothing runs, as long as nothing the providers check has changed.",
+      "property": "resources",
+      "declaration": "lab-declare-print",
       "initial": "applied",
       "steps": [
-        { "id": "applied", "from": "capacity.five", "action": "Start over", "say": "Five booths have just been set up.", "more": "The settings file was rewritten once." },
-        { "id": "again", "from": "capacity.five.again", "after": "applied", "action": "Apply the same declaration again", "say": "Nothing was written. No provider had any work to do.", "more": "Alchemy compared, found no difference and stopped." }
+        {
+          "id": "applied",
+          "from": "again.applied",
+          "action": "Start over",
+          "say": "One booth and a print queue have just been set up.",
+          "more": "Three resources, three files.",
+          "lesson": "Now ask for exactly the same thing again."
+        },
+        {
+          "id": "again",
+          "from": "again.repeated",
+          "action": "Apply the same declaration again",
+          "say": "Nothing in the installation was written.",
+          "more": "Every resource came back as “no change”. No provider had any work to do.",
+          "lesson": "Asking again is safe. That holds for a careful script too."
+        },
+        {
+          "id": "damaged",
+          "from": "again.damaged",
+          "action": "Damage the settings file, then ask again",
+          "say": "The settings file is back.",
+          "more": "FRAME’s workspace provider reads the file and saw that it was wrong. So Alchemy planned an update and the provider rewrote it.",
+          "lesson": "This provider looks at the disk. That is why the damage was found.",
+          "excerpt": "lab-diff",
+          "sourceLabel": "Provider code"
+        },
+        {
+          "id": "lost",
+          "from": "again.lost",
+          "action": "Delete the print queue folder, then ask again",
+          "say": "The folder is gone, and Alchemy did not notice.",
+          "more": "The plan says “no change” for all three. The provider for the print queue has no check, so Alchemy trusted its own record.",
+          "excerpt": "lab-queue-provider",
+          "sourceLabel": "Provider code"
+        }
       ],
-      "conclusion": "You can always ask again. That is what makes a declaration safer to repeat than a setup script.",
-      "unproven": "A setup script can check first too. The repository contains one that does, in eight lines."
+      "conclusion": "A plan is only as good as what its providers check.",
+      "unproven": "FRAME’s catalogue provider checks only that its file exists, and the print queue provider checks nothing. Other providers may look much closer."
     },
     {
       "id": "retire",
@@ -66,11 +168,26 @@
       "question": "What is left when it is over?",
       "answer": "The declaration goes. The pictures stay until somebody deletes them on purpose.",
       "property": "resources",
-      "declaration": "lab-release",
+      "declaration": "lab-off",
       "initial": "running",
       "steps": [
-        { "id": "running", "from": "printing.used", "action": "Start over", "say": "A booth with a printer is set up, and one document waits in the spool.", "more": "Three resources are registered." },
-        { "id": "removed", "from": "printing.retired", "action": "Remove all three resources", "say": "Three resources are gone from the record. One file is gone from the disk.", "more": "The settings file was deleted. The catalogue, the spool and its document are still there, because the FRAME providers keep them." }
+        {
+          "id": "running",
+          "from": "printing.used",
+          "action": "Start over",
+          "say": "A booth with a printer is set up, and one document waits in the queue.",
+          "more": "Three resources are registered.",
+          "lesson": "Now ask for nothing at all."
+        },
+        {
+          "id": "removed",
+          "from": "printing.retired",
+          "action": "Remove all three resources",
+          "say": "Three resources are gone from the record. One file is gone from the installation.",
+          "more": "The settings file was deleted. The catalogue, the print queue and its document are still there, because FRAME’s providers leave them alone.",
+          "also": "lab-release",
+          "alsoLabel": "Provider code"
+        }
       ],
       "conclusion": "Removing a resource and deleting data are two decisions. The provider decides whether they are one.",
       "unproven": "Nobody has run the last step, deleting the files. It would be separate and final."
@@ -86,37 +203,151 @@
       "initial": "twelve",
       "choices": true,
       "steps": [
-        { "id": "twelve", "from": "missing.twelve", "field": "stationCount", "action": "Twelve booths", "say": "You get five.", "more": "FRAME allows one to five stations and quietly corrects the number. Alchemy never saw the twelve.", "excerpt": "lab-normalise", "needs": "A decision to allow more, and a test that the app can carry them." },
-        { "id": "cabin", "from": "missing.cabin", "field": "camera", "action": "A professional camera cabin", "say": "Nothing happens at all.", "more": "The declaration has no property for a camera, so the wish is dropped before the plan is made.", "excerpt": "lab-normalise", "needs": "A camera driver, a shutter protocol, recovery after a disconnect and a test at the venue." },
-        { "id": "lab", "from": "missing.lab", "field": "printCapability", "action": "Prints from a retail lab", "say": "The wish is written into the settings, and no printer appears.", "more": "No provider knows this printer. The plan shows two ordinary updates and never mentions the gap.", "excerpt": "lab-fallthrough", "needs": "A provider for the lab, a contract, and code that sends orders and hears back." }
+        {
+          "id": "twelve",
+          "from": "missing.twelve",
+          "field": "stationCount",
+          "action": "Twelve booths",
+          "say": "You get five.",
+          "more": "FRAME allows one to five stations and quietly corrects the number. Alchemy never saw the twelve.",
+          "excerpt": "lab-normalise",
+          "needs": "A decision to allow more, and a test that the app can carry them.",
+          "sourceLabel": "FRAME checks the wish before Alchemy sees it",
+          "focus": [
+            46,
+            47,
+            48
+          ]
+        },
+        {
+          "id": "cabin",
+          "from": "missing.cabin",
+          "field": "camera",
+          "action": "A professional camera cabin",
+          "say": "Nothing happens at all.",
+          "more": "FRAME keeps five properties, and a camera is not one of them. The wish is dropped before a plan is made.",
+          "excerpt": "lab-normalise",
+          "needs": "A camera driver, a shutter protocol, recovery after a disconnect and a test at the venue.",
+          "sourceLabel": "FRAME checks the wish before Alchemy sees it",
+          "focus": [
+            43,
+            44,
+            45,
+            46,
+            50
+          ]
+        },
+        {
+          "id": "lab",
+          "from": "missing.lab",
+          "field": "printCapability",
+          "action": "Prints from a retail lab",
+          "say": "The wish is written into the settings, and no printer appears.",
+          "more": "No provider knows this printer. The plan shows two ordinary updates and never mentions the gap.",
+          "excerpt": "lab-fallthrough",
+          "needs": "A provider for the lab, a contract, and code that sends orders and hears back."
+        }
       ],
       "conclusion": "A declaration can only ask for what a provider can build.",
       "unproven": "These three requests really ran against the unchanged stack. What it would take to fulfil them is a judgement."
     }
   ],
   "roles": [
-    { "id": "knows", "question": "Who knows what a workspace is?", "who": "FRAME", "answer": "FRAME does. It brings its own four providers, because Alchemy knows nothing about photo booths.", "excerpt": "lab-providers" },
-    { "id": "remembers", "question": "Who remembers the last run?", "who": "Alchemy", "answer": "Alchemy does, in a folder next to the installation.", "excerpt": "lab-state" },
-    { "id": "compares", "question": "Who compares wish and reality?", "who": "FRAME", "answer": "Alchemy asks, and the FRAME provider answers by reading the settings file.", "excerpt": "lab-diff" },
-    { "id": "writes", "question": "Who writes the change?", "who": "FRAME", "answer": "Alchemy decides when. The FRAME provider writes the file.", "excerpt": "lab-write" },
-    { "id": "reads", "question": "Who reads the number later?", "who": "The app", "answer": "The running app reads the settings. Alchemy is no longer involved.", "excerpt": "lab-gate" },
-    { "id": "refuses", "question": "Who refuses a station?", "who": "The app", "answer": "The app does, with a 403.", "excerpt": "lab-gate-answer" },
-    { "id": "keeps", "question": "Who decides if a guest can still get a picture?", "who": "A person", "answer": "An operator does, by cancelling the ticket. Fewer booths or fewer resources do not cancel it.", "excerpt": "lab-ticket" }
+    {
+      "id": "knows",
+      "question": "Who knows what a workspace is?",
+      "who": "FRAME",
+      "answer": "FRAME does. It brings its own four providers, because Alchemy knows nothing about photo booths.",
+      "excerpt": "lab-providers"
+    },
+    {
+      "id": "writes",
+      "question": "Who writes the change?",
+      "who": "FRAME",
+      "answer": "Alchemy decides when. The FRAME provider writes the file.",
+      "excerpt": "lab-write"
+    },
+    {
+      "id": "remembers",
+      "question": "Who remembers the last run?",
+      "who": "Alchemy",
+      "answer": "Alchemy does, in a folder next to the installation.",
+      "excerpt": "lab-state"
+    },
+    {
+      "id": "compares",
+      "question": "Who compares wish and reality?",
+      "who": "Both",
+      "answer": "Alchemy compares the declaration with its own record and asks the FRAME provider. For the workspace, the provider also reads the file on disk.",
+      "excerpt": "lab-diff"
+    },
+    {
+      "id": "reads",
+      "question": "Who reads the number later?",
+      "who": "The app",
+      "answer": "The running app checks its own copy of the settings. It takes over a new copy after an apply inside the app.",
+      "excerpt": "lab-handover"
+    },
+    {
+      "id": "refuses",
+      "question": "Who refuses a station?",
+      "who": "The app",
+      "answer": "The app does. It compares the station with the number and answers 403.",
+      "excerpt": "lab-gate"
+    },
+    {
+      "id": "keeps",
+      "question": "Who decides if a guest can still get a picture?",
+      "who": "A person",
+      "answer": "An operator can cancel a ticket. It also runs out after five minutes, and switching tickets off in the settings drops them all. Fewer booths do not touch it.",
+      "excerpt": "lab-ticket"
+    }
   ],
   "deeper": {
     "title": "Why does the plan say two updates if only one file changes?",
     "steps": [
-      { "text": "The catalogue lives in the workspace folder, so it depends on the workspace.", "excerpt": "lab-declare", "focus": [203, 204, 205] },
-      { "text": "While planning, the workspace is about to change. FRAME never says that its folder stays the same, so Alchemy cannot be sure and looks at the catalogue again.", "engine": "engine-assume" },
-      { "text": "Applying it opens the database and closes it. Nothing is written.", "excerpt": "lab-catalogue-write", "focus": [131, 132] }
+      {
+        "text": "The catalogue lives in the workspace folder. It takes the folder’s name from the workspace.",
+        "excerpt": "lab-declare",
+        "focus": [
+          203,
+          204,
+          205
+        ]
+      },
+      {
+        "text": "The workspace is about to change, and FRAME does not say that its folder stays the same. So while planning, Alchemy treats the folder as unknown.",
+        "engine": "engine-unknown"
+      },
+      {
+        "text": "FRAME’s catalogue provider cannot check a folder it does not know yet. It gives no answer.",
+        "excerpt": "lab-catalogue-diff"
+      },
+      {
+        "text": "Without an answer Alchemy compares the properties itself. An unknown one counts as changed, so it plans an update.",
+        "engine": "engine-default"
+      },
+      {
+        "text": "Applying that update opens the database and closes it again. Nothing is written.",
+        "excerpt": "lab-catalogue-write",
+        "focus": [
+          131,
+          132
+        ]
+      }
     ],
-    "test": { "text": "We tried it: with one hint added to a temporary copy of the provider, the same change plans one update and leaves the catalogue alone.", "from": "stable.five", "engine": "engine-stables" },
+    "test": {
+      "text": "We tried it: with one hint added to a temporary copy of the provider, the same change plans one update and leaves the catalogue alone.",
+      "from": "stable.five",
+      "engine": "engine-stables"
+    },
     "lesson": "An update in a plan means “this may change”. It does not mean “this will be different”."
   },
   "simpler": {
     "title": "Would a few lines of ordinary code do?",
-    "text": "For this experiment, yes. The repository contains the same change as a plain function. It produced the same access and the same photos, and it repaired a damaged settings file.",
+    "text": "For this one file, yes. The repository contains the settings update as a plain function. Both versions can be repeated safely, and both repair a damaged settings file.",
     "excerpt": "lab-plain",
-    "worth": "Alchemy starts to pay off when resources depend on each other, when somebody wants to read the plan before it happens, and when parts have to be removed again in the right order."
-  }
+    "worth": "The function does only that one step. It does not create the folder or the catalogue, show a plan first, or take anything down again. Alchemy is worth its weight when several things depend on each other and somebody wants to see the plan before it happens."
+  },
+  "intro": "Alchemy is a tool that sets up what an app needs. You write down what you want. It works out what has to change and makes only those changes."
 }

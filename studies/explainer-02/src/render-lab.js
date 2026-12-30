@@ -52,12 +52,14 @@ function labDetails(experiment) {
       <dl class="lab-file-trial">${Object.entries(stable.plan).map(([id, action]) => `<div><dt>${labEsc(lab.words.resources[id].name)}</dt><dd>${labEsc(lab.words.actions[action])}</dd></div>`).join('')}</dl>
       <pre class="lab-command"><code>${labEsc(stable.with)}</code></pre>${labEngine(deeper.test.engine)}</div>`;
   const plain = `<p>${labEsc(simpler.text)}</p>${labExcerpt(simpler.excerpt, 'plain', { focus: Array.from({ length: getExcerpt(simpler.excerpt).lines[1] - getExcerpt(simpler.excerpt).lines[0] + 1 }, (_, i) => getExcerpt(simpler.excerpt).lines[0] + i) })}<p>${labEsc(simpler.worth)}</p>`;
-  const repeat = `<p>Nothing runs when you press the control. Earlier steps keep their original recorded totals. To compare with a fresh run, install the locked companion dependencies and run the recorder from the repository root.</p>
-    <pre class="lab-command"><code>npm ci --prefix companion
+  const repeat = `<p>Nothing runs when you press the control. Earlier steps keep their original recorded totals. These commands make a fresh run and compare it with the recording.</p>
+    <pre class="lab-command"><code>git clone --branch study/frame-html-explainer-02 https://github.com/blackmath88/alchemy-frame
+cd alchemy-frame
+npm ci --prefix companion --ignore-scripts --legacy-peer-deps
 node ${labEsc(lab.recorder)}</code></pre>
     <p>Alchemy ${labMono(lab.pins.alchemy)} · Effect ${labMono(lab.pins.effect)}. The recorder needs Node 22.18 or newer.</p>
     <ul class="lab-record-limits">${lab.limits.map(limit => `<li>${labEsc(limit)}</li>`).join('')}</ul>
-    <p class="lab-digest">Recording fingerprint (SHA-256) ${labMono(lab.recordingDigest)}</p>`;
+    <p class="lab-digest">SHA-256 of <code>recorded.json</code>: ${labMono(lab.recordingDigest)}</p>`;
   return `<div class="lab-deep" aria-label="Read the evidence">
     ${labFold('roles', 'Who does what?', roles)}
     ${labFold('plan', deeper.title, plan)}
@@ -74,6 +76,7 @@ export function renderLab(host, experiment) {
     </nav>
     <header class="lab-heading">
       <h1 id="lab-title" tabindex="-1">${labEsc(experiment.question)}</h1>
+      <p class="lab-intro">${labEsc(lab.intro)}</p>
     </header>
     <div class="lab-spread">
       <figure class="lab-stage" aria-label="Cutaway drawing of the booths and managed resources">${labStage()}</figure>
@@ -119,7 +122,9 @@ function labFate(step, resource) {
   const { written, rewritten, removed, untouched, action } = resource;
   const [fate, files] = written.length ? ['written', written] : rewritten.length ? ['rewritten', rewritten] : removed.length ? ['deleted', removed] : ['identical', untouched];
   const file = files.at(-1)?.split('/').at(-1);
-  return `${step.hasPlan ? `<span>${labEsc(lab.words.plans[action])}</span>` : ''}${file ? `<span${fate === 'identical' ? '' : ' class="is-changed"'}>${labMono(file)} ${fate}</span>` : ''}`;
+  // A resource nobody removed, without a single file left on disk.
+  if (!file && action === 'noop') return `<span>${labEsc(lab.words.plans[action])}</span><span class="is-lost">folder missing</span>`;
+  return `${step.hasPlan ? `<span>${labEsc(lab.words.plans[action])}</span>` : ''}${file ? `<span${fate === 'identical' ? '' : ' class="is-changed"'}>${labMono(file)} ${fate === 'identical' ? 'unchanged' : fate}</span>` : ''}`;
 }
 
 function labUpdateStage(stage, step) {
@@ -139,15 +144,16 @@ function labUpdateStage(stage, step) {
     footing.querySelector('svg').toggleAttribute('hidden', !resource);
     footing.querySelector('strong').hidden = !step.resources.some(item => item.id === footing.dataset.slot);
     footing.classList.toggle('is-gone', !resource);
-    footing.querySelector('.lab-vacancy').hidden = Boolean(resource);
+    footing.querySelector('.lab-vacancy').hidden = Boolean(resource) || !step.resources.some(item => item.id === footing.dataset.slot);
     footing.querySelector('.lab-fate').innerHTML = labFate(step, step.resources.find(item => item.id === footing.dataset.slot));
+    footing.classList.toggle('is-lost', Boolean(footing.querySelector('.lab-fate .is-lost')));
   }
   stage.querySelector('.lab-dependencies').innerHTML = links.map((link, index) => {
     const target = slot(link.dependsOn);
     return `<path d="M${slot(link.id)} 31V${13 - index * 7}H${target}V31M${target - 2} 27l2 4 2-4"/>`;
   }).join('');
   const dependence = links.length
-    ? `${links.map(item => item.name).join(' and ')} ${links.length > 1 ? 'depend' : 'depends'} on ${lab.words.resources[links[0].dependsOn].name}.` : '';
+    ? `${links.map(item => item.name).join(' and ')} ${links.length > 1 ? 'live' : 'lives'} in the workspace folder${step.counts.update ? `, so Alchemy looks at ${links.length > 1 ? 'them' : 'it'} too` : ''}.` : '';
   const job = step.jobs && `${labNum(step.jobs.jobsAfter, 'digital job')}${step.jobs.completion ? ` · ${step.jobs.completion}` : ''}${step.jobs.physicalPrint === false ? ' · No paper came out' : ''}`;
   stage.querySelector('figcaption').innerHTML = `<span>${labEsc(dependence)}</span>${job ? `<strong>${labEsc(job)}</strong>` : ''}`;
 }
@@ -156,11 +162,11 @@ function labReceipt(experiment, step) {
   const files = item => Object.entries(labFileKinds).flatMap(([kind, label]) => item[kind].map(file => `<span>${label}: ${labMono(file)}</span>`)).join('');
   const unassigned = { ...step.otherFiles, untouched: [] };
   const other = files(unassigned);
-  return `<p class="lab-lesson">${labEsc(experiment.conclusion)}</p>
+  return `<p class="lab-lesson">${labEsc(step.lesson ?? experiment.conclusion)}</p>
     <div class="lab-plan">${step.hasPlan ? `<span>In the plan:</span> ${Object.entries(step.counts).filter(([, count]) => count).map(([key, count]) => `<span><b>${count}</b> ${labEsc(lab.words.actions[key])}</span>`).join('')}` : 'No plan ran for this step.'} <span>On disk: <b>${step.filesChanged}</b> ${step.filesChanged === 1 ? 'file' : 'files'} changed</span></div>
-    <details class="lab-every"><summary>Every file</summary>
+    <details class="lab-every"><summary>Every resource and file</summary>
     <dl class="lab-files">${step.resources.map(resource => `<div>
-      <dt>${labEsc(resource.name)}</dt>
+      <dt>${labEsc(resource.name)} <span>${labMono(`${resource.type} “${resource.id}”`)}</span></dt>
       <dd>${files(resource)}</dd>
     </div>`).join('')}${other ? `<div><dt>Other installation files</dt><dd>${other}</dd></div>` : ''}</dl></details>`;
 }
@@ -171,7 +177,7 @@ function labOutcome(experiment, step, first) {
     <h2>${labEsc(step.say)}</h2>
     <p>${labEsc(step.more)}</p>
     ${step.access ? `<div class="lab-checks"><p><b>Admission</b> <span>Let in: ${labEsc(stations(true) || 'none')}. Refused: ${labEsc(stations(false) || 'none')}.</span></p>
-    <p><b>Photos</b> <span>${step.after ? 'Earlier check: ' : ''}${step.savedAndReadBack} saved and read back${step === first && step.photosKept === step.savedAndReadBack ? '' : `; ${step.photosKept} kept in total`}.</span></p></div>` : ''}
+    <p><b>Photos</b> <span>${step.after ? 'Earlier check: ' : ''}${step.savedAndReadBack} new ${step.savedAndReadBack === 1 ? 'picture' : 'pictures'} saved and read back${step.photosKept > step.savedAndReadBack ? `, plus ${step.photosKept - step.savedAndReadBack} from before` : ''}.</span></p></div>` : ''}
     ${step.jobs ? `<div class="lab-checks"><p><b>Queue</b> <span>${labNum(step.jobs.jobsAfter, 'job')}${step.jobs.completion ? ` · ${labEsc(step.jobs.completion)}` : ''}</span></p>
     <p><b>Spool</b> <span>${labNum(step.jobs.documentsAfter, 'digital document')}${step.jobs.physicalPrint === false ? ' · No paper came out' : ''}</span></p></div>` : ''}
     ${step.needs ? `<div class="lab-checks"><p><b>Missing</b> <span>${labEsc(step.needs)}</span></p></div>` : ''}
@@ -203,7 +209,7 @@ export function renderLabStep(host, { experiment, step }, previous) {
   const input = host.querySelector('.lab-input');
   input.innerHTML = labInput(experiment, step, experiment.steps[experiment.steps.indexOf(step) - 1]);
   const button = host.querySelector('[data-lab-next]');
-  host.querySelector('.lab-rewind').hidden = Boolean(experiment.choices) || nextStep !== first;
+  host.querySelector('.lab-rewind').hidden = Boolean(experiment.choices) || experiment.steps.indexOf(nextStep) > experiment.steps.indexOf(step);
   button.hidden = Boolean(experiment.choices);
   if (experiment.choices) {
     const controls = button.parentElement;
@@ -219,10 +225,12 @@ export function renderLabStep(host, { experiment, step }, previous) {
   labUpdateStage(stage, step);
   const source = host.querySelector('.lab-source');
   const excerpt = step.excerpt ?? experiment.declaration;
-  if (source.dataset.excerpt !== excerpt) {
-    source.dataset.excerpt = excerpt;
+  const quote = [excerpt, step.focus, step.also].join();
+  if (source.dataset.excerpt !== quote) {
+    source.dataset.excerpt = quote;
     const entry = getExcerpt(excerpt);
-    source.innerHTML = `<p class="lab-label">Declaration in source</p>${renderListing([excerpt], { focus: entry.highlight })}`;
+    source.innerHTML = `<p class="lab-label">${labEsc(step.sourceLabel ?? 'Declaration in source')}</p>${renderListing([excerpt], { focus: step.focus ?? entry.highlight })}
+      ${step.also ? `<p class="lab-label">${labEsc(step.alsoLabel)}</p>${renderListing([step.also], { focus: getExcerpt(step.also).highlight })}` : ''}`;
   }
   host.querySelector('.lab-result').innerHTML = labOutcome(experiment, step, first);
   host.querySelector('.lab-receipt').innerHTML = labReceipt(experiment, step);

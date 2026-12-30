@@ -4,7 +4,7 @@
 // No cloud account, no listener outside loopback, no camera, no printer.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -111,6 +111,19 @@ export async function record() {
     const retired = await change(birthday({ printCapability: 'virtual-ipp' }), false)
     return { before, declared, used, retired }
   })
+  // Asking again, then asking again after somebody changed the disk behind Alchemy's back.
+  const again = await installation(companion, async ({ root, change }) => {
+    const wish = birthday({ printCapability: 'virtual-ipp' }), event = join(root, 'event')
+    const applied = await change(wish)
+    const repeated = await change(wish)
+    writeFileSync(join(event, 'profile.json'), '{}')
+    const damaged = await change(wish)
+    const spool = readdirSync(event).find(name => name.startsWith('ipp-spool-'))
+    rmSync(join(event, spool), { recursive: true })
+    const lost = await change(wish)
+    assert.equal(existsSync(join(event, spool)), false)
+    return { applied, repeated, damaged, lost }
+  })
   // Three requests the stack has no implementation for.
   const missing = {}
   for (const [id, asked] of [['twelve', { stationCount: 12 }], ['cabin', { camera: 'professional-cabin' }], ['lab', { printCapability: 'retail-lab' }]])
@@ -138,14 +151,15 @@ export async function record() {
     pins: {
       alchemy: version('alchemy'),
       effect: version('effect'),
-      sources: Object.fromEntries(['workspace.mjs', 'alchemy-ops.mjs', 'native05.mjs', 'handler.mjs', 'catalog.mjs', 'ipp.mjs'].map(n => ['companion/' + n, sha(readFileSync(join(companion, n)))])),
+      sources: Object.fromEntries(['workspace.mjs', 'alchemy-ops.mjs', 'native05.mjs', 'handler.mjs', 'server.mjs', 'catalog.mjs', 'ipp.mjs'].map(n => ['companion/' + n, sha(readFileSync(join(companion, n)))])),
     },
-    capacity, printing, missing, stable,
+    capacity, printing, again, missing, stable,
     limits: [
       'One Mac, one temporary folder, requests one after the other. Nothing here measures speed or load.',
       'Stations A to E are synthetic identities. No physical booth took part.',
       'The spool completed a synthetic document. No paper was printed.',
-      'The stable run uses a temporary copy of the provider with one changed line. The repository does not contain that change.',
+      'Only the installation folder is watched. Alchemy keeps its own records in a separate folder, and they change too.',
+    'The stable run uses a temporary copy of the provider with one changed line. The repository does not contain that change.',
     ],
   }
   assert.doesNotMatch(JSON.stringify(result), /\/Users\/|\/tmp\/|\/var\/|Bearer /)

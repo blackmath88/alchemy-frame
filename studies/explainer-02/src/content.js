@@ -61,7 +61,7 @@ export const SHARED_STATUS_META = {
 
 export const DEPTH_TABS = [
   { id: 'app', question: 'What does the app ask for?', shortLabel: 'App code' },
-  { id: 'effect', question: 'What supplies it here?', shortLabel: 'Effect' },
+  { id: 'effect', question: 'What supplies it here?', shortLabel: 'Supplied by' },
   { id: 'alchemy', question: 'What must exist first?', shortLabel: 'Alchemy' },
   { id: 'evidence', question: 'What actually ran?', shortLabel: 'Evidence' },
   { id: 'compare', question: 'Compare all three', shortLabel: 'Compare all three', isCompare: true },
@@ -133,3 +133,7 @@ export function fillEmbeddedApp(html, worldId) {
     .replaceAll('WORLDKEYHERE', `frame04-${worldId}`)
     .replaceAll('WORLDIDHERE', worldId);
 }
+
+// Parts whose supplier really is an Effect service, provided as a Layer. The others vary through ordinary code.
+const EFFECT_PARTS = ['camera', 'identity', 'storage', 'processing'];
+export const suppliedByEffect = (id) => EFFECT_PARTS.includes(id);

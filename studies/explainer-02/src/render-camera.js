@@ -10,7 +10,7 @@ const cameraChoices = {
   webcam: {
     name: 'Webcam', worlds: 'Birthday and Festival', excerpts: ['camera-adapter'], lines: [115, 119],
     checks: ['Checks that the stream you enabled is ready and its video track is live.', 'Draws a frame from the hidden video to a canvas and reads it as PNG.'],
-    error: 'Webcam frame unavailable.',
+    error: 'Camera frame unavailable. Retry or select a fixture camera.',
   },
   generated: {
     name: 'Test image', worlds: 'Enterprise', excerpts: ['camera-adapter'], lines: [120, 125],
@@ -162,15 +162,17 @@ const cameraPrint = (id, failed) => cameraSvg('0 0 62 56', id === 'cabin'
 const cameraShutter = () => getExcerpt('camera-consume').text.split('\n').map((line, i) =>
   `<span class="cam-fixed-line" data-line="${230 + i}">${escapeHtml(line.trim())}</span>`).join('');
 
-const cameraPlainExample = `type Camera = () => Promise<string>
+const cameraPlainExample = `type Frame =
+  | { ok: true; png: string }
+  | { ok: false; reason: string }
+type Camera = () => Promise<Frame>
 
 async function shutter(camera: Camera) {
-  const png = await camera()
-  return png
-}
-
-await shutter(readReplay)
-await shutter(readWebcam)`;
+  const frame = await camera()
+  return frame.ok
+    ? { draft: frame.png }
+    : { failed: frame.reason }
+}`;
 
 const cameraBranch = id => {
   const source = cameraChoices[id];
@@ -180,7 +182,7 @@ const cameraBranch = id => {
   return `
     <p><code>captureInputLayer</code> supplies <code>CaptureInput</code>. This is the branch that answers for ${id === 'generated' ? 'the generated test image' : escapeHtml(source.name)}.</p>
     ${renderListing(source.excerpts, { lines: source.lines, open: true })}
-    ${id === 'webcam' ? `<p>Enabling the webcam is a separate, explicit action. If the stream isn’t ready or live, the helper throws its own error. The branch shown in “Let it fail” is the one where the helper returns no PNG.</p>
+    ${id === 'webcam' ? `<p>Enabling the webcam is a separate, explicit action. If the stream isn’t ready or live, the helper throws the error shown in “Let it fail”. If it returns no PNG, the branch says “Webcam frame unavailable.” instead.</p>
     ${renderListing(['camera-webcam-check', 'camera-webcam-frame'], { open: true })}` : ''}
     ${id === 'replay' ? '<p>If the video is ready but the canvas is unavailable, the branch has a separate error for that too.</p>' : ''}
     <p>Each of the three routes returns PNG data. If a reader throws, the layer keeps the reason and wraps it as <code>CameraUnavailable</code>.</p>
@@ -209,7 +211,7 @@ const cameraEvidence = () => `
         <div class="lab-fold-body cam-comparison">
           <div>
             <h3>Plain TypeScript</h3>
-            <p>Yes, if all you need is to swap cameras. Pass a different function and leave the shutter alone.</p>
+            <p>Yes. Pass a different function and leave the shutter alone. Plain TypeScript can describe the failure too. In this command, where the camera is chosen and plugged in a few lines apart, it would be enough.</p>
             <figure class="cam-plain">
               <figcaption class="lab-label">Illustration, not FRAME source</figcaption>
               <pre><code>${escapeHtml(cameraPlainExample)}</code></pre>
@@ -219,6 +221,8 @@ const cameraEvidence = () => `
             <h3>Effect 4.2.0 in FRAME</h3>
             <p><code>CaptureInput</code> is part of the effect’s requirement type. The effect can be written on its own, but FRAME’s command runner won’t accept it with that requirement still open. Line 244 supplies it.</p>
             <p><code>CameraUnavailable</code> is a value in the error type. It can be passed on in an effect, but this command has to return a message. Line 245 catches it (and the digest error) and turns the reason into a failed-draft message.</p>
+            <p>That pays off when many steps need many services. Saving a picture is the stronger example: one unchanged workflow, two kinds of storage, supplied from outside.</p>
+            <p><a class="cam-elsewhere" data-go href="#view=workspace&world=birthday&cap=storage&depth=compare">See Storage in all three worlds</a></p>
             ${renderListing(['camera-provide'], { lines: [244, 246], open: true })}
           </div>
         </div>
@@ -230,7 +234,8 @@ const cameraEvidence = () => `
             <li>Add a cabin kind to <code>BoothInput</code> and a matching branch in <code>captureInputLayer</code>.</li>
             <li>Write the driver and shutter protocol so <code>framePng</code> can return the original PNG data.</li>
             <li>Recover after a disconnect. Report disconnects, timeouts and busy hardware as <code>CameraUnavailable</code>.</li>
-            <li>Make line 239 record the new source, and test the actual cabin at the venue.</li>
+            <li>Let the command choose it: a new argument and a new case on lines 227–228, and the new kind in <code>CapturedSourceKind</code>, so line 239 may record it.</li>
+            <li>Test the actual cabin at the venue.</li>
           </ol>
           ${renderListing(['camera-contract'], { lines: [100, 113], open: true })}
         </div>
@@ -272,7 +277,7 @@ function cameraBuild(container) {
         <div data-camera-consequence></div>
       </div>
       <div class="cam-record">
-        <p class="lab-lesson">The shutter asks for a picture. Someone else supplies the camera.</p>
+        <p class="lab-lesson">The two lines ask for a picture and name no camera. Effect is the socket. The same command picks a camera and plugs it in.</p>
         <p class="cam-honest">This is a drawing of the source. It doesn’t run the shutter code or ask for a camera.</p>
       </div>
     </section>
@@ -342,7 +347,7 @@ export function renderCameraSwap(container, state, callbacks) {
   outputTrack.innerHTML = `<div class="cam-output ${absent ? 'is-empty' : ''}">${cameraPrint(id, failed)}<span>${absent ? 'No result' : failed ? 'Picture refused' : 'Draft picture'}</span></div>`;
   cameraMotion(container, previous, outputTrack.firstElementChild, initial);
   container.querySelector('[data-camera-consequence]').innerHTML = `
-    <h2>${absent ? 'Nobody has built the plug.' : failed ? 'Different cameras fail the same way.' : 'Another camera, the same shutter.'}</h2>
+    <h2>${absent ? 'Nobody has built the plug.' : failed ? 'Different cameras fail the same way.' : id === 'replay' ? 'A garden film answers the shutter.' : 'Another camera, the same shutter.'}</h2>
     ${failed ? `<p class="cam-error"><q>${choice.error}</q></p>
     <p class="cam-error-path"><code>CameraUnavailable</code><span aria-hidden="true">→</span><span class="cam-live"> then </span><code>FailedCaptureDraft</code></p>` : ''}
     ${choice.checks.map(check => `<p>${check}</p>`).join('')}

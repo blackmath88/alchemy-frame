@@ -12,10 +12,6 @@ const fail = (at, why) => { throw Error(`experiments ${at}: ${why}`) }
 const owner = file => file === 'catalog.sqlite' ? 'catalog' : file.startsWith('ipp-spool') ? 'virtual-ipp' : 'workspace'
 
 function facts(recorded, path) {
-  if (path === 'capacity.five.again') {
-    const { five } = recorded.capacity
-    return { ...five, plan: five.again.plan, operations: five.again.operations, files: { written: [], rewritten: [], removed: [], untouched: [...five.files.written, ...five.files.rewritten, ...five.files.untouched], originalsUntouched: five.photosKept } }
-  }
   if (path === 'printing.used') {
     const { declared, used, retired } = recorded.printing
     // The recorder counted the submitted document; its name appears in the later retirement snapshot.
@@ -78,6 +74,7 @@ export function loadExperiments({ study = resolve(HERE, '..'), excerpts, compani
   const quoted = (id, at) => { if (id && !engine.excerpts[id]) fail(at, 'unknown engine excerpt ' + id) }
   const experiments = text.experiments.map(value => {
     known(value.declaration, value.id)
+    value.steps.forEach(item => known(item.also, value.id + '.' + item.id))
     const steps = value.steps.map(item => {
       known(item.excerpt, value.id + '.' + item.id)
       if (item.replayTo && !value.steps.some(candidate => candidate.id === item.replayTo)) fail(item.id, 'unknown replay target')
@@ -104,12 +101,16 @@ export function loadExperiments({ study = resolve(HERE, '..'), excerpts, compani
   const [before, declared, used] = by('printing')
   claim(before.resources.length === 2 && declared.counts.create === 1 && declared.jobs.jobsAfter === 0 && declared.jobs.documentsAfter === 0
     && used.jobs.jobsAfter === 1 && used.jobs.documentsAfter === 1 && used.jobs.completion === 'completed' && used.jobs.physicalPrint === false, 'one new resource, no job until one is sent')
-  const again = by('same')[1]
-  claim(again.filesChanged === 0 && again.counts.noop === 2 && recorded.capacity.five.again.operations.length === 0 && recorded.capacity.five.again.touchedFiles === false, 'asking again does nothing')
+  const [, again, damaged, lost] = by('same')
+  claim(again.filesChanged === 0 && again.counts.noop === 3 && recorded.capacity.five.again.operations.length === 0 && recorded.capacity.five.again.touchedFiles === false, 'asking again does nothing')
+  claim(damaged.filesChanged === 1 && damaged.resources[0].rewritten[0] === 'profile.json' && damaged.resources[1].untouched.length === 1, 'the damaged settings are repaired')
+  claim(lost.counts.noop === 3 && lost.filesChanged === 0 && lost.resources[2].untouched.length === 0, 'the deleted print queue goes unnoticed')
+  const provider = readFileSync(join(companion, 'workspace.mjs'), 'utf8')
+  for (const { type } of Object.values(text.words.resources)) if (!provider.includes(`Resource('${type}')`)) fail(type, 'is not a resource of this stack')
   const removed = by('retire')[1]
   claim(removed.counts.delete === 3 && removed.filesChanged === 1 && recorded.printing.retired.files.untouched.some(f => f.endsWith('ipp-job-1.png')), 'three resources removed, one file deleted, the document kept')
   const [twelve, cabin, lab] = by('missing')
   claim(twelve.registered.stationCount === 5 && cabin.filesChanged === 0 && !('camera' in cabin.registered) && lab.registered.printCapability === 'retail-lab' && !lab.resources.some(r => r.id === 'virtual-ipp'), 'the three unmet requests')
   claim(recorded.stable.five.plan.workspace === 'update' && recorded.stable.five.plan.catalog === 'noop', 'one hint leaves the catalogue alone')
-  return { ...text, experiments, engine, recorder: recorded.recorder, recordingDigest: sha(JSON.stringify(recorded)), pins: { alchemy: recorded.pins.alchemy, effect: recorded.pins.effect }, limits: recorded.limits, stable: { plan: recorded.stable.five.plan, replaced: recorded.stable.replaced, with: recorded.stable.with } }
+  return { ...text, experiments, engine, recorder: recorded.recorder, recordingDigest: sha(readFileSync(join(study, 'experiments/recorded.json'))), pins: { alchemy: recorded.pins.alchemy, effect: recorded.pins.effect }, limits: recorded.limits, stable: { plan: recorded.stable.five.plan, replaced: recorded.stable.replaced, with: recorded.stable.with } }
 }

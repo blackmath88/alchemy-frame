@@ -37,7 +37,7 @@
           "line": 144
         },
         "festival": {
-          "text": "Yes (artist booth)",
+          "text": "Yes, in the rehearsal",
           "excerpt": "mod-foldkit-rule",
           "line": 277
         },
@@ -63,9 +63,9 @@
           "line": 222
         },
         "festival": {
-          "text": "Browser only",
-          "excerpt": "mod-browser-role",
-          "line": 4
+          "text": "In connected mode",
+          "excerpt": "mod-native-catalog",
+          "line": 213
         },
         "enterprise": {
           "text": "Browser only",

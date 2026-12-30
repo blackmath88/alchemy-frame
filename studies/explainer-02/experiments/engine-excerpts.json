@@ -2,19 +2,34 @@
   "package": "alchemy",
   "version": "2.0.0-beta.87",
   "excerpts": {
-    "engine-assume": {
+    "engine-unknown": {
       "path": "src/Plan.ts",
       "lines": [
-        941,
-        949
+        929,
+        939
       ],
       "highlight": [
-        946,
-        947
+        938,
+        939
       ],
-      "sha256": "8ba9acc7861c9a12af79a3f20e783006108f0ad6e4622eaccc8d8a31d471ebe6",
-      "caption": "Alchemy: with no hint from the provider, everything that depends on a changing resource has to be looked at again.",
-      "text": "        if (diff == null) {\n          if (\n            havePropsChanged(oldProps, props) ||\n            (!blind && haveBindingsChanged(oldBindings, newBindings))\n          ) {\n            // the props have changed but the provider did not provide any hints as to what is stable\n            // so we must assume everything has changed\n            return surviving;\n          }"
+      "sha256": "07f9e4bddd9fe6be16685cdd668234fc025738a0a86fda81d5bd6c8984b24439",
+      "caption": "Alchemy: when the provider names nothing that stays the same, everything about the resource counts as changed.",
+      "text": "        const surviving: Exposure =\n          stables.length > 0\n            ? {\n                value: new Output.ResourceExpr(\n                  resourceExpr.src,\n                  Object.fromEntries(stables.map((stable) => [stable, oldState.attr?.[stable]])),\n                ),\n                extent: `stables:${[...stables].sort().join(\",\")}`,\n              }\n            : // if there are no stable properties, treat every property as changed\n              nothing;"
+    },
+    "engine-default": {
+      "path": "src/Plan.ts",
+      "lines": [
+        1989,
+        1995
+      ],
+      "highlight": [
+        1990,
+        1993,
+        1995
+      ],
+      "sha256": "6f06a93ced4f122cc8211223f274c55188e5217560bc131e114148ea99ba4081",
+      "caption": "Alchemy: without an answer from the provider it compares the properties itself, and an unknown value counts as a change.",
+      "text": "              (diff) =>\n                diff ??\n                ({\n                  action:\n                    havePropsChanged(oldProps, news) ||\n                    bindingDiffs.some((b) => b.action !== \"noop\")\n                      ? \"update\""
     },
     "engine-stables": {
       "path": "src/Diff.ts",

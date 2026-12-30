@@ -12,7 +12,7 @@ const browser = await playwright[engine].launch(engine === 'chromium' ? {
 const base = new URL('../dist/index.html', import.meta.url).href;
 const routes = {
   capacity: ['one', 'five', 'back'], printing: ['before', 'declared', 'used'],
-  same: ['applied', 'again'], retire: ['running', 'removed'], missing: ['twelve', 'cabin', 'lab'],
+  same: ['applied', 'again', 'damaged', 'lost'], retire: ['running', 'removed'], missing: ['twelve', 'cabin', 'lab'],
 };
 const route = (experiment, step, suffix = '') => base + `#view=lab&change=${experiment}&step=${step}` + suffix;
 const outside = [], errors = [];
@@ -54,7 +54,7 @@ try {
     assert.equal(five.resources.length, 2);
     assert.doesNotMatch(await page.locator('.lab-plan').innerText(), /Create/);
     assert.match(await page.locator('.lab-plan').innerText(), /2 Update[\s\S]*1 file changed/);
-    assert.match(await page.locator('[data-slot=catalog] .lab-fate').innerText(), /planned: update[\s\S]*catalog\.sqlite identical/);
+    assert.match(await page.locator('[data-slot=catalog] .lab-fate').innerText(), /planned: update[\s\S]*catalog\.sqlite unchanged/);
     assert.match(await page.locator('.lab-files').textContent(), /Rewritten: profile\.json[\s\S]*Identical: catalog\.sqlite/);
     assert.match(await page.locator('.lab-value').innerText(), /1 →\s*5/);
     assert.match(await page.locator('.lab-source .src:visible').innerText(), /stationCount: config\.stationCount/);
@@ -88,8 +88,13 @@ try {
     assert.match(await page.locator('.lab-plan').innerText(), /No plan ran/);
     await go(page, 'same', 'applied');
     await control.click();
-    assert.match(await page.locator('.lab-plan').innerText(), /2 No change/);
+    assert.match(await page.locator('.lab-plan').innerText(), /3 No change/);
     assert.match(await page.locator('.lab-plan').innerText(), /0 files changed/);
+    await control.click();
+    assert.match(await page.locator('.lab-stage').innerText(), /profile\.json rewritten/);
+    await control.click();
+    assert.match(await page.locator('[data-slot=virtual-ipp] .lab-fate').innerText(), /no change[\s\S]*folder missing/);
+    assert.match(await page.locator('.lab-result h2').innerText(), /did not notice/);
     await go(page, 'retire', 'running');
     await control.click();
     assert.equal((await stageInfo(page)).resources.length, 0);
@@ -112,7 +117,7 @@ try {
     await roles.click();
     assert.equal(await page.locator('.lab-role').count(), 7);
     const proof = q => page.locator('.lab-role').filter({ hasText: q });
-    assert.match(await proof('Who refuses a station?').innerText(), /return json.*403/);
+    assert.match(await proof('Who refuses a station?').innerText(), /config\.stationCount/);
     assert.match(await proof('Who writes the change?').innerText(), /writeFileSync/);
     const writer = proof('Who writes the change?').locator('.fold-btn');
     await writer.click();

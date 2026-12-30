@@ -188,7 +188,7 @@ function phoneEdgeGeometry(edge, boxes) {
     const x1 = Math.round(a.fig.cx);
     const y1 = a.fig.bottom + pad;
     const x2 = Math.round(Math.min(b.copy.right - 8, b.copy.left + 64));
-    const y2 = Math.max(b.fig.bottom, b.copy.bottom) + pad;
+    const y2 = b.copy.bottom + pad;
     const gy = Math.max(y1, y2) + 12;
     return {
       pts: [[x1, y1], [x1, gy], [x2, gy], [x2, y2]],
@@ -201,7 +201,7 @@ function phoneEdgeGeometry(edge, boxes) {
   // Processing -> Moderation: meet Processing visible text top and Moderation figure top
   if (key === 'processing-moderation') {
     const x1 = Math.round(Math.min(a.copy.right - 8, a.copy.left + 64));
-    const y1 = Math.min(a.fig.top, a.copy.top) - pad;
+    const y1 = a.copy.top - pad;
     const x2 = Math.round(b.fig.cx);
     const y2 = b.fig.top - pad;
     const gy = Math.min(y1, y2) - 12;
@@ -228,7 +228,7 @@ function phoneEdgeGeometry(edge, boxes) {
 
   // Clean L-bend through Row 3–4 gap: Coordination text bottom -> Printing figure top
   if (key === 'coordination-printing') {
-    const y1 = Math.max(a.fig.bottom, a.copy.bottom) + pad;
+    const y1 = a.copy.bottom + pad;
     const y2 = b.fig.top - pad;
     const gy = Math.round((y1 + y2) / 2) + 3;
     const x1 = Math.round(Math.min(a.copy.right - 6, a.copy.left + 68));
@@ -548,7 +548,7 @@ export function renderMap(container, state, options, callbacks) {
         </div>
         <div class="map-res-deps-wrap">
           <svg class="map-res-deps" aria-hidden="true"></svg>
-          <span class="map-resources-dep">Catalogue and Print spool depend on Workspace.</span>
+          <span class="map-resources-dep">Catalogue and Print queue live in the workspace folder.</span>
         </div>
       </div>
       <div class="map-resource-notes">

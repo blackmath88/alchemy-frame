@@ -178,7 +178,7 @@
     },
     "behaviour": {
       "birthday": {
-        "say": "With the webcam on, the app reads the live frame. Without one, it stops with an error.",
+        "say": "With the webcam off, the app uses the replay. If a webcam is on but delivers no frame, the capture fails.",
         "code": {
           "excerpt": "camera-adapter",
           "lines": [

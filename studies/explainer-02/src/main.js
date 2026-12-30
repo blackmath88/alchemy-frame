@@ -10,6 +10,7 @@ import {
   WORLD_META,
   escapeHtml,
   getCapability,
+  getLens,
 } from './content.js';
 import { STORY_SCENES } from './story.js';
 import { svgDefsMarkup, worldSceneSvg } from './illustrations.js';
@@ -55,7 +56,7 @@ export function boot() {
   const backToEntranceBtn = document.getElementById('back-to-entrance');
   const dialogEl = document.getElementById('app-dialog');
 
-  let mapSelectionRevealed = initial.story !== null || initial.cap !== 'camera';
+  const isPicked = (state) => state.pick || state.story !== null;
   let lastAppsMapMode = initial.map === 'full' ? 'full' : 'focused';
   let lastStoryId = initial.story;
   let pendingFocus = null;
@@ -78,24 +79,17 @@ export function boot() {
       mapHostEl,
       state,
       {
-        revealDirect: mapSelectionRevealed,
+        revealDirect: isPicked(state),
         savedSummary: appController.getAlbumSummary(state.world),
       },
       {
         onToggleMapMode() {
           pendingFocus = { selector: '[data-action="toggle-map-mode"]' };
           const next = state.map === 'full' ? 'focused' : 'full';
-          if (next === 'focused') mapSelectionRevealed = false;
-          store.setState({ map: next });
+          store.setState(next === 'focused' ? { map: next, pick: false, story: null } : { map: next });
         },
         onReturnToRest() {
-          if (!mapSelectionRevealed && state.map === 'focused') return;
-          mapSelectionRevealed = false;
-          if (state.map !== 'focused') {
-            store.setState({ map: 'focused' });
-          } else {
-            renderCurrentMap(store.getState());
-          }
+          store.setState({ map: 'focused', pick: false, story: null });
         },
         onSetMapView(view) {
           pendingFocus = { selector: `[data-map-view="${view}"]` };
@@ -106,25 +100,9 @@ export function boot() {
           }
         },
         onSelectCap(capId, opts = {}) {
-          const wasRevealed = mapSelectionRevealed;
-          if (opts.toggleRest && wasRevealed && state.cap === capId && state.map === 'focused' && state.story === null) {
-            mapSelectionRevealed = false;
-            if (opts.focusMapNode) {
-              pendingFocus = { selector: `.map-node[data-cap="${capId}"]` };
-            }
-            renderCurrentMap(store.getState());
-            applyPendingFocus();
-            return;
-          }
-          mapSelectionRevealed = true;
-          if (opts.focusMapNode) {
-            pendingFocus = { selector: `.map-node[data-cap="${capId}"]` };
-          }
-          if (state.cap === capId && state.story === null && !wasRevealed) {
-            render(store.getState());
-          } else {
-            store.setState({ cap: capId, story: null, section: null });
-          }
+          if (opts.focusMapNode) pendingFocus = { selector: `.map-node[data-cap="${capId}"]` };
+          const again = opts.toggleRest && isPicked(state) && state.cap === capId && state.map === 'focused' && state.story === null;
+          store.setState({ cap: capId, story: null, section: null, pick: !again });
         },
       }
     );
@@ -139,7 +117,6 @@ export function boot() {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.story);
         const step = STORY_SCENES[idx];
-        mapSelectionRevealed = true;
         lastStoryId = idx;
         pendingFocus = { selector: `#story-nav [data-story="${idx}"]` };
         store.setState({
@@ -160,9 +137,8 @@ export function boot() {
     partNavEl.querySelectorAll('.rail-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const capId = btn.dataset.cap;
-        mapSelectionRevealed = true;
         pendingFocus = { selector: `#part-nav [data-cap="${capId}"]` };
-        store.setState({ view: 'workspace', cap: capId, story: null, section: null });
+        store.setState({ view: 'workspace', cap: capId, story: null, section: null, pick: true });
       });
     });
   }
@@ -189,8 +165,10 @@ export function boot() {
 
   function applyPendingFocus() {
     if (!pendingFocus) return;
-    const target = document.querySelector(pendingFocus.selector);
+    let target = document.querySelector(pendingFocus.selector);
     pendingFocus = null;
+    // A list may be folded behind the phone menu. Then the headline takes the focus.
+    if (target && !target.checkVisibility()) target = ['#story-title', '#compare-title', '#lab-title', '#camera-title'].map((id) => document.querySelector(id)).find((el) => el?.checkVisibility());
     if (target && typeof target.focus === 'function') {
       target.focus({ preventScroll: true });
       const reveal = () => {
@@ -213,7 +191,7 @@ export function boot() {
     labHost.hidden = !isLab;
     cameraEl.hidden = !isCamera;
     if (!isLab) labController.hide();
-    if (!isTry) labRailToggle.setAttribute('aria-expanded', 'false');
+    labRailToggle.setAttribute('aria-expanded', 'false');
     for (const [entry, current] of [[labEntry, isLab], [cameraEntry, isCamera]]) {
       if (current) entry.setAttribute('aria-current', 'page');
       else entry.removeAttribute('aria-current');
@@ -248,9 +226,8 @@ export function boot() {
     if (isEntrance) {
       renderEntrance(entranceEl, {
         onEnterWorld(worldId) {
-          mapSelectionRevealed = false;
           pendingFocus = { selector: `#worlds-nav [data-world="${worldId}"]` };
-          store.setState({ view: 'workspace', world: worldId, cap: 'camera', depth: 'app', story: null });
+          store.setState({ view: 'workspace', world: worldId, cap: 'camera', depth: 'app', story: null, pick: false });
         },
       });
       applyPendingFocus();
@@ -274,7 +251,7 @@ export function boot() {
     storyTitleEl.textContent = activeStep
       ? activeStep.title
       : `${cap.name} · ${WORLD_META[state.world].name}`;
-    storyLeadEl.textContent = activeStep ? '' : cap.question;
+    storyLeadEl.innerHTML = activeStep ? '' : `${escapeHtml(cap.question)} <strong>${escapeHtml(getLens(state.cap).overview.answer)}</strong>`;
 
     if (storySceneHostEl) {
       if (activeStep) {
@@ -305,7 +282,6 @@ export function boot() {
           </div>
         `;
         storySceneHostEl.querySelector('[data-action="resume-story"]')?.addEventListener('click', () => {
-          mapSelectionRevealed = true;
           pendingFocus = { selector: `#story-nav [data-story="${resumeStep.id}"]` };
           store.setState({
             view: 'workspace',
@@ -409,7 +385,6 @@ export function boot() {
   prevBtn.addEventListener('click', () => {
     const idx = Number(prevBtn.dataset.targetStory || 0);
     const step = STORY_SCENES[idx];
-    mapSelectionRevealed = true;
     lastStoryId = idx;
     pendingFocus = { selector: '#story-prev' };
     store.setState({ story: idx, world: step.world, cap: step.cap, depth: 'app' });
@@ -418,7 +393,6 @@ export function boot() {
   nextBtn.addEventListener('click', () => {
     const idx = Number(nextBtn.dataset.targetStory || 0);
     const step = STORY_SCENES[idx];
-    mapSelectionRevealed = true;
     lastStoryId = idx;
     pendingFocus = { selector: '#story-next' };
     store.setState({ story: idx, world: step.world, cap: step.cap, depth: 'app' });
@@ -444,7 +418,6 @@ export function boot() {
     else if (target.depth === 'compare') pendingFocus = { selector: '#compare-title' };
     else if (target.view === 'camera') pendingFocus = { selector: '#camera-title' };
     else if (target.story !== null) {
-      mapSelectionRevealed = true;
       lastStoryId = target.story;
       pendingFocus = { selector: '#story-title' };
     }
@@ -460,6 +433,7 @@ export function boot() {
       pendingFocus = { selector: '.entrance-world' };
     } else if (restored.view === 'lab') {
       if (current.view !== 'lab') pendingFocus = { selector: '#lab-title' };
+      else if (document.activeElement?.matches('.lab-choice')) pendingFocus = { selector: `.lab-choice[data-lab-next="${restored.step}"]` };
     } else if (restored.view === 'camera') {
       pendingFocus = { selector: current.view === 'camera' && current.input === restored.input && document.activeElement?.matches('.cam-outcome-btn')
         ? '.cam-outcome-btn'
@@ -492,9 +466,6 @@ export function boot() {
 
   window.addEventListener('hashchange', () => {
     const restored = parseStateFromLocation(window.location);
-    if (restored.cap !== 'camera' || restored.story !== null) {
-      mapSelectionRevealed = true;
-    }
     store.setState(restored, { silentUrl: true });
   });
 

@@ -1,4 +1,5 @@
 import { lab } from '../content.generated.js';
+import { STORY_SCENES } from './story.js';
 
 export const WORLDS = ['birthday', 'festival', 'enterprise'];
 
@@ -31,6 +32,7 @@ export const DEFAULT_STATE = {
   cap: 'camera',
   depth: 'app',
   map: 'focused',
+  pick: false,
   story: null,
   section: null,
   pair: null,
@@ -94,10 +96,14 @@ export function parseStateFromLocation(loc = window.location) {
   const input = valid(CAMERA_INPUTS, params.get('input'), DEFAULT_STATE.input);
   const outcome = input === 'cabin' ? 'ok' : valid(CAMERA_OUTCOMES, params.get('outcome'), DEFAULT_STATE.outcome);
 
+  const capAsked = valid(CAPABILITIES, params.get('cap'), DEFAULT_STATE.cap) !== DEFAULT_STATE.cap;
   return {
     view,
-    world: valid(WORLDS, params.get('world'), DEFAULT_STATE.world),
-    cap: valid(CAPABILITIES, params.get('cap'), DEFAULT_STATE.cap),
+    // Is a part selected, or is the map at rest? Naming a part in the address selects it.
+    pick: params.has('pick') ? params.get('pick') === '1' : capAsked,
+    // A scene belongs to one world and one part, whatever else the address says.
+    world: story !== null ? STORY_SCENES[story].world : valid(WORLDS, params.get('world'), DEFAULT_STATE.world),
+    cap: story !== null && !params.has('cap') ? STORY_SCENES[story].cap : valid(CAPABILITIES, params.get('cap'), DEFAULT_STATE.cap),
     depth: valid(DEPTHS, params.get('depth'), DEFAULT_STATE.depth),
     map: valid(['focused', 'full', 'resources'], params.get('map'), 'focused'),
     story,
@@ -139,6 +145,7 @@ export function serializeStateToHash(state) {
   params.set('depth', state.depth);
   if (state.map === 'full' || state.map === 'resources') params.set('map', state.map);
   if (state.story !== null) params.set('story', String(state.story));
+  else if (state.pick !== (state.cap !== DEFAULT_STATE.cap)) params.set('pick', state.pick ? '1' : '0');
   if (state.depth === 'compare') {
     if (state.section && state.section !== 'overview') params.set('section', state.section);
     if (state.pair) params.set('pair', state.pair);

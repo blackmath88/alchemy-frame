@@ -209,7 +209,7 @@
         ]
       },
       "festival": {
-        "say": "At five, A to E pass. Back at one, only A passes, and the test can still open all seven originals.",
+        "say": "With five, A to E pass. Closed down to one, only A passes, and the test can still open all five originals.",
         "code": {
           "excerpt": "coord-retain",
           "lines": [

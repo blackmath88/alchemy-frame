@@ -10,6 +10,7 @@
       "companion/alchemy-ops.mjs": "5a71abb5dc6122457f5735c4d3b9fd5d8dd905317d8188b79f49cb5eeb8c5725",
       "companion/native05.mjs": "002a51d6cd34f5932a827bf75776f78ad7e2803d5517a95d1e286305ad8e1b2a",
       "companion/handler.mjs": "fce3b5f68c5100ed4d98c3d2a9bb501d6649dec5b5f14d9e5f3f60415d799384",
+      "companion/server.mjs": "69dc4a6d8d0e1a31d1d08beadd00b2ea6ab116125bc99de32cd042d0cc0735c8",
       "companion/catalog.mjs": "4f45e99d2275cd5778037f8a22710c75ae3e7257d492a6a0a5dfadd0cf12c7c7",
       "companion/ipp.mjs": "ea9324744ccc6e83ec59754e839a7d612f541652d151a9340df63d441b968f10"
     }
@@ -330,6 +331,208 @@
       }
     }
   },
+  "again": {
+    "applied": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "create",
+        "catalog": "create",
+        "virtual-ipp": "create"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [
+          ".owner",
+          "catalog.sqlite",
+          "ipp-spool-<instance>/ipp-binding.json",
+          "profile.json"
+        ],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop",
+          "virtual-ipp": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "repeated": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "noop",
+        "catalog": "noop",
+        "virtual-ipp": "noop"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite",
+          "ipp-spool-<instance>/ipp-binding.json",
+          "profile.json"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop",
+          "virtual-ipp": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "damaged": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "update",
+        "catalog": "update",
+        "virtual-ipp": "update"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [
+          "profile.json"
+        ],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite",
+          "ipp-spool-<instance>/ipp-binding.json"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [
+        "register"
+      ],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop",
+          "virtual-ipp": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    },
+    "lost": {
+      "asked": {
+        "profile": "birthday",
+        "stationCount": 1,
+        "printCapability": "virtual-ipp"
+      },
+      "registered": {
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "qrClaim": true,
+        "stationCount": 1,
+        "storageBackend": "local-filesystem"
+      },
+      "plan": {
+        "workspace": "noop",
+        "catalog": "noop",
+        "virtual-ipp": "noop"
+      },
+      "planTouchedFiles": false,
+      "files": {
+        "written": [],
+        "rewritten": [],
+        "removed": [],
+        "untouched": [
+          ".owner",
+          "catalog.sqlite",
+          "profile.json"
+        ],
+        "originalsUntouched": 0
+      },
+      "operations": [],
+      "outputs": {
+        "directory": "event",
+        "profile": "birthday",
+        "printCapability": "virtual-ipp",
+        "spool": "event/ipp-spool-<instance>",
+        "ippSpool": "event/ipp-spool-<instance>"
+      },
+      "again": {
+        "plan": {
+          "workspace": "noop",
+          "catalog": "noop",
+          "virtual-ipp": "noop"
+        },
+        "operations": [],
+        "touchedFiles": false
+      }
+    }
+  },
   "missing": {
     "twelve": {
       "asked": {
@@ -526,6 +729,7 @@
     "One Mac, one temporary folder, requests one after the other. Nothing here measures speed or load.",
     "Stations A to E are synthetic identities. No physical booth took part.",
     "The spool completed a synthetic document. No paper was printed.",
+    "Only the installation folder is watched. Alchemy keeps its own records in a separate folder, and they change too.",
     "The stable run uses a temporary copy of the provider with one changed line. The repository does not contain that change."
   ]
 }

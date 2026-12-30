@@ -68,6 +68,20 @@ if (axe) for (const width of [1440, 390]) {
   // A resource leads to its experiment, and the map keeps world and part when the question changes.
   await go(page, w('enterprise', 'pickup', '&map=resources')); await page.reload()
   if (!/world=enterprise&cap=pickup.*map=resources/.test(page.url())) problems.push('resource view does not survive a reload')
+  // Selecting a part is part of the address: reload keeps it, Back returns to the map at rest.
+  const picked = () => page.$$eval('.map-node.is-selected', nodes => nodes.map(node => node.dataset.cap).join())
+  await go(page, w('festival', 'camera')); if (await picked()) problems.push('map at rest shows a selection')
+  await page.locator('.map-node[data-cap=camera]').click(); await page.reload(); if (await picked() !== 'camera') problems.push('reload loses the selected part')
+  await page.locator('.map-node[data-cap=storage]').click(); await page.waitForTimeout(60); await page.goBack(); await page.waitForTimeout(60); if (await picked() !== 'camera') problems.push('Back does not restore the earlier selection')
+  await page.goBack(); await page.waitForTimeout(60); if (await picked()) problems.push('Back does not return to the map at rest')
   await page.context().close() }
+// On a phone the first action of every scene and experiment is on the first screen.
+{ const page = await open(390, 844)
+  for (const [hash, control] of [...[0, 1, 2, 3, 4].map(i => [w('festival', 'camera', '&story=' + i), '[data-story=step]']), ['#view=lab&change=capacity&step=one', '.lab-action'], ['#view=camera&input=replay', '.cam-source-btn']]) {
+    await go(page, hash); await page.evaluate(() => scrollTo(0, 0))
+    const box = await page.locator(control).first().boundingBox(); if (!box || box.y + box.height > 844) problems.push(`phone ${hash} first action ends at ${Math.round(box?.y + box?.height)}`) }
+  await page.locator('#lab-rail-toggle').click(); if (await page.locator('#story-nav').isHidden()) problems.push('phone menu does not open')
+  await page.locator('#part-nav [data-cap=pickup]').click(); await page.waitForTimeout(80); if (!/cap=pickup/.test(page.url())) problems.push('phone menu does not lead to a part')
+  if (await page.locator('#story-nav').isVisible()) problems.push('phone menu stays open'); await page.context().close() }
 console.log(name, count, problems.length ? 'PROBLEMS\n' + [...new Set(problems)].join('\n') : 'all good')
 await browser.close(); process.exit(problems.length ? 1 : 0)

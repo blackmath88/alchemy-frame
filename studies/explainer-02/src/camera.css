@@ -179,3 +179,5 @@
   .cam-output { margin-top: 9px; }
   .cam-print { max-width: 47px; }
 }
+
+.cam-elsewhere { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue-deep); font-weight: 580; }
