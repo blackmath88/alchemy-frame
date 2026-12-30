@@ -1,5 +1,87 @@
 {
   "headline": "The local test let one station in, then five, then one. Going to five updated two resources and created none.",
+  "overview": {
+    "answer": "One number changes. The saved originals stay.",
+    "rows": [
+      {
+        "label": "Stations let in",
+        "birthday": {
+          "text": "1 → 5 → 1",
+          "excerpt": "coord-five",
+          "line": 456
+        },
+        "festival": {
+          "text": "5 → 1",
+          "excerpt": "pickup-festival-close",
+          "line": 369
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      },
+      {
+        "label": "New resources for more booths",
+        "birthday": {
+          "text": "None",
+          "excerpt": "coord-five",
+          "line": 460
+        },
+        "festival": {
+          "text": "Opened with five",
+          "excerpt": "pickup-festival-close",
+          "line": 369
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      },
+      {
+        "label": "Saved originals kept",
+        "same": {
+          "text": "All retained",
+          "excerpt": "coord-retain",
+          "line": 94
+        }
+      },
+      {
+        "label": "Workspace folder",
+        "same": {
+          "text": "One local folder",
+          "excerpt": "coord-count",
+          "line": 203
+        }
+      },
+      {
+        "label": "Regional site rollout",
+        "birthday": {
+          "text": "Not needed",
+          "excerpt": "coord-stations",
+          "line": 75
+        },
+        "festival": {
+          "text": "Not needed",
+          "excerpt": "coord-stations",
+          "line": 75
+        },
+        "enterprise": {
+          "text": "Nobody wrote it",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Birthday and Festival use the same setup code, one local folder and one catalogue. Fewer stations never removed a saved original.",
+    "changed": "The one-to-five test kept the birthday settings and changed only the number. The festival test opened with five and closed to one. Nobody has tried station limits for a campaign."
+  },
   "shared": [
     {
       "label": "Set the station limit to one, five, then one",

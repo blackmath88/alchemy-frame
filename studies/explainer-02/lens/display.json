@@ -1,5 +1,40 @@
 {
   "headline": "The festival stage shows approved originals. The campaign overview shows totals and redraws an example.",
+  "overview": {
+    "answer": "Approved originals on Birthday and Festival; totals and drawings on Enterprise.",
+    "rows": [
+      {
+        "label": "What is shown",
+        "birthday": { "text": "Approved originals", "excerpt": "display-birthday", "line": 164 },
+        "festival": { "text": "Approved originals", "excerpt": "display-stage", "line": 117 },
+        "enterprise": { "text": "Totals + illustration", "excerpt": "display-count-ui", "line": 132 }
+      },
+      {
+        "label": "Reads original files",
+        "birthday": { "text": "Yes", "excerpt": "display-birthday", "line": 164 },
+        "festival": { "text": "Yes", "excerpt": "display-stage", "line": 117 },
+        "enterprise": { "text": "No", "excerpt": "display-count-read", "line": 9 }
+      },
+      {
+        "label": "Pickup ticket shown",
+        "same": { "text": "Never", "excerpt": "display-stage-filter", "line": 697 }
+      },
+      {
+        "label": "Withdrawing approval",
+        "birthday": { "text": "Drops from wall", "excerpt": "display-feed", "line": 242 },
+        "festival": { "text": "Drops from stage", "excerpt": "display-stage", "line": 117 },
+        "enterprise": { "text": "Updates total", "excerpt": "display-count-write", "line": 51 }
+      },
+      {
+        "label": "Venue screen hardware",
+        "same": { "text": "Not provided", "empty": true, "excerpt": "display-stage", "line": 113 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "None of the three displays exposes pickup tickets, and none provisions physical venue screen hardware.",
+    "changed": "Birthday and Festival show approved original photos, whereas Enterprise reads count rows and draws a synthetic illustration."
+  },
   "shared": [
     {
       "label": "Festival: filter the album, then show the approved photos",

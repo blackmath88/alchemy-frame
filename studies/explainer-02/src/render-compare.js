@@ -11,12 +11,30 @@ import {
 } from './content.js';
 import { renderExcerpt, renderListing, sourceLink } from './render-code.js';
 
-const ROWS = [
-  { key: 'requirement', question: 'What does the app ask for?', term: 'Requirement' },
-  { key: 'binding', question: 'What supplies it?', term: 'Binding · Effect' },
-  { key: 'resource', question: 'What must exist first?', term: 'Resource · Alchemy' },
-  { key: 'behaviour', question: 'What happens then?', term: 'Behaviour' },
-  { key: 'proof', question: 'How do we know?', term: 'Proof' },
+const ROWS = {
+  requirement: { key: 'requirement', question: 'What does the app ask for?', term: 'Requirement' },
+  binding: { key: 'binding', question: 'What supplies it?', term: 'Binding · Effect' },
+  resource: { key: 'resource', question: 'What must exist first?', term: 'Resource · Alchemy' },
+  behaviour: { key: 'behaviour', question: 'What happens then?', term: 'Behaviour' },
+  proof: { key: 'proof', question: 'How do we know?', term: 'Proof' },
+};
+
+export const COMPARE_DEPTH_BAR = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'app', label: 'The app’s code' },
+  { id: 'effect', label: 'What gets swapped (Effect)' },
+  { id: 'alchemy', label: 'What must exist (Alchemy)' },
+  { id: 'tested', label: 'What was tested' },
+  { id: 'worth', label: 'Is it worth it?' },
+];
+
+const VERDICT = [
+  ['same', 'What stayed the same'],
+  ['changed', 'What changed'],
+  ['easier', 'What got easier'],
+  ['moved', 'Where the work moved'],
+  ['remains', 'What remains hard'],
+  ['simpler', 'When something simpler is enough'],
 ];
 
 const presenceOf = (world) => PRESENCE_META[world.presence];
@@ -41,7 +59,6 @@ function moreAbout(text, ids, label = 'Detail and source') {
 
 const quoted = (cell) => JSON.stringify([cell.fragments ?? null, cell.code ?? null]);
 
-// A world that runs the same lines as an earlier column points there instead of printing them again.
 function sameCodeAs(cells, worldId) {
   const own = quoted(cells[worldId]);
   if (own === '[null,null]') return null;
@@ -83,7 +100,7 @@ function proofCell(proof) {
     <ul class="proof-links">${proof.links.map((link) => `<li>${sourceLink(link.path, null, null, link.label)}</li>`).join('')}</ul>`;
 }
 
-function renderRow(row, cap, lens, sharedIds, activeWorld) {
+function renderRow(row, cap, lens, sharedIds, activeWorld, pairWorlds) {
   const spec = lens?.rows[row.key];
   const head = `<header class="cmp-row-head"><h3>${row.question}</h3><small>${row.term}</small></header>`;
   if (spec?.same) {
@@ -95,7 +112,7 @@ function renderRow(row, cap, lens, sharedIds, activeWorld) {
           <p class="say">${escapeHtml(spec.same.say)}</p>
           ${spec.same.seeAbove ? `<p class="see-above">↑ ${escapeHtml(spec.same.seeAbove)}, shown above</p>` : ''}
           <details class="more"><summary>What each world adds</summary>
-            <div class="cmp-grid">${WORLDS.map((id) => `<div class="cmp-cell">${worldLabel(id)}<p>${escapeHtml(cap.worlds[id][row.key].text)}</p>${cap.worlds[id][row.key].excerpts.filter((ex) => !sharedIds.has(ex)).map(renderExcerpt).join('')}</div>`).join('')}</div>
+            <div class="cmp-grid">${WORLDS.map((id) => `<div class="cmp-cell${pairWorlds && !pairWorlds.includes(id) ? ' is-pair-hidden' : ''}" data-world="${id}">${worldLabel(id)}<p>${escapeHtml(cap.worlds[id][row.key].text)}</p>${cap.worlds[id][row.key].excerpts.filter((ex) => !sharedIds.has(ex)).map(renderExcerpt).join('')}</div>`).join('')}</div>
           </details>
         </div>
       </section>`;
@@ -108,9 +125,10 @@ function renderRow(row, cap, lens, sharedIds, activeWorld) {
         : spec
           ? lensCell(spec[id], world[row.key], sameCodeAs(spec, id))
           : plainCell(world[row.key], sharedIds, world.presence);
-    return `<div class="cmp-cell${id === activeWorld ? ' is-active' : ''}" data-world="${id}">${worldLabel(id)}${body}</div>`;
+    const hiddenByPair = pairWorlds && !pairWorlds.includes(id);
+    return `<div class="cmp-cell${id === activeWorld ? ' is-active' : ''}${hiddenByPair ? ' is-pair-hidden' : ''}" data-world="${id}">${worldLabel(id)}${body}</div>`;
   }).join('');
-  return `<section class="cmp-row" data-row="${row.key}">${head}<div class="cmp-grid">${cells}</div></section>`;
+  return `<section class="cmp-row" data-row="${row.key}">${head}<div class="cmp-grid${pairWorlds ? ' is-pair' : ''}">${cells}</div></section>`;
 }
 
 function renderShared(cap, lens) {
@@ -147,43 +165,188 @@ function groupByFile(ids) {
   return [...groups.values()];
 }
 
-const VERDICT = [
-  ['easier', 'What became easier'],
-  ['moved', 'Where the complexity moved'],
-  ['remains', 'What still needs work'],
-  ['simpler', 'When something simpler will do'],
-];
+function renderOverview(cap, lens, activeWorld) {
+  const overview = lens?.overview;
+  if (!overview) return '';
+  const colHeads = WORLDS.map((id) => `
+    <div class="ov-col-head${id === activeWorld ? ' is-active' : ''}" data-world="${id}">
+      <strong>${WORLD_META[id].name}</strong>
+    </div>`).join('');
 
-export function renderCompare(cap, activeWorld) {
+  const rowsHtml = overview.rows.map((row) => {
+    if (row.same) {
+      const emptyCls = row.same.empty ? ' is-empty' : '';
+      return `
+        <div class="ov-row is-same">
+          <div class="ov-label">${escapeHtml(row.label)}</div>
+          <div class="ov-same${emptyCls}">
+            <span class="ov-same-mark" aria-hidden="true">${row.same.empty ? '○' : '＝'}</span>
+            <span>${escapeHtml(row.same.text)}</span>
+          </div>
+        </div>`;
+    }
+    const cellsHtml = WORLDS.map((id) => {
+      const c = row[id];
+      const emptyCls = c.empty ? ' is-empty' : '';
+      return `
+        <div class="ov-cell${id === activeWorld ? ' is-active' : ''}${emptyCls}" data-world="${id}">
+          <span class="ov-cell-world">${WORLD_META[id].name}</span>
+          <span class="ov-cell-val">${escapeHtml(c.text)}</span>
+        </div>`;
+    }).join('');
+    return `
+      <div class="ov-row">
+        <div class="ov-label">${escapeHtml(row.label)}</div>
+        <div class="ov-cells">${cellsHtml}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <section class="cmp-overview" id="cmp-overview" aria-label="At-a-glance overview">
+      <div class="ov-head">
+        <div class="ov-head-spacer" aria-hidden="true"></div>
+        <div class="ov-col-heads">${colHeads}</div>
+      </div>
+      <div class="ov-rows">${rowsHtml}</div>
+    </section>`;
+}
+
+function renderDepthBar(activeSection) {
+  const current = activeSection || 'overview';
+  return `
+    <nav class="cmp-depth-bar" aria-label="Comparison depth">
+      ${COMPARE_DEPTH_BAR.map((item) => `
+        <button
+          type="button"
+          class="cmp-depth-btn${current === item.id ? ' is-active' : ''}"
+          data-action="compare-section"
+          data-section="${item.id}"
+          aria-pressed="${current === item.id ? 'true' : 'false'}"
+        >${escapeHtml(item.label)}</button>`).join('')}
+    </nav>`;
+}
+
+function renderPhoneBar(cap, activeWorld, pairWorlds) {
+  const pairActive = Boolean(pairWorlds);
+  const worldBtns = WORLDS.map((id) => {
+    const selected = pairActive ? pairWorlds.includes(id) : id === activeWorld;
+    return `
+      <button
+        type="button"
+        class="phone-world-btn${selected ? ' is-selected' : ''}"
+        data-action="phone-world"
+        data-world="${id}"
+        aria-pressed="${selected ? 'true' : 'false'}"
+      >${WORLD_META[id].name}</button>`;
+  }).join('');
+
+  return `
+    <div class="cmp-phone-bar" aria-label="Phone navigation and world filter">
+      <div class="cmp-phone-top">
+        <button type="button" class="back-btn phone-back-btn" data-action="close-compare">← System map</button>
+        <span class="phone-part-name">${escapeHtml(cap.name)}</span>
+        ${pairActive
+          ? `<button type="button" class="phone-all-btn is-active" data-action="phone-all-worlds">All 3</button>`
+          : `<span class="phone-mode-hint">All 3 worlds</span>`}
+      </div>
+      <div class="cmp-phone-worlds" role="group" aria-label="Compare worlds">
+        ${worldBtns}
+      </div>
+    </div>`;
+}
+
+function renderSection(id, title, subtitle, innerHtml, isOpen) {
+  return `
+    <details class="cmp-section" id="cmp-section-${id}" data-section="${id}"${isOpen ? ' open' : ''}>
+      <summary class="cmp-section-head">
+        <span class="cmp-section-title">${escapeHtml(title)}</span>
+        <span class="cmp-section-sub">${escapeHtml(subtitle)}</span>
+      </summary>
+      <div class="cmp-section-body">
+        ${innerHtml}
+      </div>
+    </details>`;
+}
+
+export function renderCompare(cap, activeWorld, options = {}) {
+  const { section = null, pair = null, isPhone = false } = options;
   const lens = getLens(cap.id);
   const sharedIds = new Set(cap.shared.excerpts);
+  const pairWorlds = pair ? pair.split('-') : null;
+
   const heads = WORLDS.map((id) => {
     const world = cap.worlds[id];
     const presence = presenceOf(world);
+    const hiddenByPair = pairWorlds && !pairWorlds.includes(id);
     return `
-      <div class="cmp-col${id === activeWorld ? ' is-active' : ''}" data-world="${id}">
+      <div class="cmp-col${id === activeWorld ? ' is-active' : ''}${hiddenByPair ? ' is-pair-hidden' : ''}" data-world="${id}">
         <strong>${WORLD_META[id].name}</strong>
         <span class="cmp-col-name">${escapeHtml(mapLabel(cap.id, id).name)}</span>
         <span class="presence ${presence.cls}">${presence.symbol} ${presence.label}</span>
       </div>`;
   }).join('');
+
   const boundary = lens?.boundary;
+  const verdictData = {
+    same: lens?.verdict?.same ?? cap.shared.why,
+    changed: lens?.verdict?.changed ?? lens?.headline ?? cap.claim,
+    easier: cap.verdict.easier,
+    moved: cap.verdict.moved,
+    remains: cap.verdict.remains,
+    simpler: cap.verdict.simpler,
+  };
+
+  const openFor = (id) => {
+    if (!isPhone) return true;
+    return section === id;
+  };
+
+  const appHtml = `
+    ${renderShared(cap, lens)}
+    ${renderRow(ROWS.requirement, cap, lens, sharedIds, activeWorld, pairWorlds)}
+  `;
+  const effectHtml = `
+    ${renderRow(ROWS.binding, cap, lens, sharedIds, activeWorld, pairWorlds)}
+    ${renderRow(ROWS.behaviour, cap, lens, sharedIds, activeWorld, pairWorlds)}
+  `;
+  const alchemyHtml = `
+    ${renderRow(ROWS.resource, cap, lens, sharedIds, activeWorld, pairWorlds)}
+  `;
+  const testedHtml = `
+    ${renderRow(ROWS.proof, cap, lens, sharedIds, activeWorld, pairWorlds)}
+    ${boundary ? `<aside class="boundary"><h3>${escapeHtml(boundary.title)}</h3><p>${escapeHtml(boundary.text)}</p>${boundary.code ? renderListing([boundary.code.excerpt], { lines: boundary.code.lines }) : ''}</aside>` : ''}
+  `;
+  const worthHtml = `
+    <section class="verdict" aria-label="Engineering verdict">
+      <dl>${VERDICT.map(([key, label]) => `<div><dt>${label}</dt><dd>${escapeHtml(verdictData[key])}</dd></div>`).join('')}</dl>
+    </section>
+  `;
+
+  const cameraSwapLink =
+    cap.id === 'camera'
+      ? `<a class="swap-camera-link" href="#view=camera&input=replay" data-action="open-camera-swap">Swap the camera →</a>`
+      : '';
+
   return `
-    <article class="compare" data-cap="${cap.id}">
+    <article class="compare${pairWorlds ? ' is-pair-mode' : ''}" data-cap="${cap.id}">
+      ${renderPhoneBar(cap, activeWorld, pairWorlds)}
       <header class="compare-head">
-        <button type="button" class="back-btn" data-action="close-compare">← System map</button>
-        <h2 id="compare-title" tabindex="-1">${escapeHtml(lens?.headline ?? cap.claim)}</h2>
-        ${lens ? `<p class="compare-claim"><small>The claim to check</small>${escapeHtml(cap.claim)}</p>` : `<p class="compare-claim">${escapeHtml(cap.question)}</p>`}
+        <div class="compare-top-actions">
+          <button type="button" class="back-btn desktop-back-btn" data-action="close-compare">← System map</button>
+          ${cameraSwapLink}
+        </div>
+        <p class="compare-question">${escapeHtml(cap.question)}</p>
+        <h2 id="compare-title" tabindex="-1">${escapeHtml(lens?.overview?.answer ?? lens?.headline ?? cap.claim)}</h2>
       </header>
-      ${renderShared(cap, lens)}
+      ${renderOverview(cap, lens, activeWorld)}
+      ${renderDepthBar(section)}
       <div class="matrix">
-        <div class="cmp-cols">${heads}</div>
-        ${ROWS.map((row) => renderRow(row, cap, lens, sharedIds, activeWorld)).join('')}
+        <div class="cmp-cols${pairWorlds ? ' is-pair' : ''}">${heads}</div>
+        ${renderSection('app', 'The app’s code', 'Shared source and what the app asks for', appHtml, openFor('app'))}
+        ${renderSection('effect', 'What gets swapped (Effect)', 'What supplies it and what happens then', effectHtml, openFor('effect'))}
+        ${renderSection('alchemy', 'What must exist (Alchemy)', 'What resources must be prepared first', alchemyHtml, openFor('alchemy'))}
+        ${renderSection('tested', 'What was tested', 'Proof receipts and where the test stops', testedHtml, openFor('tested'))}
+        ${renderSection('worth', 'Is it worth it?', 'Six-part engineering judgement', worthHtml, openFor('worth'))}
       </div>
-      ${boundary ? `<aside class="boundary"><h3>${escapeHtml(boundary.title)}</h3><p>${escapeHtml(boundary.text)}</p>${boundary.code ? renderListing([boundary.code.excerpt], { lines: boundary.code.lines }) : ''}</aside>` : ''}
-      <section class="verdict" aria-label="Engineering verdict">
-        <h2>The verdict on ${escapeHtml(cap.name.toLowerCase())}</h2>
-        <dl>${VERDICT.map(([key, label]) => `<div><dt>${label}</dt><dd>${escapeHtml(cap.verdict[key])}</dd></div>`).join('')}</dl>
-      </section>
     </article>`;
 }

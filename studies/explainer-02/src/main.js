@@ -17,6 +17,7 @@ import { renderEntrance } from './render-entrance.js';
 import { renderStoryScene } from './render-story.js';
 import { renderMap } from './render-map.js';
 import { renderInspector } from './render-inspector.js';
+import { renderCameraSwap } from './render-camera.js';
 import { createAppController } from './render-app.js';
 import { bindFolds } from './render-code.js';
 import { createLabController } from './lab.js';
@@ -33,9 +34,11 @@ export function boot() {
   }
 
   const entranceEl = document.getElementById('entrance-view');
+  const cameraEl = document.getElementById('camera-host');
   const workspaceEl = document.getElementById('workspace-view');
   const labHost = document.getElementById('lab-host');
   const labEntry = document.getElementById('open-frame-lab');
+  const cameraEntry = document.getElementById('open-camera');
   const labRailToggle = document.getElementById('lab-rail-toggle');
   const labController = createLabController(labHost, store);
   const storyNavEl = document.getElementById('story-nav');
@@ -88,7 +91,7 @@ export function boot() {
           if (state.cap === capId && state.story === null && !wasRevealed) {
             render(store.getState());
           } else {
-            store.setState({ cap: capId, story: null });
+            store.setState({ cap: capId, story: null, section: null });
           }
         },
       }
@@ -127,7 +130,7 @@ export function boot() {
         const capId = btn.dataset.cap;
         mapSelectionRevealed = true;
         pendingFocus = { selector: `#part-nav [data-cap="${capId}"]` };
-        store.setState({ view: 'workspace', cap: capId, story: null });
+        store.setState({ view: 'workspace', cap: capId, story: null, section: null });
       });
     });
   }
@@ -171,16 +174,43 @@ export function boot() {
   function render(state) {
     const isEntrance = state.view === 'entrance';
     const isLab = state.view === 'lab';
+    const isCamera = state.view === 'camera';
+    const isTry = isLab || isCamera;
     entranceEl.hidden = !isEntrance;
     workspaceEl.hidden = isEntrance;
     labHost.hidden = !isLab;
+    cameraEl.hidden = !isCamera;
     if (!isLab) labController.hide();
-    if (!isLab) labRailToggle.setAttribute('aria-expanded', 'false');
-    if (isLab) labEntry.setAttribute('aria-current', 'page');
-    else labEntry.removeAttribute('aria-current');
-    document.body.dataset.view = state.view;
-    document.body.dataset.depth = isEntrance || isLab ? '' : state.depth;
-    document.body.dataset.story = isEntrance || isLab || state.story === null ? '' : String(state.story);
+    if (!isTry) labRailToggle.setAttribute('aria-expanded', 'false');
+    for (const [entry, current] of [[labEntry, isLab], [cameraEntry, isCamera]]) {
+      if (current) entry.setAttribute('aria-current', 'page');
+      else entry.removeAttribute('aria-current');
+    }
+    document.body.dataset.view = isTry ? 'lab' : state.view;
+    document.body.dataset.depth = isEntrance || isTry ? '' : state.depth;
+    document.body.dataset.story = isEntrance || isTry || state.story === null ? '' : String(state.story);
+    if (isTry && (!storyNavEl.hasChildNodes() || storyNavEl.querySelector('[aria-current]') || partNavEl.querySelector('[aria-current]'))) {
+      renderStoryRail({ ...state, story: null, cap: null });
+    }
+
+    if (isCamera) {
+      renderCameraSwap(cameraEl, state, {
+        onBackToCompare() {
+          pendingFocus = { selector: '#compare-title' };
+          store.setState({ view: 'workspace', cap: 'camera', depth: 'compare', section: null });
+        },
+        onInputChange(input) {
+          pendingFocus = { selector: `.cam-source-btn[data-input="${input}"]` };
+          store.setState({ input, outcome: input === 'cabin' ? 'ok' : state.outcome });
+        },
+        onOutcomeChange(outcome) {
+          pendingFocus = { selector: `.cam-outcome-btn[data-outcome="${outcome}"]` };
+          store.setState({ outcome });
+        },
+      });
+      applyPendingFocus();
+      return;
+    }
 
     if (isEntrance) {
       renderEntrance(entranceEl, {
@@ -194,9 +224,6 @@ export function boot() {
       return;
     }
     if (isLab) {
-      if (!labHost.hasChildNodes() || !storyNavEl.hasChildNodes() || storyNavEl.querySelector('[aria-current]') || partNavEl.querySelector('[aria-current]')) {
-        renderStoryRail({ ...state, story: null, cap: null });
-      }
       labController.render(state);
       applyPendingFocus();
       return;
@@ -273,7 +300,51 @@ export function boot() {
               ? '#compare-title'
               : `.depth-tab[data-depth="${shownDepth === 'compare' ? 'compare' : depthId}"]`,
         };
-        store.setState({ depth: depthId });
+        store.setState({ depth: depthId, section: null, pair: null });
+      },
+      onSectionChange(sectionId) {
+        const nextSec = sectionId === 'overview' ? null : sectionId;
+        pendingFocus = { selector: `.cmp-depth-btn[data-section="${sectionId}"]` };
+        if (state.section === nextSec) {
+          const target = nextSec ? document.getElementById(`cmp-section-${nextSec}`) : document.getElementById('cmp-overview');
+          if (target) target.scrollIntoView({ block: 'start' });
+          return;
+        }
+        store.setState({ section: nextSec });
+        requestAnimationFrame(() => {
+          const target = nextSec ? document.getElementById(`cmp-section-${nextSec}`) : document.getElementById('cmp-overview');
+          if (target) target.scrollIntoView({ block: 'start' });
+        });
+      },
+      onPairChange(pair) {
+        pendingFocus = { selector: `.phone-world-btn[data-world="${state.world}"]` };
+        store.setState({ pair });
+      },
+      onPhoneWorldToggle(worldId) {
+        const currentPair = state.pair ? state.pair.split('-') : null;
+        let nextPair;
+        if (!currentPair) {
+          // Focus a 2-world pair: active world + tapped world (or next world if same)
+          const other = worldId === state.world ? WORLDS[(WORLDS.indexOf(worldId) + 1) % 3] : state.world;
+          const ordered = WORLDS.filter((w) => w === worldId || w === other);
+          nextPair = ordered.join('-');
+        } else if (currentPair.includes(worldId)) {
+          // Tapping one of the two already-selected worlds makes it the active world
+          pendingFocus = { selector: `.phone-world-btn[data-world="${worldId}"]` };
+          store.setState({ world: worldId });
+          return;
+        } else {
+          // 1-tap swap: replace the non-active world in the pair with the tapped world
+          const keep = currentPair.includes(state.world) ? state.world : currentPair[0];
+          const ordered = WORLDS.filter((w) => w === keep || w === worldId);
+          nextPair = ordered.join('-');
+        }
+        pendingFocus = { selector: `.phone-world-btn[data-world="${worldId}"]` };
+        store.setState({ world: worldId, pair: nextPair });
+      },
+      onOpenCameraSwap() {
+        pendingFocus = { selector: '#camera-swap-title' };
+        store.setState({ view: 'camera', input: 'replay', outcome: 'ok' });
       },
     });
 
@@ -336,6 +407,7 @@ export function boot() {
     event.preventDefault();
     const target = parseStateFromLocation(new URL(entry.href, window.location.href));
     if (target.view === 'lab') pendingFocus = { selector: '#lab-title' };
+    else if (target.view === 'camera') pendingFocus = { selector: '#camera-title' };
     else if (target.story !== null) {
       mapSelectionRevealed = true;
       lastStoryId = target.story;
@@ -353,8 +425,14 @@ export function boot() {
       pendingFocus = { selector: '.entrance-world' };
     } else if (restored.view === 'lab') {
       if (current.view !== 'lab') pendingFocus = { selector: '#lab-title' };
+    } else if (restored.view === 'camera') {
+      pendingFocus = { selector: `.cam-source-btn[data-input="${restored.input}"]` };
     } else if (restored.depth === 'compare') {
-      pendingFocus = { selector: '#compare-title' };
+      pendingFocus = {
+        selector: restored.section
+          ? `.cmp-depth-btn[data-section="${restored.section}"]`
+          : '#compare-title',
+      };
     } else if (restored.story !== null) {
       pendingFocus = { selector: `#story-nav [data-story="${restored.story}"]` };
     } else if (restored.world !== current.world) {
@@ -378,9 +456,10 @@ export function boot() {
   let rendered = null;
   store.subscribe((state) => {
     const viewChanged = state.view !== shownView;
+    const entranceTransition = (state.view === 'entrance') !== (shownView === 'entrance');
     shownView = state.view;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!viewChanged || state.view === 'lab' || rendered?.view === 'lab' || still || !document.startViewTransition) {
+    if (!entranceTransition || still || !document.startViewTransition) {
       rendered = state;
       render(state);
       if (viewChanged) window.scrollTo(0, 0);

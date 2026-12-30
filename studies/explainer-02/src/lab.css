@@ -1,8 +1,7 @@
 /* A printed cutaway, with an input and a field record set in the margin. */
 .lab-entry { text-decoration: none; }
 #lab-rail-toggle { display: none; }
-.story-rail .lab-entry { margin-top: 12px; border-block: 1px solid var(--line); }
-body[data-view="lab"] .workspace-main > :not(.ws-topbar, #lab-host) { display: none; }
+body[data-view="lab"] .workspace-main > :not(.ws-topbar, #lab-host, #camera-host) { display: none; }
 body[data-view="lab"] :is(small, .rail-btn i) { font-size: 12px; }
 body[data-view="lab"] .rail-brand { white-space: nowrap; }
 
@@ -197,9 +196,9 @@ body[data-view="lab"] .rail-brand { white-space: nowrap; }
 
 @media (max-width: 960px) {
   body[data-view="lab"] .story-rail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-block: 4px; }
-  body[data-view="lab"] .story-rail :is(#story-nav, #part-nav, .lab-entry) { display: none; }
+  body[data-view="lab"] .story-rail :is(#story-nav, #part-nav, #try-nav, .rail-heading) { display: none; }
   body[data-view="lab"] #lab-rail-toggle { display: block; min-height: 44px; color: var(--blue-deep); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-  body[data-view="lab"] #lab-rail-toggle[aria-expanded="true"] ~ :is(#story-nav, #part-nav) { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 0 6px; overflow-x: visible; }
+  body[data-view="lab"] #lab-rail-toggle[aria-expanded="true"] ~ :is(#try-nav, #story-nav, #part-nav) { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 0 6px; overflow-x: visible; }
   body[data-view="lab"] .story-rail .rail-btn { white-space: normal; min-height: 44px; align-items: center; }
   body[data-view="lab"] .story-rail .rail-brand { min-height: 44px; }
   body[data-view="lab"] .ws-topbar { height: 39px; }

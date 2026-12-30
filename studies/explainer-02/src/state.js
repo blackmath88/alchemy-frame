@@ -17,6 +17,14 @@ export const CAPABILITIES = [
 export const DEPTHS = ['app', 'effect', 'alchemy', 'evidence', 'compare'];
 export const LAB_PANELS = ['roles', 'plan', 'simpler', 'repeat'];
 
+export const COMPARE_SECTIONS = ['overview', 'app', 'effect', 'alchemy', 'tested', 'worth'];
+
+export const COMPARE_PAIRS = ['birthday-festival', 'festival-enterprise', 'birthday-enterprise'];
+
+export const CAMERA_INPUTS = ['replay', 'webcam', 'generated', 'cabin'];
+
+export const CAMERA_OUTCOMES = ['ok', 'fail'];
+
 export const DEFAULT_STATE = {
   view: 'entrance',
   world: 'birthday',
@@ -24,6 +32,10 @@ export const DEFAULT_STATE = {
   depth: 'app',
   map: 'focused',
   story: null,
+  section: null,
+  pair: null,
+  input: 'replay',
+  outcome: 'ok',
 };
 
 function valid(list, value, fallback) {
@@ -53,15 +65,19 @@ export function parseStateFromLocation(loc = window.location) {
     params.has('cap') ||
     params.has('depth') ||
     params.has('story') ||
-    params.has('map');
+    params.has('map') ||
+    params.has('section') ||
+    params.has('pair');
 
   const viewParam = params.get('view');
   const view =
-    viewParam === 'entrance' || viewParam === 'workspace' || viewParam === 'lab'
+    ['entrance', 'workspace', 'lab', 'camera'].includes(viewParam)
       ? viewParam
-      : hasWorkspaceParam
-        ? 'workspace'
-        : 'entrance';
+      : params.has('input')
+        ? 'camera'
+        : hasWorkspaceParam
+          ? 'workspace'
+          : 'entrance';
 
   const storyRaw = params.get('story');
   const storyNum = storyRaw !== null && storyRaw !== '' ? Number(storyRaw) : null;
@@ -69,6 +85,15 @@ export function parseStateFromLocation(loc = window.location) {
     Number.isInteger(storyNum) && storyNum >= 0 && storyNum <= 6 ? storyNum : null;
 
   const { experiment, step } = resolveLab(params.get('change'), params.get('step'));
+  const sectionParam = params.get('section');
+  const section = COMPARE_SECTIONS.includes(sectionParam) && sectionParam !== 'overview' ? sectionParam : null;
+
+  const pairParam = params.get('pair');
+  const pair = COMPARE_PAIRS.includes(pairParam) ? pairParam : null;
+
+  const input = valid(CAMERA_INPUTS, params.get('input'), DEFAULT_STATE.input);
+  const outcome = input === 'cabin' ? 'ok' : valid(CAMERA_OUTCOMES, params.get('outcome'), DEFAULT_STATE.outcome);
+
   return {
     view,
     world: valid(WORLDS, params.get('world'), DEFAULT_STATE.world),
@@ -80,12 +105,23 @@ export function parseStateFromLocation(loc = window.location) {
     step: step.id,
     labPanels: labTokens(params.get('open'), token => LAB_PANELS.includes(token)),
     labSources: labTokens(params.get('source'), token => /^[a-z-]+$/.test(token)),
+    section,
+    pair,
+    input,
+    outcome,
   };
 }
 
 export function serializeStateToHash(state) {
   if (state.view === 'entrance') {
     return '#view=entrance';
+  }
+  if (state.view === 'camera') {
+    const params = new URLSearchParams();
+    params.set('view', 'camera');
+    params.set('input', valid(CAMERA_INPUTS, state.input, 'replay'));
+    if (state.input !== 'cabin' && state.outcome === 'fail') params.set('outcome', 'fail');
+    return '#' + params.toString();
   }
   const params = new URLSearchParams();
   if (state.view === 'lab') {
@@ -103,6 +139,10 @@ export function serializeStateToHash(state) {
   params.set('depth', state.depth);
   if (state.map === 'full') params.set('map', 'full');
   if (state.story !== null) params.set('story', String(state.story));
+  if (state.depth === 'compare') {
+    if (state.section && state.section !== 'overview') params.set('section', state.section);
+    if (state.pair) params.set('pair', state.pair);
+  }
   return '#' + params.toString();
 }
 
