@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
-const browser = await chromium.launch({
+const engine = process.argv[2] ?? 'chromium';
+const playwright = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
+const browser = await playwright[engine].launch(engine === 'chromium' ? {
   channel: 'chromium',
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--disable-background-networking', '--disable-gpu', '--host-resolver-rules=MAP * ~NOTFOUND'],
-});
+} : {});
 const base = new URL('../dist/index.html', import.meta.url).href;
 const routes = {
   capacity: ['one', 'five', 'back'], printing: ['before', 'declared', 'used'],
@@ -168,7 +169,8 @@ try {
   assert.deepEqual(await motion.evaluate(() => window.clickSteps), ['one', ...Array.from({ length: 9 }, (_, i) => i % 2 ? 'back' : 'five')]);
   assert.match(await motion.evaluate(() => location.hash), /step=back/);
   assert.equal((await stageInfo(motion)).booths, 1);
-  assert.equal(await button.evaluate(e => e === document.activeElement), true);
+  // Safari does not focus a button on a mouse click. Keyboard focus is checked above in every engine.
+  if (engine !== 'webkit') assert.equal(await button.evaluate(e => e === document.activeElement), true);
   await motion.emulateMedia({ reducedMotion: 'reduce' });
   await button.press('Enter');
   assert.equal((await stageInfo(motion)).booths, 5);

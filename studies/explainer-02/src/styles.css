@@ -1204,3 +1204,35 @@ body:has(.app-dialog[open]) {
   display: inline-flex;
   align-items: center;
 }
+
+/* A scene or comparison has its own headline. The page title stays for screen readers. */
+body[data-depth='compare'] .ws-header,
+body[data-story]:not([data-story='']) .ws-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-launch-btn,
+.map-lab-link,
+.swap-camera-link,
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+@media (max-width: 767px) {
+  .app-launch-btn,
+  .map-lab-link,
+  .swap-camera-link {
+    min-height: 44px;
+  }
+}
+
+.ws-footer button {
+  min-height: 44px;
+}

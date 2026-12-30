@@ -121,7 +121,7 @@
 
 /* ==================== THREE-WAY COMPARISON ==================== */
 
-body[data-depth='compare'] :is(.ws-header, .story-banner, .work-grid, .ws-footer) {
+body[data-depth='compare'] :is(.story-banner, .work-grid, .ws-footer) {
   display: none;
 }
 

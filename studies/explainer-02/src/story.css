@@ -1,6 +1,6 @@
 /* ==================== SEVEN SCENES ==================== */
 
-body[data-story]:not([data-story='']):not([data-depth='compare']) :is(.ws-header, #story-lead) {
+body[data-story]:not([data-story='']):not([data-depth='compare']) #story-lead {
   display: none;
 }
 

@@ -4,12 +4,13 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
-const browser = await chromium.launch({
+const engine = process.argv[2] ?? 'chromium';
+const playwright = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
+const browser = await playwright[engine].launch(engine === 'chromium' ? {
   channel: 'chromium',
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--disable-background-networking', '--disable-gpu', '--host-resolver-rules=MAP * ~NOTFOUND'],
-});
+} : {});
 const base = new URL('../dist/index.html', import.meta.url).href;
 const shotDir = new URL('../screenshots/', import.meta.url);
 const failures = {
