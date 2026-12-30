@@ -5,7 +5,6 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const STATIONS = [...'ABCDE']
 const sha = value => createHash('sha256').update(value).digest('hex')
 const read = path => JSON.parse(readFileSync(path, 'utf8'))
 const fail = (at, why) => { throw Error(`experiments ${at}: ${why}`) }
@@ -15,11 +14,15 @@ const owner = file => file === 'catalog.sqlite' ? 'catalog' : file.startsWith('i
 function facts(recorded, path) {
   if (path === 'capacity.five.again') {
     const { five } = recorded.capacity
-    return { ...five, plan: five.again.plan, operations: five.again.operations, files: { written: [], rewritten: [], removed: [], untouched: ['.owner', 'catalog.sqlite', 'profile.json'], originalsUntouched: five.photosKept } }
+    return { ...five, plan: five.again.plan, operations: five.again.operations, files: { written: [], rewritten: [], removed: [], untouched: [...five.files.written, ...five.files.rewritten, ...five.files.untouched], originalsUntouched: five.photosKept } }
   }
   if (path === 'printing.used') {
-    const { declared, used } = recorded.printing
-    return { ...declared, plan: null, operations: [], files: { written: ['ipp-spool-<instance>/ipp-job-1.png'], rewritten: [], removed: [], untouched: ['.owner', 'catalog.sqlite', 'profile.json', 'ipp-spool-<instance>/ipp-binding.json'], originalsUntouched: 0 }, jobs: used }
+    const { declared, used, retired } = recorded.printing
+    // The recorder counted the submitted document; its name appears in the later retirement snapshot.
+    const untouched = [...declared.files.untouched, ...declared.files.rewritten, ...declared.files.written]
+    const written = retired.files.untouched.filter(file => !untouched.includes(file))
+    if (written.length !== used.documentsAfter - used.documentsBefore) fail(path, 'could not reconcile the submitted documents')
+    return { ...declared, plan: null, operations: [], files: { written, rewritten: [], removed: [], untouched, originalsUntouched: declared.files.originalsUntouched }, jobs: used }
   }
   const [group, step] = path.split('.')
   return recorded[group]?.[step] ?? fail(path, 'is not in recorded.json')
@@ -27,23 +30,32 @@ function facts(recorded, path) {
 
 function step(recorded, words, property, value) {
   const run = facts(recorded, value.from)
-  const ids = run.plan ? Object.keys(run.plan) : ['workspace', 'catalog', 'virtual-ipp']
-  const resources = ['workspace', 'catalog', 'virtual-ipp'].filter(id => ids.includes(id)).map(id => {
+  const ids = Object.keys(run.plan ?? recorded.printing.declared.plan)
+  for (const id of ids) {
+    if (!words.resources[id]) fail(value.from, 'unknown resource ' + id)
+    if (run.plan && !Object.hasOwn(words.actions, run.plan[id])) fail(value.from, 'unknown plan action ' + run.plan[id])
+  }
+  const resources = Object.keys(words.resources).filter(id => ids.includes(id)).map(id => {
     const files = kind => run.files[kind].filter(file => owner(file) === id && file !== '.owner')
-    return { id, ...words.resources[id], action: run.plan?.[id] ?? null, written: files('written'), rewritten: files('rewritten'), removed: files('removed'), untouched: files('untouched') }
+    const action = run.plan?.[id] ?? null
+    return { id, ...words.resources[id], action, present: action !== 'delete', plannedChange: action === 'update' || action === 'create', written: files('written'), rewritten: files('rewritten'), removed: files('removed'), untouched: files('untouched') }
   })
   const count = action => resources.filter(r => r.action === action).length
   const settings = run.registered
+  if (settings && (!Number.isSafeInteger(settings.stationCount) || settings.stationCount < 1)) fail(value.from, 'invalid registered station count')
+  if (value.field && !Object.hasOwn(run.asked, value.field)) fail(value.from, 'recording did not ask for ' + value.field)
   return {
     ...value,
+    hasPlan: run.plan !== null,
     value: property === 'stationCount' || property === 'printCapability' ? settings?.[property] : undefined,
     asked: run.asked ?? null,
     registered: settings,
     stations: settings?.stationCount ?? 0,
     resources,
+    otherFiles: Object.fromEntries(['written', 'rewritten', 'removed', 'untouched'].map(kind => [kind, run.files[kind].filter(file => !resources.some(resource => resource[kind].includes(file)))])),
     counts: { create: count('create'), update: count('update'), noop: count('noop'), delete: count('delete') },
     filesChanged: run.files.written.length + run.files.rewritten.length + run.files.removed.length,
-    access: run.access ? STATIONS.map(id => ({ id, status: run.access[id], admitted: run.access[id] === 200 })) : null,
+    access: run.access ? Object.keys(run.access).sort().map(id => ({ id, status: run.access[id], admitted: run.access[id] === 200 })) : null,
     savedAndReadBack: run.savedAndReadBack ?? null,
     photosKept: run.photosKept ?? null,
     jobs: run.jobs ?? (value.from === 'printing.declared' ? { jobsAfter: recorded.printing.used.jobsBefore, documentsAfter: recorded.printing.used.documentsBefore } : null),
@@ -66,7 +78,11 @@ export function loadExperiments({ study = resolve(HERE, '..'), excerpts, compani
   const quoted = (id, at) => { if (id && !engine.excerpts[id]) fail(at, 'unknown engine excerpt ' + id) }
   const experiments = text.experiments.map(value => {
     known(value.declaration, value.id)
-    const steps = value.steps.map(item => { known(item.excerpt, value.id + '.' + item.id); return step(recorded, text.words, value.property, item) })
+    const steps = value.steps.map(item => {
+      known(item.excerpt, value.id + '.' + item.id)
+      if (item.replayTo && !value.steps.some(candidate => candidate.id === item.replayTo)) fail(item.id, 'unknown replay target')
+      return step(recorded, text.words, value.property, item)
+    })
     if (!steps.some(item => item.id === value.initial)) fail(value.id, 'unknown first step')
     return { ...value, steps }
   })
@@ -79,10 +95,15 @@ export function loadExperiments({ study = resolve(HERE, '..'), excerpts, compani
   const claim = (condition, what) => { if (!condition) fail('claim', what + ' is no longer true') }
   const [one, five, back] = by('capacity')
   claim(five.counts.create === 0 && five.counts.update === 2 && five.filesChanged === 1, 'one to five: two updates, no new resource, one file')
+  claim(five.resources.every(resource => resource.rewritten.includes(resource.file) || resource.untouched.includes(resource.file))
+    && five.resources.find(resource => resource.id === 'workspace').rewritten.length === 1
+    && five.resources.find(resource => resource.id === 'catalog').untouched.length === 1, 'only the settings file was rewritten; the catalogue was identical')
   claim(JSON.stringify(one.resources.map(r => r.id)) === JSON.stringify(five.resources.map(r => r.id)), 'the same two resources')
-  claim(five.stations === 5 && five.savedAndReadBack === 5 && back.photosKept === 7 && back.access.filter(s => s.admitted).length === 1, 'five stations let in, seven pictures kept')
+  claim(one.stations === 1 && one.savedAndReadBack === 1 && five.stations === 5 && five.savedAndReadBack === 5 && five.access.every(s => s.admitted)
+    && back.stations === 1 && back.photosKept === 7 && [one, back].every(item => item.access.filter(s => s.admitted).map(s => s.id).join() === 'A'), 'five stations let in, seven pictures kept')
   const [before, declared, used] = by('printing')
-  claim(before.resources.length === 2 && declared.counts.create === 1 && declared.jobs.jobsAfter === 0 && used.jobs.jobsAfter === 1 && used.jobs.physicalPrint === false, 'one new resource, no job until one is sent')
+  claim(before.resources.length === 2 && declared.counts.create === 1 && declared.jobs.jobsAfter === 0 && declared.jobs.documentsAfter === 0
+    && used.jobs.jobsAfter === 1 && used.jobs.documentsAfter === 1 && used.jobs.completion === 'completed' && used.jobs.physicalPrint === false, 'one new resource, no job until one is sent')
   const again = by('same')[1]
   claim(again.filesChanged === 0 && again.counts.noop === 2 && recorded.capacity.five.again.operations.length === 0 && recorded.capacity.five.again.touchedFiles === false, 'asking again does nothing')
   const removed = by('retire')[1]
@@ -90,5 +111,5 @@ export function loadExperiments({ study = resolve(HERE, '..'), excerpts, compani
   const [twelve, cabin, lab] = by('missing')
   claim(twelve.registered.stationCount === 5 && cabin.filesChanged === 0 && !('camera' in cabin.registered) && lab.registered.printCapability === 'retail-lab' && !lab.resources.some(r => r.id === 'virtual-ipp'), 'the three unmet requests')
   claim(recorded.stable.five.plan.workspace === 'update' && recorded.stable.five.plan.catalog === 'noop', 'one hint leaves the catalogue alone')
-  return { ...text, experiments, engine, pins: { alchemy: recorded.pins.alchemy, effect: recorded.pins.effect }, limits: recorded.limits, stable: { plan: recorded.stable.five.plan, replaced: recorded.stable.replaced, with: recorded.stable.with } }
+  return { ...text, experiments, engine, recorder: recorded.recorder, recordingDigest: sha(JSON.stringify(recorded)), pins: { alchemy: recorded.pins.alchemy, effect: recorded.pins.effect }, limits: recorded.limits, stable: { plan: recorded.stable.five.plan, replaced: recorded.stable.replaced, with: recorded.stable.with } }
 }

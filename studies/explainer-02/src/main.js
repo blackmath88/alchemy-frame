@@ -3,6 +3,7 @@ import {
   WORLDS,
   createStore,
   parseStateFromLocation,
+  resolveLab,
   serializeStateToHash,
 } from './state.js';
 import {
@@ -18,6 +19,7 @@ import { renderMap } from './render-map.js';
 import { renderInspector } from './render-inspector.js';
 import { createAppController } from './render-app.js';
 import { bindFolds } from './render-code.js';
+import { createLabController } from './lab.js';
 
 export function boot() {
   document.body.insertAdjacentHTML('afterbegin', svgDefsMarkup());
@@ -32,6 +34,10 @@ export function boot() {
 
   const entranceEl = document.getElementById('entrance-view');
   const workspaceEl = document.getElementById('workspace-view');
+  const labHost = document.getElementById('lab-host');
+  const labEntry = document.getElementById('open-frame-lab');
+  const labRailToggle = document.getElementById('lab-rail-toggle');
+  const labController = createLabController(labHost, store);
   const storyNavEl = document.getElementById('story-nav');
   const partNavEl = document.getElementById('part-nav');
   const worldsNavEl = document.getElementById('worlds-nav');
@@ -121,7 +127,7 @@ export function boot() {
         const capId = btn.dataset.cap;
         mapSelectionRevealed = true;
         pendingFocus = { selector: `#part-nav [data-cap="${capId}"]` };
-        store.setState({ cap: capId, story: null });
+        store.setState({ view: 'workspace', cap: capId, story: null });
       });
     });
   }
@@ -164,11 +170,17 @@ export function boot() {
 
   function render(state) {
     const isEntrance = state.view === 'entrance';
+    const isLab = state.view === 'lab';
     entranceEl.hidden = !isEntrance;
     workspaceEl.hidden = isEntrance;
+    labHost.hidden = !isLab;
+    if (!isLab) labController.hide();
+    if (!isLab) labRailToggle.setAttribute('aria-expanded', 'false');
+    if (isLab) labEntry.setAttribute('aria-current', 'page');
+    else labEntry.removeAttribute('aria-current');
     document.body.dataset.view = state.view;
-    document.body.dataset.depth = isEntrance ? '' : state.depth;
-    document.body.dataset.story = isEntrance || state.story === null ? '' : String(state.story);
+    document.body.dataset.depth = isEntrance || isLab ? '' : state.depth;
+    document.body.dataset.story = isEntrance || isLab || state.story === null ? '' : String(state.story);
 
     if (isEntrance) {
       renderEntrance(entranceEl, {
@@ -190,6 +202,15 @@ export function boot() {
           store.setState({ view: 'workspace', world: 'birthday', cap: 'camera', depth: 'compare', story: null });
         },
       });
+      entranceEl.querySelector('.entrance-actions').insertAdjacentHTML('beforeend', '<a class="secondary-btn lab-entry" href="#view=lab">Try FRAME Lab →</a>');
+      applyPendingFocus();
+      return;
+    }
+    if (isLab) {
+      if (!labHost.hasChildNodes() || !storyNavEl.hasChildNodes() || storyNavEl.querySelector('[aria-current]') || partNavEl.querySelector('[aria-current]')) {
+        renderStoryRail({ ...state, story: null, cap: null });
+      }
+      labController.render(state);
       applyPendingFocus();
       return;
     }
@@ -317,12 +338,28 @@ export function boot() {
     store.setState({ view: 'entrance' });
   });
 
+  const labDefault = resolveLab();
+  labRailToggle.addEventListener('click', () => {
+    labRailToggle.setAttribute('aria-expanded', String(labRailToggle.getAttribute('aria-expanded') === 'false'));
+  });
+  labEntry.href = serializeStateToHash({ view: 'lab', change: labDefault.experiment.id, step: labDefault.step.id });
+  document.addEventListener('click', event => {
+    const entry = event.target.closest('.lab-entry');
+    if (!entry || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const target = parseStateFromLocation(new URL(entry.href, window.location.href));
+    if (store.getState().view !== 'lab') pendingFocus = { selector: '#lab-title' };
+    store.setState(target);
+  });
+
   window.addEventListener('popstate', () => {
     const restored = parseStateFromLocation(window.location);
     const current = store.getState();
     appController.closeModal();
     if (restored.view === 'entrance') {
       pendingFocus = { selector: '[data-action="start-birthday"]' };
+    } else if (restored.view === 'lab') {
+      if (current.view !== 'lab') pendingFocus = { selector: '#lab-title' };
     } else if (restored.depth === 'compare') {
       pendingFocus = { selector: '#compare-title' };
     } else if (restored.story !== null) {
@@ -350,7 +387,7 @@ export function boot() {
     const viewChanged = state.view !== shownView;
     shownView = state.view;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!viewChanged || still || !document.startViewTransition) {
+    if (!viewChanged || state.view === 'lab' || rendered?.view === 'lab' || still || !document.startViewTransition) {
       rendered = state;
       render(state);
       if (viewChanged) window.scrollTo(0, 0);

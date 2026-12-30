@@ -24,6 +24,7 @@ Append to `http://127.0.0.1:4180/`.
 | View | Link |
 | --- | --- |
 | Entrance | `#view=entrance` |
+| FRAME Lab, five-booth replay | `#view=lab&change=capacity&step=five` |
 | Camera, compare all three | `#view=workspace&world=festival&cap=camera&depth=compare` |
 | Printing, compare all three | `#view=workspace&world=birthday&cap=printing&depth=compare` |
 | Map, full system | `#view=workspace&world=festival&cap=moderation&map=full` |
@@ -36,6 +37,7 @@ Append to `http://127.0.0.1:4180/`.
 ```sh
 node --test studies/explainer-02/tests/*.test.mjs
 PLAYWRIGHT=/path/to/node_modules/playwright node studies/explainer-02/tests/acceptance.mjs chromium   # or firefox, webkit
+PLAYWRIGHT=/path/to/node_modules/playwright node studies/explainer-02/tests/lab-acceptance.mjs
 ```
 
 Run `build.mjs` before the second command. Screenshots are in `screenshots/`.

@@ -160,6 +160,8 @@ function bundleAppJs() {
     path.join(__dirname, 'src', 'render-story.js'),
     path.join(__dirname, 'src', 'render-map.js'),
     path.join(__dirname, 'src', 'render-app.js'),
+    path.join(__dirname, 'src', 'render-lab.js'),
+    path.join(__dirname, 'src', 'lab.js'),
     path.join(__dirname, 'src', 'main.js'),
   ];
 
@@ -178,7 +180,7 @@ function main() {
   buildEmbeddedFrame04();
   fs.mkdirSync(distDir, { recursive: true });
   bundleAppJs();
-  for (const name of ['styles.css', 'compare.css', 'story.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
+  for (const name of ['styles.css', 'compare.css', 'story.css', 'lab.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
   fs.cpSync(path.join(__dirname, 'fonts'), path.join(distDir, 'fonts'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'index.html'), path.join(distDir, 'index.html'));
   console.log(

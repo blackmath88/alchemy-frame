@@ -42,7 +42,19 @@ test('declaring a printer makes a spool and no job', () => {
 test('a contradicting recording stops the build', () => {
   assert.throws(() => withRecording(r => { r.capacity.five.plan.catalog = 'create' }), /no longer true/)
   assert.throws(() => withRecording(r => { r.capacity.five.again.operations = ['register'] }), /asking again does nothing/)
+  assert.throws(() => withRecording(r => { r.capacity.five.access.C = 403 }), /five stations let in/)
+  assert.throws(() => withRecording(r => { r.printing.used.completion = 'pending' }), /no job until one is sent/)
   assert.throws(() => withRecording(r => { r.missing.twelve.registered.stationCount = 12 }), /unmet requests/)
   assert.throws(() => withRecording(r => { r.printing.used.jobsBefore = 1 }), /no job until one is sent/)
   assert.throws(() => withRecording(r => { r.pins.sources['companion/workspace.mjs'] = '0'.repeat(64) }), /changed after the recording/)
+})
+
+test('the replay retains changes in recorded facts and fingerprints the full recording', () => {
+  const changed = withRecording(r => {
+    r.capacity.five.photosKept = 8
+    r.printing.retired.files.untouched = r.printing.retired.files.untouched.map(f => f.replace('ipp-job-1.png', 'another-document/ipp-job-1.png'))
+  })
+  assert.notEqual(changed.recordingDigest, lab.recordingDigest)
+  assert.equal(changed.experiments.find(e => e.id === 'capacity').steps[1].photosKept, 8)
+  assert.match(changed.experiments.find(e => e.id === 'printing').steps.at(-1).resources.at(-1).written[0], /another-document/)
 })

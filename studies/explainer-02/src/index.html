@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./compare.css" />
     <link rel="stylesheet" href="./story.css" />
+    <link rel="stylesheet" href="./lab.css" />
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <section id="entrance-view" aria-label="Entrance"></section>
@@ -21,6 +23,8 @@
           </svg>
           <span>Alchemy Lab</span>
         </button>
+        <button type="button" id="lab-rail-toggle" aria-controls="story-nav part-nav" aria-expanded="false">Field guide menu</button>
+        <a id="open-frame-lab" class="rail-btn lab-entry" href="#view=lab">Run the booth experiments ↗</a>
 
         <small class="rail-heading">Follow the story</small>
         <nav id="story-nav" aria-label="Guided story"></nav>
@@ -36,6 +40,7 @@
           <small>Field guide / Photo booth</small>
           <small>FRAME Explainer 02</small>
         </div>
+        <article id="lab-host" aria-labelledby="lab-title" hidden></article>
 
         <div class="ws-header">
           <h1>One app. Three levels of scale.</h1>

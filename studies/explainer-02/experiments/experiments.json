@@ -2,9 +2,10 @@
   "words": {
     "resources": {
       "workspace": { "name": "Workspace", "holds": "The settings of this installation, in one file", "file": "profile.json" },
-      "catalog": { "name": "Catalogue", "holds": "The list of photos, in one small database", "file": "catalog.sqlite" },
-      "virtual-ipp": { "name": "Print spool", "holds": "A folder where print jobs wait", "file": "ipp-binding.json" }
+      "catalog": { "name": "Catalogue", "holds": "The list of photos, in one small database", "file": "catalog.sqlite", "dependsOn": "workspace" },
+      "virtual-ipp": { "name": "Print spool", "holds": "A folder where print jobs wait", "file": "ipp-binding.json", "dependsOn": "workspace" }
     },
+    "plans": { "create": "planned: create", "update": "planned: update", "noop": "planned: no change", "delete": "planned: remove" },
     "actions": { "create": "Create", "update": "Update", "noop": "No change", "delete": "Remove" }
   },
   "experiments": [
@@ -20,7 +21,7 @@
       "steps": [
         { "id": "one", "from": "capacity.one", "action": "Go back to the first booth", "say": "One booth may take part.", "more": "Station A is let in. B to E are refused." },
         { "id": "five", "from": "capacity.five", "action": "Change to five booths", "say": "Five booths may take part. The same two resources serve all of them.", "more": "Alchemy planned two updates. On disk, only the settings file was rewritten. The catalogue kept every byte." },
-        { "id": "back", "from": "capacity.back", "action": "Return to one booth", "say": "One booth again, and all seven pictures are still there.", "more": "Fewer stations are let in. Nothing that was saved is touched." }
+        { "id": "back", "from": "capacity.back", "replayTo": "five", "action": "Return to one booth", "say": "One booth again, and all seven pictures are still there.", "more": "Fewer stations are let in. Nothing that was saved is touched." }
       ],
       "conclusion": "A booth is not a resource here. It is a number the workspace remembers and the app reads.",
       "unproven": "The app let five stations in. The test then saved and read back a picture for each, directly through the catalogue and not through the app’s upload. No physical booth took part, and nothing here measures speed or load."
@@ -85,9 +86,9 @@
       "initial": "twelve",
       "choices": true,
       "steps": [
-        { "id": "twelve", "from": "missing.twelve", "action": "Twelve booths", "say": "You get five.", "more": "FRAME allows one to five stations and quietly corrects the number. Alchemy never saw the twelve.", "excerpt": "lab-normalise", "needs": "A decision to allow more, and a test that the app can carry them." },
-        { "id": "cabin", "from": "missing.cabin", "action": "A professional camera cabin", "say": "Nothing happens at all.", "more": "The declaration has no property for a camera, so the wish is dropped before the plan is made.", "excerpt": "lab-normalise", "needs": "A camera driver, a shutter protocol, recovery after a disconnect and a test at the venue." },
-        { "id": "lab", "from": "missing.lab", "action": "Prints from a retail lab", "say": "The wish is written into the settings, and no printer appears.", "more": "No provider knows this printer. The plan shows two ordinary updates and never mentions the gap.", "excerpt": "lab-fallthrough", "needs": "A provider for the lab, a contract, and code that sends orders and hears back." }
+        { "id": "twelve", "from": "missing.twelve", "field": "stationCount", "action": "Twelve booths", "say": "You get five.", "more": "FRAME allows one to five stations and quietly corrects the number. Alchemy never saw the twelve.", "excerpt": "lab-normalise", "needs": "A decision to allow more, and a test that the app can carry them." },
+        { "id": "cabin", "from": "missing.cabin", "field": "camera", "action": "A professional camera cabin", "say": "Nothing happens at all.", "more": "The declaration has no property for a camera, so the wish is dropped before the plan is made.", "excerpt": "lab-normalise", "needs": "A camera driver, a shutter protocol, recovery after a disconnect and a test at the venue." },
+        { "id": "lab", "from": "missing.lab", "field": "printCapability", "action": "Prints from a retail lab", "say": "The wish is written into the settings, and no printer appears.", "more": "No provider knows this printer. The plan shows two ordinary updates and never mentions the gap.", "excerpt": "lab-fallthrough", "needs": "A provider for the lab, a contract, and code that sends orders and hears back." }
       ],
       "conclusion": "A declaration can only ask for what a provider can build.",
       "unproven": "These three requests really ran against the unchanged stack. What it would take to fulfil them is a judgement."

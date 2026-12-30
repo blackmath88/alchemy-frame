@@ -1,3 +1,5 @@
+import { lab } from '../content.generated.js';
+
 export const WORLDS = ['birthday', 'festival', 'enterprise'];
 
 export const CAPABILITIES = [
@@ -13,6 +15,7 @@ export const CAPABILITIES = [
 ];
 
 export const DEPTHS = ['app', 'effect', 'alchemy', 'evidence', 'compare'];
+export const LAB_PANELS = ['roles', 'plan', 'simpler', 'repeat'];
 
 export const DEFAULT_STATE = {
   view: 'entrance',
@@ -25,6 +28,17 @@ export const DEFAULT_STATE = {
 
 function valid(list, value, fallback) {
   return list.includes(value) ? value : fallback;
+}
+
+export function resolveLab(change, stepId) {
+  const experiment = lab.experiments.find(item => item.id === change) ?? lab.experiments[0];
+  const step = experiment.steps.find(item => item.id === stepId)
+    ?? experiment.steps.find(item => item.id === experiment.initial);
+  return { experiment, step };
+}
+
+function labTokens(value, allowed) {
+  return [...new Set((value ?? '').split(',').filter(token => token && allowed(token)))].join(',');
 }
 
 export function parseStateFromLocation(loc = window.location) {
@@ -43,7 +57,7 @@ export function parseStateFromLocation(loc = window.location) {
 
   const viewParam = params.get('view');
   const view =
-    viewParam === 'entrance' || viewParam === 'workspace'
+    viewParam === 'entrance' || viewParam === 'workspace' || viewParam === 'lab'
       ? viewParam
       : hasWorkspaceParam
         ? 'workspace'
@@ -54,6 +68,7 @@ export function parseStateFromLocation(loc = window.location) {
   const story =
     Number.isInteger(storyNum) && storyNum >= 0 && storyNum <= 6 ? storyNum : null;
 
+  const { experiment, step } = resolveLab(params.get('change'), params.get('step'));
   return {
     view,
     world: valid(WORLDS, params.get('world'), DEFAULT_STATE.world),
@@ -61,6 +76,10 @@ export function parseStateFromLocation(loc = window.location) {
     depth: valid(DEPTHS, params.get('depth'), DEFAULT_STATE.depth),
     map: params.get('map') === 'full' ? 'full' : 'focused',
     story,
+    change: experiment.id,
+    step: step.id,
+    labPanels: labTokens(params.get('open'), token => LAB_PANELS.includes(token)),
+    labSources: labTokens(params.get('source'), token => /^[a-z-]+$/.test(token)),
   };
 }
 
@@ -69,6 +88,15 @@ export function serializeStateToHash(state) {
     return '#view=entrance';
   }
   const params = new URLSearchParams();
+  if (state.view === 'lab') {
+    const { experiment, step } = resolveLab(state.change, state.step);
+    params.set('view', 'lab');
+    params.set('change', experiment.id);
+    params.set('step', step.id);
+    if (state.labPanels) params.set('open', state.labPanels);
+    if (state.labSources) params.set('source', state.labSources);
+    return '#' + params.toString();
+  }
   params.set('view', 'workspace');
   params.set('world', state.world);
   params.set('cap', state.cap);
