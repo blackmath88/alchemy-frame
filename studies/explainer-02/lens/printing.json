@@ -1,0 +1,266 @@
+{
+  "headline": "Setting up the test spool left zero jobs. Sending a test image completed one digital job. No paper came out.",
+  "overview": {
+    "answer": "Setting up makes a place for jobs. Printing needs its own request.",
+    "rows": [
+      {
+        "label": "Trigger in booth",
+        "birthday": {
+          "text": "System print dialog",
+          "excerpt": "print-dialog",
+          "line": 204
+        },
+        "festival": {
+          "text": "Dialog or print desk",
+          "excerpt": "print-desk",
+          "line": 147
+        },
+        "enterprise": {
+          "text": "System print dialog",
+          "excerpt": "print-dialog",
+          "line": 204
+        }
+      },
+      {
+        "label": "Where jobs go",
+        "birthday": {
+          "text": "OS or virtual spool",
+          "excerpt": "print-provider",
+          "line": 152
+        },
+        "festival": {
+          "text": "In-memory list",
+          "excerpt": "print-local-layer",
+          "line": 151
+        },
+        "enterprise": {
+          "text": "No shop queue",
+          "empty": true,
+          "excerpt": "print-regional",
+          "line": 90
+        }
+      },
+      {
+        "label": "Created by Alchemy",
+        "birthday": {
+          "text": "Local spool folder",
+          "excerpt": "print-provider",
+          "line": 152
+        },
+        "festival": {
+          "text": "Nothing",
+          "empty": true,
+          "excerpt": "print-local-layer",
+          "line": 151
+        },
+        "enterprise": {
+          "text": "Nothing",
+          "empty": true,
+          "excerpt": "print-regional",
+          "line": 90
+        }
+      },
+      {
+        "label": "Jobs after setup",
+        "birthday": {
+          "text": "Zero",
+          "excerpt": "print-zero",
+          "line": 226
+        },
+        "festival": {
+          "text": "Not set up",
+          "empty": true,
+          "excerpt": "print-local-layer",
+          "line": 151
+        },
+        "enterprise": {
+          "text": "Not set up",
+          "empty": true,
+          "excerpt": "print-regional",
+          "line": 90
+        }
+      },
+      {
+        "label": "Paper printed",
+        "same": {
+          "text": "None in any test",
+          "empty": true,
+          "excerpt": "print-counters",
+          "line": 649
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "No test printed paper, and preparing a place for jobs never sent one.",
+    "changed": "Birthday opens the OS dialog and has a separate local spool test, Festival queues in memory with a mock receipt, and Enterprise has no shop queue."
+  },
+  "shared": [
+    {
+      "label": "Browser rehearsal: a new request joins the queue",
+      "note": "Queued means waiting, not finished. This request stays in the rehearsal.",
+      "excerpts": [
+        "print-submit"
+      ],
+      "focus": [
+        155,
+        156,
+        157
+      ]
+    },
+    {
+      "label": "Local printer test: check for jobs, then send a new one",
+      "note": "Setup gives the test a place to put jobs. It does not send an image.",
+      "excerpts": [
+        "print-zero",
+        "print-job"
+      ],
+      "focus": [
+        224,
+        225,
+        226,
+        231,
+        233,
+        235
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "birthday": {
+        "say": "The guest asks to print the saved original.",
+        "code": {
+          "excerpt": "print-sheet",
+          "lines": [
+            192,
+            197
+          ],
+          "focus": [
+            192,
+            193,
+            197
+          ]
+        }
+      },
+      "festival": {
+        "say": "The operator picks a saved photo to queue at the rehearsal desk.",
+        "fragments": [
+          {
+            "excerpt": "print-desk",
+            "line": 147,
+            "text": "processButton(p,h,'Queue digital print')"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The guest asks to print the saved original.",
+        "code": {
+          "excerpt": "print-sheet",
+          "lines": [
+            192,
+            197
+          ],
+          "focus": [
+            192,
+            193,
+            197
+          ]
+        }
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "The guest gets the system print dialog.",
+        "fragments": [
+          {
+            "excerpt": "print-dialog",
+            "line": 204,
+            "text": "window.print()"
+          }
+        ]
+      },
+      "festival": {
+        "say": "The rehearsal holds jobs in memory.",
+        "fragments": [
+          {
+            "excerpt": "print-local-layer",
+            "line": 151,
+            "text": "world.prints.push(job)"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The guest gets the system print dialog.",
+        "fragments": [
+          {
+            "excerpt": "print-dialog",
+            "line": 204,
+            "text": "window.print()"
+          }
+        ],
+        "missing": {
+          "title": "No queue for sending prints to shops",
+          "text": "The campaign team would need to build shop routing. Shop operators would need to test their printers and agree who handles failures and handover."
+        }
+      }
+    },
+    "resource": {
+      "birthday": {
+        "say": "In the separate local test, setup makes a spool folder and a settings file. It submits nothing.",
+        "code": {
+          "excerpt": "print-provider",
+          "lines": [
+            151,
+            161
+          ],
+          "focus": [
+            152,
+            155,
+            160,
+            161
+          ]
+        }
+      },
+      "festival": {
+        "say": "The offline rehearsal needs no installed printer or spool folder."
+      },
+      "enterprise": {
+        "say": "The local dialog sets up no shop destination."
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "The local test records one completed digital job, not a sheet of paper.",
+        "code": {
+          "excerpt": "print-counters",
+          "lines": [
+            644,
+            649
+          ],
+          "focus": [
+            644,
+            647,
+            649
+          ]
+        }
+      },
+      "festival": {
+        "say": "The rehearsal writes a pretend printer receipt. Nobody gets a print.",
+        "fragments": [
+          {
+            "excerpt": "print-synthetic-receipt",
+            "line": 165,
+            "text": "printer: \"synthetic-printer-1\""
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The guest must pick a printer and send the job. The dialog does not confirm that anyone got a print."
+      }
+    }
+  },
+  "boundary": {
+    "title": "Two tests, not one print journey",
+    "text": "The browser rehearsal writes a mock receipt. The local test sends its own PNG, not the guest’s photo. The browser does not send that job. No physical printer takes part."
+  }
+}

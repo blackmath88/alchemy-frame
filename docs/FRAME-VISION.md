@@ -20,6 +20,10 @@ Show how the activity grows in three ways. Volume changes the number of particip
 
 Follow **Capture → Save → Process → Deliver**. A single familiar photograph can anchor the story. Preserve identity within a run. A replayed fixture in another scope is a different record. Never imply that an audience permission travels with the bytes.
 
+### Three kinds of growth, kept apart
+
+Explainer 02 showed that these must not share one picture. **More of the same** changes a number: one booth to five kept two resources and rewrote one file. **Something new** adds a resource and the code that uses it: a print queue prints nothing by itself. **Several owners** adds decisions no declaration can express. Say which kind a scene is about, and never let the one-to-five run stand in for a move from Birthday to Festival. [What was observed](../studies/explainer-02/EVIDENCE.md)
+
 ## How people find their way
 
 The accepted groundwork is the structure of Layout 03 and the richer direction of 04. Keep the white drawing surface, restrained type, blue system drawings, red selection, original scale illustrations, working app access, persistent left story rail and selectable map. The current icons, app skins and technical navigation are open to refinement. Redesigning the embedded products is lower priority.

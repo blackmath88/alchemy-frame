@@ -1,0 +1,231 @@
+{
+  "headline": "“Take photo” runs the same code in all three worlds. Only the source of the picture changes.",
+  "overview": {
+    "answer": "Yes, between the three built-in sources. A new camera needs new code.",
+    "rows": [
+      {
+        "label": "Shutter command",
+        "same": {
+          "text": "Shared in all three",
+          "excerpt": "camera-consume",
+          "line": 230
+        }
+      },
+      {
+        "label": "Picture comes from",
+        "birthday": {
+          "text": "Garden replay",
+          "excerpt": "camera-caller",
+          "line": 224
+        },
+        "festival": {
+          "text": "Each station’s replay",
+          "excerpt": "camera-caller",
+          "line": 224
+        },
+        "enterprise": {
+          "text": "Generated image",
+          "excerpt": "camera-select",
+          "line": 228
+        }
+      },
+      {
+        "label": "Webcam possible",
+        "birthday": {
+          "text": "Yes",
+          "excerpt": "camera-select",
+          "line": 227
+        },
+        "festival": {
+          "text": "Yes",
+          "excerpt": "camera-select",
+          "line": 227
+        },
+        "enterprise": {
+          "text": "No",
+          "excerpt": "camera-toggle",
+          "line": 1143
+        }
+      },
+      {
+        "label": "Professional camera",
+        "birthday": {
+          "text": "Not needed",
+          "excerpt": "camera-caller",
+          "line": 224
+        },
+        "festival": {
+          "text": "Nobody wrote it",
+          "empty": true,
+          "excerpt": "camera-adapter",
+          "line": 112
+        },
+        "enterprise": {
+          "text": "Nobody wrote it",
+          "empty": true,
+          "excerpt": "camera-adapter",
+          "line": 112
+        }
+      },
+      {
+        "label": "Created by Alchemy",
+        "same": {
+          "text": "Nothing",
+          "empty": true,
+          "excerpt": "camera-permission",
+          "line": 21
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "The shutter button, CaptureDraftPhoto command and CaptureInput request stay identical across all three worlds.",
+    "changed": "Only the input branch changes: garden replay or webcam for Birthday, station replay or webcam for Festival, and a generated PNG for Enterprise."
+  },
+  "shared": [
+    {
+      "label": "The caller says which input is available",
+      "note": "Enterprise passes no scenic source. Birthday and Festival pass their own.",
+      "excerpts": [
+        "camera-caller"
+      ],
+      "focus": [
+        223,
+        224
+      ]
+    },
+    {
+      "label": "The command turns that into one input, then asks for a picture",
+      "note": "Three possible inputs in one expression. Reading the picture no longer depends on which one it was. The command still looks once more, to note where the picture came from.",
+      "excerpts": [
+        "camera-select",
+        "camera-consume",
+        "camera-provide"
+      ],
+      "focus": [
+        227,
+        228,
+        230,
+        231,
+        244
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "One picture, as PNG data. The command asks CaptureInput for a frame and never names a device.",
+        "seeAbove": "command.ts, lines 230–231"
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "A garden replay, until the guest switches on the laptop webcam.",
+        "fragments": [
+          {
+            "excerpt": "camera-select",
+            "line": 228,
+            "text": "scenic ? {kind:'local-replay', source:scenic}"
+          },
+          {
+            "excerpt": "camera-select",
+            "line": 227,
+            "text": "useWebcam ? {kind:'local-webcam'}"
+          }
+        ]
+      },
+      "festival": {
+        "say": "Each station plays its own scene. A laptop webcam can still take over.",
+        "fragments": [
+          {
+            "excerpt": "camera-select",
+            "line": 228,
+            "text": "scenic ? {kind:'local-replay', source:scenic}"
+          }
+        ],
+        "missing": {
+          "title": "No professional cabin adapter",
+          "text": "Someone must write a fourth input. That means a driver, a shutter protocol, recovery after a disconnect and a test at the venue."
+        }
+      },
+      "enterprise": {
+        "say": "A generated image. The webcam switch does nothing here.",
+        "fragments": [
+          {
+            "excerpt": "camera-select",
+            "line": 228,
+            "text": ": {kind:'generated'}"
+          }
+        ],
+        "code": {
+          "excerpt": "camera-toggle",
+          "lines": [
+            1143,
+            1143
+          ]
+        },
+        "missing": {
+          "title": "No vendor camera adapter",
+          "text": "Every supported venue camera needs its own adapter and somebody who owns the installation."
+        }
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "Nothing. Alchemy creates no camera in any of the three worlds, and no plan can grant permission to use one.",
+        "none": true
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "With the webcam off, the app uses the replay. If a webcam is on but delivers no frame, the capture fails.",
+        "code": {
+          "excerpt": "camera-adapter",
+          "lines": [
+            115,
+            119
+          ],
+          "focus": [
+            116,
+            117
+          ]
+        }
+      },
+      "festival": {
+        "say": "It copies the current video frame to a canvas and saves that as PNG. No shutter fires.",
+        "code": {
+          "excerpt": "camera-canvas",
+          "lines": [
+            134,
+            135
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "It reads the PNG that is already on the page. No optics are involved.",
+        "code": {
+          "excerpt": "camera-adapter",
+          "lines": [
+            120,
+            124
+          ],
+          "focus": [
+            121,
+            124
+          ]
+        }
+      }
+    }
+  },
+  "boundary": {
+    "title": "A shared save is a different claim",
+    "text": "FRAME 05 starts from a finished WebP file. It shows that saving is shared, and says nothing about cameras.",
+    "code": {
+      "excerpt": "camera-frame05",
+      "lines": [
+        21,
+        21
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "headline": "All three browser trials read back the same photo. Reloading kept the device copies and lost the temporary copy.",
+  "overview": {
+    "answer": "Only in device storage; temporary memory clears on reload in every world.",
+    "rows": [
+      {
+        "label": "Save and read code",
+        "same": { "text": "Shared in all three", "excerpt": "save-core", "line": 11 }
+      },
+      {
+        "label": "Storage options",
+        "same": { "text": "Memory or IndexedDB", "excerpt": "save-binding", "line": 85 }
+      },
+      {
+        "label": "After reload (memory)",
+        "same": { "text": "Lost in all three", "empty": true, "excerpt": "save-reload", "line": 392 }
+      },
+      {
+        "label": "After reload (device)",
+        "birthday": { "text": "1 copy kept", "excerpt": "save-reload", "line": 392 },
+        "festival": { "text": "5 copies kept", "excerpt": "save-reload", "line": 392 },
+        "enterprise": { "text": "3 copies kept", "excerpt": "save-reload", "line": 392 }
+      },
+      {
+        "label": "Dedicated server",
+        "same": { "text": "None", "empty": true, "excerpt": "save-device", "line": 38 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "The save-and-verify workflow, memory vs. IndexedDB choice, and reload outcome are identical across all three worlds.",
+    "changed": "Only the number of saved keys changes: one for Birthday, five for Festival, and three for Enterprise."
+  },
+  "shared": [
+    {
+      "label": "Save the original, open it again and compare every byte",
+      "note": "The check is the same for the birthday, the festival and the campaign.",
+      "excerpts": ["save-core"],
+      "focus": [11, 13, 14, 16, 17]
+    },
+    {
+      "label": "Reload the page and check which copies remain",
+      "note": "The device option saves to this browser profile. It is not a backup.",
+      "excerpts": ["save-reload"],
+      "focus": [391, 392]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "Keep the original exactly as it came in.",
+        "seeAbove": "workflow.ts, lines 11–17"
+      }
+    },
+    "binding": {
+      "same": {
+        "say": "Choose temporary memory or device storage. Changing the setting does not move earlier saves."
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "One browser profile holds the device copies. The trial does not give each event its own server."
+      }
+    },
+    "behaviour": {
+      "same": {
+        "say": "In the reload check, the temporary copy vanished. Nine device copies stayed.",
+        "seeAbove": "workflow.json, line 392"
+      }
+    }
+  }
+}

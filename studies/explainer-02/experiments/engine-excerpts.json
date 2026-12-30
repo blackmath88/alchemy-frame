@@ -1,0 +1,48 @@
+{
+  "package": "alchemy",
+  "version": "2.0.0-beta.87",
+  "excerpts": {
+    "engine-unknown": {
+      "path": "src/Plan.ts",
+      "lines": [
+        929,
+        939
+      ],
+      "highlight": [
+        938,
+        939
+      ],
+      "sha256": "07f9e4bddd9fe6be16685cdd668234fc025738a0a86fda81d5bd6c8984b24439",
+      "caption": "Alchemy: when the provider names nothing that stays the same, everything about the resource counts as changed.",
+      "text": "        const surviving: Exposure =\n          stables.length > 0\n            ? {\n                value: new Output.ResourceExpr(\n                  resourceExpr.src,\n                  Object.fromEntries(stables.map((stable) => [stable, oldState.attr?.[stable]])),\n                ),\n                extent: `stables:${[...stables].sort().join(\",\")}`,\n              }\n            : // if there are no stable properties, treat every property as changed\n              nothing;"
+    },
+    "engine-default": {
+      "path": "src/Plan.ts",
+      "lines": [
+        1989,
+        1995
+      ],
+      "highlight": [
+        1990,
+        1993,
+        1995
+      ],
+      "sha256": "6f06a93ced4f122cc8211223f274c55188e5217560bc131e114148ea99ba4081",
+      "caption": "Alchemy: without an answer from the provider it compares the properties itself, and an unknown value counts as a change.",
+      "text": "              (diff) =>\n                diff ??\n                ({\n                  action:\n                    havePropsChanged(oldProps, news) ||\n                    bindingDiffs.some((b) => b.action !== \"noop\")\n                      ? \"update\""
+    },
+    "engine-stables": {
+      "path": "src/Diff.ts",
+      "lines": [
+        26,
+        30
+      ],
+      "highlight": [
+        29
+      ],
+      "sha256": "1be507b5ef6e527340e89e008d71ff1a744970630a3ce247238c6812ec9770bb",
+      "caption": "Alchemy: a provider may say which properties an update leaves alone.",
+      "text": "export interface UpdateDiff {\n  action: \"update\";\n  /** properties that won't change as part of this update */\n  stables?: string[];\n}"
+    }
+  }
+}

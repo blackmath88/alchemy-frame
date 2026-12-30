@@ -1,0 +1,800 @@
+/* FRAME Explainer 02 · System Map
+   Calm architectural diagram: white ground, Geist, thin rules, blue drawings, dark text, red only for selection.
+   No cards, badges, gradients or shadows. Smallest text 12 px. */
+
+/* ==================== MAP HEADER BAR ==================== */
+
+.map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-height: 44px;
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+
+.map-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.map-view-btn {
+  position: relative;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.map-view-btn:hover {
+  color: var(--ink);
+}
+
+.map-view-btn[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 620;
+  border-bottom-color: var(--ink);
+}
+
+.map-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.map-depth-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-toggle-btn {
+  font: 550 12.5px/1.3 var(--font-sans);
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.map-toggle-btn:hover,
+.map-toggle-btn[aria-pressed='true'] {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+/* ==================== STAGE & CANVAS ==================== */
+
+.map-canvas {
+  position: relative;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.map-parts-stage {
+  position: relative;
+  height: 338px;
+  background: var(--surface);
+}
+
+.map-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.map-edge-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Unboxed labels sitting cleanly beside lines */
+.edge-label {
+  position: absolute;
+  font: 500 12px/1.15 var(--font-sans);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.edge-label.is-main {
+  color: var(--blue-deep);
+  font-weight: 560;
+}
+
+.edge-label.is-muted {
+  color: var(--muted);
+}
+
+.edge-label.is-hot {
+  color: var(--red);
+  font-weight: 620;
+}
+
+.edge-label.is-wrap {
+  white-space: normal;
+  width: 66px;
+  text-align: center;
+}
+
+/* ==================== MAP NODES (NO CARDS, NO BADGES) ==================== */
+
+.map-node {
+  position: absolute;
+  transform: translate(-50%, 0);
+  width: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 0 2px;
+  z-index: 3;
+  transition: opacity 150ms ease;
+}
+
+.node-copy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-node:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* Quiet / dimmed depths */
+.map-node.is-quiet {
+  opacity: 0.74;
+}
+
+.map-node.is-quiet:hover,
+.map-node.is-quiet:focus-visible {
+  opacity: 1;
+}
+
+.map-node.is-dimmed {
+  opacity: 0.62;
+}
+
+.map-node.is-dimmed:hover,
+.map-node.is-dimmed:focus-visible {
+  opacity: 0.92;
+}
+
+.map-node.is-no-resource {
+  opacity: 0.74;
+}
+
+.map-node.is-no-resource.is-selected,
+.map-node.is-no-resource:hover,
+.map-node.is-no-resource:focus-visible {
+  opacity: 1;
+}
+
+/* Concrete drawing frame: encodes honest state via line & fill (greyscale-proof) */
+.node-figure {
+  position: relative;
+  width: 58px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+  background: var(--blue-wash);
+  border: 1.5px solid var(--blue);
+  flex-shrink: 0;
+}
+
+.concrete-icon {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+/* Abstract capability title */
+.node-cap {
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cap-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.node-cap strong {
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* Concrete world description */
+.node-concrete {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  max-width: 100%;
+}
+
+/* Status word: shown only on selected part and anything not built */
+.node-status {
+  margin-top: 2px;
+  font: 500 12px/1.15 var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.node-sim-saved {
+  margin-top: 2px;
+  font: 550 12px/1.15 var(--font-mono);
+  color: var(--blue-deep);
+  white-space: nowrap;
+}
+
+/* ==================== HONEST STATE ENCODINGS ==================== */
+
+/* Working (operational): crisp solid blue border + light blue tint */
+.map-node.status-operational .node-figure {
+  background: #eaf1fe;
+  border: 1.5px solid var(--blue);
+  color: var(--blue);
+}
+
+/* Simulated: double border + white ground (distinct from solid working in color & greyscale) */
+.map-node.status-simulated .node-figure {
+  background: #ffffff;
+  border: 3px double var(--blue);
+  color: #2b56a6;
+}
+
+/* Manual (done by a person): dotted outline + slate ink */
+.map-node.status-manual .node-figure {
+  background: #ffffff;
+  border: 2px dotted #3a4351;
+  color: #3a4351;
+}
+
+.map-node.status-manual .cap-icon {
+  color: #3a4351;
+}
+
+/* Proposed (not built): dashed outline, transparent fill, dashed icon strokes — never looks active */
+.map-node.status-proposed .node-figure {
+  background: transparent;
+  border: 1.5px dashed #7f8c9f;
+  color: #7a879a;
+}
+
+.map-node.status-proposed .concrete-icon path {
+  stroke-dasharray: 2.6 2.2;
+}
+
+.map-node.status-proposed .cap-icon {
+  color: #7a879a;
+}
+
+.map-node.status-proposed .node-cap {
+  color: #4f5968;
+}
+
+.map-node.status-proposed .node-concrete {
+  color: var(--muted);
+}
+
+/* Absent (not in this world): faint dashed outline, low-opacity icon, diagonal strike */
+.map-node.status-absent .node-figure {
+  background: transparent;
+  border: 1px dashed #b5becb;
+  color: #9ba4b2;
+}
+
+.map-node.status-absent .concrete-icon {
+  opacity: 0.35;
+}
+
+.map-node.status-absent .node-figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid #9ba4b2;
+  transform: rotate(-32deg) translateY(22px);
+  pointer-events: none;
+}
+
+.map-node.status-absent .node-cap,
+.map-node.status-absent .node-concrete,
+.map-node.status-absent .cap-icon {
+  color: #7c8594;
+}
+
+/* ==================== SELECTION & NEIGHBOURS ==================== */
+
+.map-node:hover .node-cap strong {
+  color: var(--red);
+}
+
+/* Direct neighbour in Selected view: crisp blue underline emphasis */
+.map-node.is-neighbour .node-cap strong {
+  color: var(--blue-deep);
+}
+
+/* Selected node: red ONLY here, preserving state's own line style (dashed stays dashed!) */
+.map-node.is-selected {
+  z-index: 5;
+  opacity: 1;
+}
+
+.map-node.is-selected .node-figure {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.map-node.is-selected.status-operational .node-figure {
+  background: var(--red-wash);
+}
+
+.map-node.is-selected .cap-icon,
+.map-node.is-selected .node-cap,
+.map-node.is-selected .node-cap strong,
+.map-node.is-selected .node-status {
+  color: var(--red);
+}
+
+.map-node.is-selected .node-status {
+  font-weight: 600;
+}
+
+/* ==================== RESOURCES BAND ("WHAT MUST EXIST?") ==================== */
+
+.map-ground-line {
+  position: relative;
+  height: 10px;
+  border-top: 1px solid var(--blue);
+  color: var(--blue);
+}
+
+.map-ground-line svg {
+  display: block;
+  width: 100%;
+  height: 9px;
+  opacity: 0.42;
+}
+
+.map-resources-stage {
+  position: relative;
+  padding: 28px 8px 12px;
+  background: var(--surface);
+}
+
+.map-resources-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.map-res-deps-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.map-res-deps {
+  display: block;
+  width: 100%;
+  height: 18px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.map-resources-dep {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.map-resource-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  padding: 4px 6px;
+}
+
+.res-art {
+  width: 68px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+}
+
+.res-art svg {
+  width: 64px;
+  height: 50px;
+  display: block;
+}
+
+.map-resource-node strong {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 620;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.res-holds {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  max-width: 24ch;
+}
+
+.res-state {
+  margin-top: 3px;
+  font: 500 12px/1.2 var(--font-mono);
+  color: var(--blue-deep);
+}
+
+/* Per-world resource states (greyscale-distinguishable) */
+.map-resource-node.res-shared .res-art {
+  border-bottom: 3px double var(--blue);
+}
+
+.map-resource-node.res-not-in-this-run .res-art,
+.map-resource-node.res-missing .res-art {
+  color: #7a879a;
+}
+
+.map-resource-node.res-not-in-this-run .res-art svg path,
+.map-resource-node.res-not-in-this-run .res-art svg ellipse,
+.map-resource-node.res-missing .res-art svg path,
+.map-resource-node.res-missing .res-art svg ellipse {
+  fill: transparent;
+  stroke-dasharray: 3 2.5;
+}
+
+.map-resource-node.res-not-in-this-run strong,
+.map-resource-node.res-missing strong {
+  color: var(--muted);
+}
+
+.map-resource-node.res-not-in-this-run .res-state,
+.map-resource-node.res-missing .res-state {
+  color: var(--muted);
+}
+
+.map-resource-node.is-selected-resource .res-art,
+.map-resource-node.is-selected-resource strong,
+.map-resource-node.is-selected-resource .res-state {
+  color: var(--red);
+}
+
+.map-resource-node.is-selected-resource.res-shared .res-art {
+  border-bottom-color: var(--red);
+}
+
+/* Resource notes & Lab link */
+.map-resource-notes {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.map-resource-notes p {
+  margin: 0;
+}
+
+.map-resource-why strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.map-resource-disclaimer {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-lab-link {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-lab-link:hover {
+  color: var(--red);
+}
+
+/* ==================== COMPACT LEGEND FOOTER ==================== */
+
+.map-footer {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.legend-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.swatch-box {
+  width: 14px;
+  height: 10px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch-working {
+  background: #eaf1fe;
+  border: 1.5px solid var(--blue);
+}
+
+.swatch-simulated {
+  background: #ffffff;
+  border: 3px double var(--blue);
+}
+
+.swatch-proposed {
+  background: transparent;
+  border: 1.5px dashed #7f8c9f;
+}
+
+.swatch-selected {
+  background: var(--red-wash);
+  border: 1.5px solid var(--red);
+}
+
+.legend-selected-text {
+  color: var(--red);
+  font-weight: 560;
+}
+
+/* ==================== TABLET ADJUSTMENTS (768px - 960px) ==================== */
+
+@media (max-width: 960px) and (min-width: 768px) {
+  .map-node {
+    width: 98px;
+  }
+}
+
+/* ==================== PHONE VERTICAL READING (< 768px) ==================== */
+
+@media (max-width: 767px) {
+  .map-bar {
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .map-view-switch {
+    width: 100%;
+    gap: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map-view-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  .map-bar-actions {
+    min-height: 44px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .map-toggle-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .map-parts-stage {
+    height: 556px;
+  }
+
+  /* Fixed 2-column vertical spine: left column = main path top to bottom; right = branches */
+  .map-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44%;
+    max-width: 164px;
+    height: 76px;
+    min-height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 7px;
+    padding: 4px 4px;
+  }
+
+  .map-node[data-phone-col='0'] {
+    left: 25% !important;
+  }
+
+  .map-node[data-phone-col='1'] {
+    left: 75% !important;
+  }
+
+  .map-node[data-phone-row='0'] {
+    top: 9% !important;
+  }
+
+  .map-node[data-phone-row='1'] {
+    top: 29.5% !important;
+  }
+
+  .map-node[data-phone-row='2'] {
+    top: 50% !important;
+  }
+
+  .map-node[data-phone-row='3'] {
+    top: 70.5% !important;
+  }
+
+  .map-node[data-phone-row='4'] {
+    top: 91% !important;
+  }
+
+  .node-figure {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .concrete-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .node-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .node-cap {
+    margin-top: 0;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .cap-icon {
+    display: none;
+  }
+
+  .node-cap strong {
+    font-size: 12.5px;
+  }
+
+  .node-concrete {
+    margin-top: 1px;
+    font-size: 12px;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .node-status,
+  .node-sim-saved {
+    margin-top: 1px;
+    font-size: 12px;
+  }
+
+  .map-resources-stage {
+    padding: 12px 2px 10px;
+  }
+
+  .map-resources-row {
+    gap: 6px;
+    padding-top: 26px;
+  }
+
+  .res-art {
+    width: 52px;
+    height: 40px;
+  }
+
+  .res-art svg {
+    width: 48px;
+    height: 38px;
+  }
+
+  .map-resource-node strong {
+    font-size: 12.5px;
+  }
+
+  .res-holds {
+    font-size: 12px;
+  }
+
+  .map-lab-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 359px) {
+  .map-node {
+    width: 45%;
+    gap: 5px;
+    padding: 2px;
+  }
+
+  .map-node[data-phone-col='0'] {
+    left: 24% !important;
+  }
+
+  .map-node[data-phone-col='1'] {
+    left: 76% !important;
+  }
+
+  .node-figure {
+    width: 40px;
+    height: 40px;
+  }
+
+  .concrete-icon {
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,6 +1,24 @@
 # FRAME V2 handoff
 
-## HTML explainer 01 · ready for the owner's visual review
+## HTML explainer 02 · ready for the owner's visual review
+
+[Review copy](https://frame-html-explainer-02.imbodi55.workers.dev/) · [Study, commands and direct links](../studies/explainer-02/README.md) · [Evidence index](../studies/explainer-02/EVIDENCE.md) · branch `study/frame-html-explainer-02`, built on PR 14 at `5ab1531`. Not merged, no Effect UI port. Earlier studies, receipts and previews are unchanged.
+
+**What is new.** Alchemy and Effect each have an experiment a visitor can operate. The map answers a second question, what must exist. Every comparison opens with an answer and an overview. Booth, people and scenes were redrawn by one set of rules. On a 390 px phone the folded Camera comparison is about 1,220 px tall instead of 5,644.
+
+**What was learned about Alchemy.** An update in a plan means “this may change”. From one booth to five it planned two and wrote one file. It repairs what a provider checks and misses what nobody checks. The provider decides what a resource is, what is compared and what removal deletes.
+
+**Design decisions worth keeping.** The floor line: what guests see above, what Alchemy manages below, and the two never counted together. Resources keep their place between steps. A sentence first, numbers second, source folded. Recorded facts are never typed into rendering code. Red marks only the visitor's choice.
+
+**Checked on 30 December 2026**, Node 25.8.2 on macOS, desktop browsers with emulated phone sizes and touch. Repository typecheck and build, 20 browser and 16 companion tests. For the study 18 content tests, and in Chromium, Firefox and WebKit: 71 general checks, the two experiments, 588 layouts at twelve widths including 200 % zoom, and 98 accessibility scans without a violation. The review copy passed 48 visitor checks per browser and equals the local build file by file. A fresh clone reproduced the recording and the build.
+
+**Reviewed by models, not people.** Three read-only reviews (newcomer, TypeScript, infrastructure) and three judges from other labs found factual errors, which were checked against the source, corrected and tested. The judges saw the build before those corrections.
+
+**Limits.** No newcomer, physical phone or screen reader has tried it. The German apps still look like another product. The camera stage is a drawing of the source. In the shutter command a plain parameter would do; Storage is the stronger case for Effect.
+
+**For the Effect UI port.** Keep `experiments/`, `content/` and `lens/` as they are. Port the lab stage first: it has the clearest state (experiment, step, open evidence), all of it in the URL. Then the camera stage, then the map. A small change to FRAME's provider is worth its own review: name the folder as stable, and let the print queue provider check that its folder exists.
+
+## HTML explainer 01 · reviewed, continued in 02
 
 [Study, local command and direct links](../studies/explainer-01/README.md) · [Evidence index](../studies/explainer-01/EVIDENCE.md) · branch `study/frame-html-explainer-01` from `dbe9fc0`. Nothing merged, deployed or ported to Effect UI. Only this file and `studies/explainer-01/` changed.
 

@@ -1,0 +1,49 @@
+{
+  "id": "printing",
+  "name": "Printing",
+  "question": "We set up the printer. Why are there zero jobs?",
+  "claim": "In the native FRAME 05 run, provisioning left zero jobs; an explicit Print-Job completed one digital job without printing paper.",
+  "shared": {
+    "status": "changed",
+    "excerpts": ["print-dialog", "print-submit", "print-provider", "print-run", "print-counters"],
+    "why": "The saved-photo button opens an OS dialog. The Foldkit rehearsal calls printPhoto through LocalPrintSpooler and records a synthetic completion. The native FRAME 05 runner applies VirtualIppSpool and calls IPP directly. Neither its job nor its setup came from the browser button."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "System print dialog; separate birthday-profile virtual spool test",
+      "count": "1 digital job in the separate test; 0 physical printers tested",
+      "presence": "operational",
+      "requirement": {"text": "Let the guest print the saved original. The booth can prepare a sheet, but the adult chooses a printer in the system dialog.", "excerpts": ["print-button", "print-sheet", "print-dialog"]},
+      "binding": {"text": "Print photo opens OpenPrintDialog and calls window.print(). Separately, the native test binds VirtualIppLayer to the applied spool path.", "excerpts": ["print-dialog", "print-run"]},
+      "resource": {"text": "In the native birthday-profile run, Alchemy creates a local spool directory and descriptor. That prepares a resource, not a print request or a paper printer.", "excerpts": ["print-stack", "print-provider"]},
+      "behaviour": {"text": "Setup and validation left zero jobs. Only an explicit Print-Job wrote the separate test PNG and completed one digital job. No paper was printed.", "excerpts": ["print-zero", "print-job", "print-counters"]},
+      "proof": {"text": "The native receipt records 0 jobs before, 1 after and job state 9. A Linux recheck matched the outcome but not the PNG digest. It did not print the party WebP.", "kind": "recorded", "links": [{"label": "Native FRAME 05 spool and job receipt", "path": "studies/frame-05/native.json"}, {"label": "Handoff: Linux recheck and digest mismatch", "path": "docs/HANDOFF.md"}]}
+    },
+    "festival": {
+      "concrete": "Foldkit rehearsal print desk; optional local companion spool",
+      "count": "1 copy per rehearsal request",
+      "presence": "simulated",
+      "requirement": {"text": "An operator picks a saved photo at the print desk. A photo listed as available is not already a submitted print job.", "excerpts": ["print-desk"]},
+      "binding": {"text": "Offline, the click reaches printPhoto with LocalPrintSpooler. Connected mode instead sends event, station and photo ID through PrintCompanionPhoto.", "excerpts": ["print-local-call", "print-local-layer", "print-connected-call"]},
+      "resource": {"text": "The rehearsal submits to an in-process list. The connected route needs a bound file spool or virtual IPP service; a real print desk needs its own printer integration.", "excerpts": ["print-local-layer", "print-connected-resource"]},
+      "behaviour": {"text": "A new printPhoto request returns queued. In the rehearsal, the same action then calls processPrint and records a synthetic receipt. Neither step produces paper.", "excerpts": ["print-submit", "print-local-call", "print-synthetic-receipt"]},
+      "proof": {"text": "The Foldkit Story test supplies its own digital receipt. That checks the UI flow, not IPP; the printer setup and completed native job belong to the separate birthday-profile run.", "kind": "simulation", "links": [{"label": "Foldkit Story test with supplied completion", "path": "browser/tests/story.test.ts"}, {"label": "Separate native printer receipt", "path": "studies/frame-05/native.json"}]}
+    },
+    "enterprise": {
+      "concrete": "Proposed retail queue; local print dialog remains available",
+      "count": "0 implemented regional queues",
+      "presence": "proposed",
+      "requirement": {"text": "Route a retail print to the right shop without sending music or sports captures there. Each site would need an assigned destination and approval rules.", "excerpts": ["print-regional"]},
+      "binding": {"text": "The campaign booth can still ask the local OS to print a saved image. No regional queue adapter binds it to a retail destination.", "excerpts": ["print-button", "print-dialog", "print-regional"]},
+      "resource": {"text": "Shop operators would need an authorised queue, tested printers and supplies. A local Alchemy spool descriptor supplies none of that.", "excerpts": ["print-provider", "print-regional"]},
+      "behaviour": {"text": "The local dialog still leaves selection and sending to the user. Cross-site routing, retry rules and confirming a handover remain to be built.", "excerpts": ["print-dialog", "print-regional"]},
+      "proof": {"text": "Foldkit labels the regional queue design only. FRAME 04’s order action increments a local counter; it is not an implemented retail queue.", "kind": "proposal", "links": [{"label": "Foldkit campaign explanation", "path": "browser/src/frame/worldViews.ts"}, {"label": "Separate FRAME 04 synthetic order handler", "path": "studies/frame-04/shared/frame.js"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Set up a repeatable local spool without guessing where jobs should be written.",
+    "moved": "The Alchemy provider owns the spool directory and descriptor. The application still chooses a photo and submits work to a consumer.",
+    "remains": "The print operator needs a real destination, paper and a way to handle failures and confirm handover. A queued or virtual job is not proof of paper.",
+    "simpler": "For one birthday print, open the saved picture and use the system print dialog rather than running a spool service."
+  }
+}

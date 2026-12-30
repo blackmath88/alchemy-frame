@@ -1,0 +1,49 @@
+{
+  "id": "processing",
+  "name": "Processing",
+  "question": "Can I change a copy without changing the original?",
+  "claim": "FRAME 05’s browser decoration leaves the original unchanged; Foldkit’s festival review runs a separate thumbnail operation.",
+  "shared": {
+    "status": "changed",
+    "excerpts": ["process-sticker", "process-artist", "process-thumb"],
+    "why": "The FRAME 05 browser makes a framed PNG on a canvas; the native sticker control writes an SVG and checks it separately. The Foldkit festival rehearsal calls process for a thumbnail. The FRAME 05 saveAndRetrieve call queues a request but runs no worker."
+  },
+  "worlds": {
+    "birthday": {
+      "concrete": "A framed PNG beside the original",
+      "count": "1 verified browser copy",
+      "presence": "operational",
+      "requirement": {"text": "Add a frame without losing the unedited picture.", "excerpts": ["process-sticker", "process-verify"]},
+      "binding": {"text": "The FRAME 05 sticker action reads the original through the chosen PhotoStore and calls decorate with a birthday frame.", "excerpts": ["save-studio", "process-sticker"]},
+      "resource": {"text": "The browser needs the original WebP and a canvas. It returns the framed PNG in memory; no Alchemy resource is needed for the edit.", "excerpts": ["process-canvas", "process-verify"]},
+      "behaviour": {"text": "It hashes the PNG and rereads the original. The native control instead stores a star SVG; it is not the browser output.", "excerpts": ["process-verify", "process-native"]},
+      "proof": {"text": "The browser receipt verifies different copy and original digests. The separate native run checks its stored SVG and sees no resource changes.", "kind": "recorded", "links": [{"label": "Browser sticker receipt", "path": "docs/studies/frame-05/workflow.json"}, {"label": "Native SVG control", "path": "studies/frame-05/native.json"}]}
+    },
+    "festival": {
+      "concrete": "Artist thumbnail before stage review",
+      "count": "1 thumbnail per selected review action",
+      "presence": "operational",
+      "requirement": {"text": "Prepare the selected artist photo for review without approving it or starting a print.", "excerpts": ["process-controls", "process-artist-result"]},
+      "binding": {"text": "Process for review sends prepare-review for station E. The Foldkit browser runs process with a local PhotoStore and fault handler.", "excerpts": ["process-artist", "process-artist-call", "process-thumb"]},
+      "resource": {"text": "The operation reads pixels into a transient Effect store and puts the thumbnail under a separate key. The browser album keeps the result.", "excerpts": ["process-artist-call", "process-thumb", "process-artist-result"]},
+      "behaviour": {"text": "A thumbnail is prepared and recorded. Approval is still a separate click, and the stage displays the original rather than the thumbnail.", "excerpts": ["process-artist-result", "process-controls", "display-stage"]},
+      "proof": {"text": "The replay receipt records processing and stage changes. The domain test asserts preparation makes a thumbnail but leaves approval and print receipt unset.", "kind": "recorded", "links": [{"label": "Foldkit replay receipt", "path": "evidence/v2/birthday-to-festival.json"}, {"label": "Artist preparation domain test", "path": "browser/tests/frame.test.ts"}]}
+    },
+    "enterprise": {
+      "concrete": "Proposed activation-specific output recipes",
+      "count": "0 verified activation-specific processors",
+      "presence": "proposed",
+      "requirement": {"text": "A retail print might need a template; a sports competition would also need a scoring rule. Neither follows from saving an original.", "excerpts": ["save-core"]},
+      "binding": {"text": "The FRAME 05 save binds LocalJobQueue and enqueues thumbnails but does not run them. Its generic frame action is separate from any activation-specific recipe.", "excerpts": ["save-binding", "id-upload", "process-sticker"]},
+      "resource": {"text": "A service owner would need a worker or browser transform, approved templates and somewhere to store outputs without overwriting originals.", "excerpts": ["process-thumb"]},
+      "behaviour": {"text": "The tested enterprise save stops at verifying the original. Routing a derived image to a shop or applying a sports scoring rule would need new logic.", "excerpts": ["save-core", "camera-frame05"]},
+      "proof": {"text": "The FRAME 05 receipt explicitly excludes thumbnail processing. The vision describes different event needs, not working recipe processors.", "kind": "proposal", "links": [{"label": "FRAME 05 browser receipt limits", "path": "docs/studies/frame-05/workflow.json"}, {"label": "FRAME vision", "path": "docs/FRAME-VISION.md"}]}
+    }
+  },
+  "verdict": {
+    "easier": "Make a new image from stored bytes without rewriting the original.",
+    "moved": "The browser handles image decoding and canvas output; the festival process function writes a separate thumbnail.",
+    "remains": "The event team chooses the transformation. A worker owner still has to handle retries and failed outputs if processing is requested outside the browser.",
+    "simpler": "For a single party photo, duplicate it and add a frame in an ordinary photo editor."
+  }
+}

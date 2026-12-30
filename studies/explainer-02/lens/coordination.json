@@ -1,0 +1,242 @@
+{
+  "headline": "The local test let one station in, then five, then one. Going to five updated two resources and created none.",
+  "overview": {
+    "answer": "One number changes. The saved originals stay.",
+    "rows": [
+      {
+        "label": "Stations let in",
+        "birthday": {
+          "text": "1→5→1",
+          "excerpt": "coord-five",
+          "line": 456
+        },
+        "festival": {
+          "text": "5→1",
+          "excerpt": "pickup-festival-close",
+          "line": 369
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      },
+      {
+        "label": "New resources for more booths",
+        "birthday": {
+          "text": "None",
+          "excerpt": "coord-five",
+          "line": 460
+        },
+        "festival": {
+          "text": "Opened with five",
+          "excerpt": "pickup-festival-close",
+          "line": 369
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      },
+      {
+        "label": "Saved originals kept",
+        "birthday": {
+          "text": "All seven",
+          "excerpt": "coord-retain",
+          "line": 94
+        },
+        "festival": {
+          "text": "All five",
+          "excerpt": "pickup-festival-close",
+          "line": 373
+        },
+        "enterprise": {
+          "text": "Never tried",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      },
+      {
+        "label": "Workspace folder",
+        "same": {
+          "text": "One local folder",
+          "excerpt": "coord-count",
+          "line": 203
+        }
+      },
+      {
+        "label": "Regional site rollout",
+        "birthday": {
+          "text": "Not needed",
+          "excerpt": "coord-stations",
+          "line": 75
+        },
+        "festival": {
+          "text": "Not needed",
+          "excerpt": "coord-stations",
+          "line": 75
+        },
+        "enterprise": {
+          "text": "Nobody wrote it",
+          "empty": true,
+          "excerpt": "coord-campaign",
+          "line": 473
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Birthday and Festival use the same setup code, one local folder and one catalogue. Fewer stations never removed a saved original.",
+    "changed": "The one-to-five test kept the birthday settings and changed only the number. The festival test opened with five and closed to one. Nobody has tried station limits for a campaign."
+  },
+  "shared": [
+    {
+      "label": "Set the station limit to one, five, then one",
+      "note": "To allow five, the test updates the workspace and catalogue. They stay in the same folder.",
+      "excerpts": [
+        "coord-five"
+      ],
+      "focus": [
+        456,
+        457,
+        458,
+        460,
+        461,
+        463
+      ]
+    },
+    {
+      "label": "Check who gets in after each change",
+      "note": "Each check reads the new settings from disk. It asks for station status, not a photo upload.",
+      "excerpts": [
+        "coord-transition"
+      ],
+      "focus": [
+        420,
+        423,
+        427,
+        430,
+        432
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "Limit which stations can check in without clearing the photos already saved."
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "The local app checks station access against the registered limit.",
+        "fragments": [
+          {
+            "excerpt": "coord-admit",
+            "line": 135,
+            "text": "STATIONS.indexOf(principal.station) < config.stationCount"
+          }
+        ]
+      },
+      "festival": {
+        "say": "The local app checks station access against the registered limit.",
+        "fragments": [
+          {
+            "excerpt": "coord-admit",
+            "line": 135,
+            "text": "STATIONS.indexOf(principal.station) < config.stationCount"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The campaign test uses separate event records in the existing local catalogue.",
+        "code": {
+          "excerpt": "id-native",
+          "lines": [
+            143,
+            156
+          ],
+          "focus": [
+            144,
+            146,
+            152,
+            155
+          ]
+        }
+      }
+    },
+    "resource": {
+      "birthday": {
+        "say": "The catalogue lives in the workspace folder.",
+        "code": {
+          "excerpt": "coord-count",
+          "lines": [
+            203,
+            206
+          ]
+        }
+      },
+      "festival": {
+        "say": "The catalogue lives in the workspace folder.",
+        "code": {
+          "excerpt": "coord-count",
+          "lines": [
+            203,
+            206
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "The three test activations need no change to the local setup.",
+        "missing": {
+          "title": "No regional rollout system",
+          "text": "The campaign infrastructure team would need to build regional setup and retirement tools. Event owners would have to decide who keeps or deletes the photos."
+        }
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "At one, only A passes the station check. B to E are refused.",
+        "fragments": [
+          {
+            "excerpt": "coord-stations",
+            "line": 82,
+            "text": "stations.indexOf(station) < config.stationCount ? 200 : 403"
+          }
+        ]
+      },
+      "festival": {
+        "say": "With five, A to E pass. Closed down to one, only A passes, and the test can still open all five originals.",
+        "code": {
+          "excerpt": "coord-retain",
+          "lines": [
+            94,
+            99
+          ],
+          "focus": [
+            95,
+            97,
+            99
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "Each activation has its own event record. Nobody opens or closes a regional site in this test."
+      }
+    }
+  },
+  "boundary": {
+    "title": "A plain script matched the local result",
+    "text": "The script matched the station access, kept the same seven photos and repaired a settings file after it changed. Neither run tested speed.",
+    "code": {
+      "excerpt": "coord-manual",
+      "lines": [
+        586,
+        588
+      ]
+    }
+  }
+}

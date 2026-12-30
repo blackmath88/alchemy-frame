@@ -1,0 +1,213 @@
+{
+  "headline": "In the local festival test, taking the photo off stage did not stop pickup. Cancelling its claim did.",
+  "overview": {
+    "answer": "Yes, until the ticket expires or is cancelled. Closing the booth changes nothing.",
+    "rows": [
+      {
+        "label": "How guests collect",
+        "birthday": {
+          "text": "Direct download",
+          "excerpt": "pickup-download",
+          "line": 555
+        },
+        "festival": {
+          "text": "Private ticket",
+          "excerpt": "pickup-browser",
+          "line": 328
+        },
+        "enterprise": {
+          "text": "Direct download",
+          "excerpt": "pickup-download",
+          "line": 555
+        }
+      },
+      {
+        "label": "Pickup ticket needed",
+        "birthday": {
+          "text": "No",
+          "excerpt": "pickup-download",
+          "line": 555
+        },
+        "festival": {
+          "text": "Yes",
+          "excerpt": "pickup-browser-check",
+          "line": 109
+        },
+        "enterprise": {
+          "text": "No",
+          "excerpt": "pickup-download",
+          "line": 555
+        }
+      },
+      {
+        "label": "After booth closes",
+        "birthday": {
+          "text": "Not tested",
+          "empty": true,
+          "excerpt": "pickup-download",
+          "line": 555
+        },
+        "festival": {
+          "text": "Ticket still works",
+          "excerpt": "pickup-festival-close",
+          "line": 372
+        },
+        "enterprise": {
+          "text": "Not tested",
+          "empty": true,
+          "excerpt": "pickup-download",
+          "line": 555
+        }
+      },
+      {
+        "label": "Cancelling a ticket",
+        "birthday": {
+          "text": "Download needs none",
+          "excerpt": "pickup-download",
+          "line": 555
+        },
+        "festival": {
+          "text": "Stops the pickup",
+          "excerpt": "pickup-native-revoke",
+          "line": 204
+        },
+        "enterprise": {
+          "text": "Download needs none",
+          "excerpt": "pickup-download",
+          "line": 555
+        }
+      },
+      {
+        "label": "Remote pickup portal",
+        "birthday": {
+          "text": "Not needed",
+          "excerpt": "pickup-download",
+          "line": 555
+        },
+        "festival": {
+          "text": "Local companion only",
+          "excerpt": "pickup-connected",
+          "line": 345
+        },
+        "enterprise": {
+          "text": "Nobody wrote it",
+          "empty": true,
+          "excerpt": "print-regional",
+          "line": 91
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Pickup always delivers one original without exposing the full album or putting the photo on a public screen.",
+    "changed": "Birthday and Enterprise use direct downloads from the saved screen, while Festival adds an expirable, revocable claim ticket."
+  },
+  "shared": [
+    {
+      "label": "The saved screen can hand over the open photo",
+      "note": "Birthday and Enterprise share this download. Festival pickup has a separate route: the guest presents a claim.",
+      "excerpts": [
+        "pickup-download"
+      ],
+      "focus": [
+        555,
+        556,
+        560
+      ]
+    },
+    {
+      "label": "Remove the photo from the stage and try to collect it",
+      "note": "In the local test, only one of five stations stays open. The claim still works until the operator cancels it.",
+      "excerpts": [
+        "pickup-stage-withdraw",
+        "pickup-festival-close"
+      ],
+      "focus": [
+        360,
+        365,
+        369,
+        374,
+        375,
+        376
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "same": {
+        "say": "Give the guest the original, not access to the whole album or permission to show it."
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "The guest downloads the photo already open on the saved screen."
+      },
+      "festival": {
+        "say": "In the browser rehearsal, the guest exchanges a ticket for one original.",
+        "code": {
+          "excerpt": "pickup-browser",
+          "lines": [
+            328,
+            332
+          ]
+        }
+      },
+      "enterprise": {
+        "say": "The guest downloads the photo already open on the saved screen.",
+        "missing": {
+          "title": "No remote campaign pickup service",
+          "text": "The campaign team would need to build a delivery endpoint and expiring claims for each activation. A service owner would need to handle expiry, deletion and support."
+        }
+      }
+    },
+    "resource": {
+      "birthday": {
+        "say": "A download from the saved screen needs no pickup ticket."
+      },
+      "festival": {
+        "say": "A saved photo is not enough. The browser checks that the ticket matches, has not expired and has not been revoked.",
+        "fragments": [
+          {
+            "excerpt": "pickup-browser-check",
+            "line": 109,
+            "text": "p.ticket === ticket && !p.revoked && p.expires > Date.now()"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "A download from the saved screen needs no pickup ticket."
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "The guest gets a file. Downloading it does not put it on the wall."
+      },
+      "festival": {
+        "say": "Cancelling pickup removes the claim, not the saved photo.",
+        "fragments": [
+          {
+            "excerpt": "pickup-native-revoke",
+            "line": 204,
+            "text": "DELETE FROM claims WHERE event=? AND secret=?"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The local campaign test rejects a pickup claim from another event.",
+        "code": {
+          "excerpt": "pickup-native-campaign",
+          "lines": [
+            159,
+            163
+          ],
+          "focus": [
+            159,
+            160,
+            161,
+            163
+          ]
+        }
+      }
+    }
+  }
+}

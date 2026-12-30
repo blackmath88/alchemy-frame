@@ -1,0 +1,9 @@
+{
+  // The review copy of this study: the built files and nothing else. No script, no binding, no route.
+  // Build first, then: npx wrangler deploy --config studies/explainer-02/wrangler.jsonc
+  "name": "frame-html-explainer-02",
+  "compatibility_date": "2026-09-26",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

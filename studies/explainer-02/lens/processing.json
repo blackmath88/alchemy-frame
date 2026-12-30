@@ -1,0 +1,168 @@
+{
+  "headline": "The birthday trial adds a frame without changing the original. The festival rehearsal makes a thumbnail for review.",
+  "overview": {
+    "answer": "Yes for Birthday and Festival; Enterprise has no built output yet.",
+    "rows": [
+      {
+        "label": "Original file",
+        "same": { "text": "Never overwritten", "excerpt": "process-verify", "line": 87 }
+      },
+      {
+        "label": "Copy produced",
+        "birthday": { "text": "Framed PNG", "excerpt": "process-sticker", "line": 76 },
+        "festival": { "text": "Artist thumbnail", "excerpt": "process-thumb", "line": 86 },
+        "enterprise": { "text": "No copy built", "empty": true, "excerpt": "id-upload", "line": 62 }
+      },
+      {
+        "label": "Where editing runs",
+        "birthday": { "text": "Browser canvas", "excerpt": "process-canvas", "line": 24 },
+        "festival": { "text": "Local rehearsal", "excerpt": "process-artist-call", "line": 252 },
+        "enterprise": { "text": "Queued, not run", "empty": true, "excerpt": "id-upload", "line": 62 }
+      },
+      {
+        "label": "Templates / scoring",
+        "birthday": { "text": "Not needed", "excerpt": "process-sticker", "line": 75 },
+        "festival": { "text": "Not needed", "excerpt": "process-artist", "line": 921 },
+        "enterprise": { "text": "Nobody wrote it", "empty": true, "excerpt": "save-core", "line": 16 }
+      },
+      {
+        "label": "Separate edit service",
+        "same": { "text": "None", "empty": true, "excerpt": "process-canvas", "line": 24 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Every path leaves the saved original untouched and sets up no external image-editing service.",
+    "changed": "Birthday draws a framed PNG on canvas, Festival builds an artist review thumbnail, and Enterprise leaves output work unbuilt."
+  },
+  "shared": [
+    {
+      "label": "Birthday: make a framed copy and check the original again",
+      "note": "Birthday and Festival do not share an editing path. The birthday trial checks that the framed copy differs and the saved photo does not.",
+      "excerpts": [
+        "process-verify"
+      ],
+      "focus": [
+        84,
+        85,
+        86,
+        87,
+        88,
+        91
+      ]
+    },
+    {
+      "label": "Festival: make a small preview under a different name",
+      "note": "The rehearsal uses the thumbnail for review. Making it does not approve the photo or send it to print.",
+      "excerpts": [
+        "process-thumb"
+      ],
+      "focus": [
+        86,
+        88,
+        90,
+        91
+      ]
+    }
+  ],
+  "rows": {
+    "requirement": {
+      "birthday": {
+        "say": "Give the guest a framed copy and keep the unedited photo."
+      },
+      "festival": {
+        "say": "Give the reviewer a preview of the artist photo before deciding whether to show it.",
+        "fragments": [
+          {
+            "excerpt": "process-controls",
+            "line": 271,
+            "text": "Process for review"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "Retail would need a copy made to its own template. Sport would need a scoring rule."
+      }
+    },
+    "binding": {
+      "birthday": {
+        "say": "The browser draws the saved image onto a fresh canvas.",
+        "code": {
+          "excerpt": "process-canvas",
+          "lines": [
+            23,
+            30
+          ],
+          "focus": [
+            23,
+            24,
+            30
+          ]
+        }
+      },
+      "festival": {
+        "say": "The review action asks for a thumbnail of the artist booth’s photo.",
+        "fragments": [
+          {
+            "excerpt": "process-artist",
+            "line": 923,
+            "text": "action: 'prepare-review', photoId, station: 'E'"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The save puts thumbnail work on a list but does not run it.",
+        "code": {
+          "excerpt": "id-upload",
+          "lines": [
+            56,
+            62
+          ],
+          "focus": [
+            56,
+            62
+          ]
+        },
+        "missing": {
+          "title": "No processing recipes for individual activations",
+          "text": "The campaign team would need to define templates and scoring rules. A service owner would need to build the processing step and handle retries."
+        }
+      }
+    },
+    "resource": {
+      "same": {
+        "say": "The browser keeps the original available. None of these paths sets up a separate service to edit it."
+      }
+    },
+    "behaviour": {
+      "birthday": {
+        "say": "The guest gets a framed PNG. The original still passes the same check."
+      },
+      "festival": {
+        "say": "The reviewer gets a thumbnail. The stage still needs approval and shows the original.",
+        "fragments": [
+          {
+            "excerpt": "process-artist-result",
+            "line": 258,
+            "text": "Prepared artist preview"
+          }
+        ]
+      },
+      "enterprise": {
+        "say": "The campaign save checks the original and returns. There is no output for a shop or a scoreboard.",
+        "code": {
+          "excerpt": "save-core",
+          "lines": [
+            14,
+            19
+          ],
+          "focus": [
+            14,
+            16,
+            19
+          ]
+        }
+      }
+    }
+  }
+}

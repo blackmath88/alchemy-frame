@@ -4,7 +4,7 @@ Programme context: read https://github.com/blackmath88/grimoire-effect-foldkit-a
 
 ## FRAME’s purpose
 
-For explainer work read [the current owner direction](docs/FRAME-VISION.md) first, then the [HTML mission](docs/FRAME-HTML-MISSION.md) and [layout references](studies/layout/README.md). Preserve the illustrated worlds, capability map, working apps and source comparison. Layout 04 is the starting point. The current mission supersedes the older layout brief.
+For explainer work read [the current owner direction](docs/FRAME-VISION.md) first, then the [HTML mission](docs/FRAME-HTML-MISSION.md) and [layout references](studies/layout/README.md). Preserve the illustrated worlds, capability map, working apps and source comparison. [Explainer 02](studies/explainer-02/README.md) is the current study. Layout 04 was the starting point. The current mission supersedes the older layout brief.
 
 Read [Explaining scale](docs/EXPLAINING-SCALE.md) before planning work. FRAME is a teaching exhibit about Effect and Alchemy. Repeat one operation at Birthday, Festival and Campaign scale. Show which code runs unchanged, which bindings, resources or policies change, and what that means for the photograph. Prioritise the explanation and reproducible evidence. Defer operational photo-booth features unless they teach a specific difference.
 
