@@ -6,12 +6,12 @@
       {
         "label": "Stations let in",
         "birthday": {
-          "text": "1 → 5 → 1",
+          "text": "1→5→1",
           "excerpt": "coord-five",
           "line": 456
         },
         "festival": {
-          "text": "5 → 1",
+          "text": "5→1",
           "excerpt": "pickup-festival-close",
           "line": 369
         },
