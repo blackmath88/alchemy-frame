@@ -1,5 +1,40 @@
 {
   "headline": "The birthday trial adds a frame without changing the original. The festival rehearsal makes a thumbnail for review.",
+  "overview": {
+    "answer": "Yes for Birthday and Festival; Enterprise has no built output yet.",
+    "rows": [
+      {
+        "label": "Original file",
+        "same": { "text": "Never overwritten", "excerpt": "process-verify", "line": 87 }
+      },
+      {
+        "label": "Copy produced",
+        "birthday": { "text": "Framed PNG", "excerpt": "process-sticker", "line": 76 },
+        "festival": { "text": "Artist thumbnail", "excerpt": "process-thumb", "line": 86 },
+        "enterprise": { "text": "No copy built", "empty": true, "excerpt": "id-upload", "line": 62 }
+      },
+      {
+        "label": "Where editing runs",
+        "birthday": { "text": "Browser canvas", "excerpt": "process-canvas", "line": 24 },
+        "festival": { "text": "Local rehearsal", "excerpt": "process-artist-call", "line": 252 },
+        "enterprise": { "text": "Queued, not run", "empty": true, "excerpt": "id-upload", "line": 62 }
+      },
+      {
+        "label": "Templates / scoring",
+        "birthday": { "text": "Not needed", "excerpt": "process-sticker", "line": 75 },
+        "festival": { "text": "Not needed", "excerpt": "process-artist", "line": 921 },
+        "enterprise": { "text": "Nobody wrote it", "empty": true, "excerpt": "save-core", "line": 16 }
+      },
+      {
+        "label": "Separate edit service",
+        "same": { "text": "None", "empty": true, "excerpt": "process-canvas", "line": 24 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Every path leaves the saved original untouched and sets up no external image-editing service.",
+    "changed": "Birthday draws a framed PNG on canvas, Festival builds an artist review thumbnail, and Enterprise leaves output work unbuilt."
+  },
   "shared": [
     {
       "label": "Birthday: make a framed copy and check the original again",

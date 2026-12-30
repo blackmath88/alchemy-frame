@@ -1,5 +1,40 @@
 {
   "headline": "The local test let one station in, then five, then one. Going to five updated two resources and created none.",
+  "overview": {
+    "answer": "The station limit updates in place; saved originals stay intact.",
+    "rows": [
+      {
+        "label": "Stations admitted",
+        "birthday": { "text": "1 (A only)", "excerpt": "coord-stations", "line": 79 },
+        "festival": { "text": "5 (A–E), then 1", "excerpt": "coord-five", "line": 456 },
+        "enterprise": { "text": "3 event records", "excerpt": "id-native", "line": 152 }
+      },
+      {
+        "label": "Resources on 1→5",
+        "birthday": { "text": "Initial setup", "excerpt": "coord-apply", "line": 75 },
+        "festival": { "text": "0 new, 2 updated", "excerpt": "coord-five", "line": 458 },
+        "enterprise": { "text": "Zero plan changes", "excerpt": "coord-campaign", "line": 475 }
+      },
+      {
+        "label": "Saved originals kept",
+        "same": { "text": "All retained", "excerpt": "coord-retain", "line": 94 }
+      },
+      {
+        "label": "Workspace folder",
+        "same": { "text": "One local folder", "excerpt": "coord-count", "line": 203 }
+      },
+      {
+        "label": "Regional site rollout",
+        "birthday": { "text": "Not needed", "excerpt": "coord-stations", "line": 75 },
+        "festival": { "text": "Not needed", "excerpt": "coord-five", "line": 456 },
+        "enterprise": { "text": "Nobody wrote it", "empty": true, "excerpt": "coord-campaign", "line": 473 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "All three use one local workspace folder and retain every saved original when station limits change.",
+    "changed": "Birthday admits only station A, Festival expands to five stations and back by updating two resources, and Enterprise separates three event records without regional rollout."
+  },
   "shared": [
     {
       "label": "Set the station limit to one, five, then one",

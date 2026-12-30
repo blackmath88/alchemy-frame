@@ -44,8 +44,52 @@ export function renderInspector(container, state, callbacks) {
   const worldName = WORLD_META[state.world].name;
 
   if (state.depth === 'compare') {
-    container.innerHTML = renderCompare(cap, state.world);
-    container.querySelector('[data-action="close-compare"]').addEventListener('click', () => callbacks.onDepthChange('app'));
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 767;
+    container.innerHTML = renderCompare(cap, state.world, {
+      section: state.section,
+      pair: state.pair,
+      isPhone,
+    });
+    container.querySelectorAll('[data-action="close-compare"]').forEach((btn) => {
+      btn.addEventListener('click', () => callbacks.onDepthChange('app'));
+    });
+    container.querySelectorAll('[data-action="compare-section"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        callbacks.onSectionChange(btn.dataset.section);
+      });
+    });
+    container.querySelectorAll('details.cmp-section > summary').forEach((sum) => {
+      sum.addEventListener('click', (e) => {
+        e.preventDefault();
+        const details = sum.parentElement;
+        const secId = details.dataset.section;
+        if (details.open) {
+          if (isPhone) {
+            callbacks.onSectionChange('overview');
+          } else {
+            details.open = false;
+          }
+        } else {
+          callbacks.onSectionChange(secId);
+        }
+      });
+    });
+    container.querySelectorAll('[data-action="phone-world"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        callbacks.onPhoneWorldToggle(btn.dataset.world);
+      });
+    });
+    container.querySelectorAll('[data-action="phone-all-worlds"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        callbacks.onPairChange(null);
+      });
+    });
+    container.querySelectorAll('[data-action="open-camera-swap"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        callbacks.onOpenCameraSwap();
+      });
+    });
     return;
   }
 

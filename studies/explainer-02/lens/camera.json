@@ -1,5 +1,40 @@
 {
   "headline": "“Take photo” runs the same code in all three worlds. Only the source of the picture changes.",
+  "overview": {
+    "answer": "Yes for built-in inputs; only the picture source changes.",
+    "rows": [
+      {
+        "label": "Shutter command",
+        "same": { "text": "Shared in all three", "excerpt": "camera-consume", "line": 230 }
+      },
+      {
+        "label": "Picture comes from",
+        "birthday": { "text": "Garden replay", "excerpt": "camera-caller", "line": 224 },
+        "festival": { "text": "Each station’s replay", "excerpt": "camera-caller", "line": 224 },
+        "enterprise": { "text": "Generated image", "excerpt": "camera-select", "line": 228 }
+      },
+      {
+        "label": "Webcam possible",
+        "birthday": { "text": "Yes", "excerpt": "camera-select", "line": 227 },
+        "festival": { "text": "Yes", "excerpt": "camera-select", "line": 227 },
+        "enterprise": { "text": "No", "excerpt": "camera-toggle", "line": 1143 }
+      },
+      {
+        "label": "Professional camera",
+        "birthday": { "text": "Not needed", "excerpt": "camera-caller", "line": 224 },
+        "festival": { "text": "Nobody wrote it", "empty": true, "excerpt": "camera-adapter", "line": 112 },
+        "enterprise": { "text": "Nobody wrote it", "empty": true, "excerpt": "camera-adapter", "line": 112 }
+      },
+      {
+        "label": "Created by Alchemy",
+        "same": { "text": "Nothing", "empty": true, "excerpt": "camera-permission", "line": 21 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "The shutter button, CaptureDraftPhoto command and CaptureInput request stay identical across all three worlds.",
+    "changed": "Only the input branch changes: garden replay or webcam for Birthday, station replay or webcam for Festival, and a generated PNG for Enterprise."
+  },
   "shared": [
     {
       "label": "The caller says which input is available",

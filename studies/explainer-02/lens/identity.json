@@ -1,5 +1,38 @@
 {
   "headline": "The same test photo got nine names. The browser names a shot by its event, booth and shot number.",
+  "overview": {
+    "answer": "Each ID combines event, booth and shot number, not sequence alone.",
+    "rows": [
+      {
+        "label": "ID format",
+        "same": { "text": "Event + booth + shot", "excerpt": "id-compose", "line": 18 }
+      },
+      {
+        "label": "Booths in test",
+        "birthday": { "text": "1 (A)", "excerpt": "id-stations", "line": 42 },
+        "festival": { "text": "5 (A–E)", "excerpt": "id-stations", "line": 42 },
+        "enterprise": { "text": "3 (A, B, C)", "excerpt": "id-stations", "line": 43 }
+      },
+      {
+        "label": "Albums created",
+        "birthday": { "text": "1 birthday album", "excerpt": "id-scenario", "line": 12 },
+        "festival": { "text": "1 shared festival", "excerpt": "id-scenario", "line": 13 },
+        "enterprise": { "text": "3 separate albums", "excerpt": "id-scenario", "line": 14 }
+      },
+      {
+        "label": "Browser database",
+        "same": { "text": "One IndexedDB store", "excerpt": "save-device", "line": 38 }
+      },
+      {
+        "label": "Duplicate upload",
+        "same": { "text": "Ignored, no second copy", "excerpt": "id-upload", "line": 55 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "The ID formula (event, booth, zero-padded shot number), duplicate guard and single browser database stay identical.",
+    "changed": "Birthday uses one station and album, Festival shares one album across five booths, and Enterprise separates three event keys."
+  },
   "shared": [
     {
       "label": "Give each photo a name from its event, booth and shot number",

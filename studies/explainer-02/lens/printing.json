@@ -1,5 +1,40 @@
 {
   "headline": "Setting up the test spool left zero jobs. Sending a test image completed one digital job. No paper came out.",
+  "overview": {
+    "answer": "Setup prepares an empty spool; jobs only appear after explicit submission.",
+    "rows": [
+      {
+        "label": "Trigger in booth",
+        "birthday": { "text": "System print dialog", "excerpt": "print-dialog", "line": 204 },
+        "festival": { "text": "Rehearsal print desk", "excerpt": "print-desk", "line": 147 },
+        "enterprise": { "text": "System print dialog", "excerpt": "print-dialog", "line": 204 }
+      },
+      {
+        "label": "Where jobs go",
+        "birthday": { "text": "OS or virtual spool", "excerpt": "print-provider", "line": 152 },
+        "festival": { "text": "In-memory list", "excerpt": "print-local-layer", "line": 151 },
+        "enterprise": { "text": "No shop queue", "empty": true, "excerpt": "print-regional", "line": 90 }
+      },
+      {
+        "label": "Created by Alchemy",
+        "birthday": { "text": "Local spool folder", "excerpt": "print-provider", "line": 152 },
+        "festival": { "text": "Nothing", "empty": true, "excerpt": "print-local-layer", "line": 151 },
+        "enterprise": { "text": "Nothing", "empty": true, "excerpt": "print-regional", "line": 90 }
+      },
+      {
+        "label": "Jobs after setup",
+        "same": { "text": "Zero in all three", "excerpt": "print-zero", "line": 226 }
+      },
+      {
+        "label": "Paper printed",
+        "same": { "text": "None", "empty": true, "excerpt": "print-counters", "line": 649 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "None of the three worlds prints paper, and setup never submits a print job by itself.",
+    "changed": "Birthday opens the OS dialog and has a separate local spool test, Festival queues in memory with a mock receipt, and Enterprise has no shop queue."
+  },
   "shared": [
     {
       "label": "Browser rehearsal: a new request joins the queue",

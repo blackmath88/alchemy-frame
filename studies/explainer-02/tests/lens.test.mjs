@@ -36,6 +36,24 @@ test('refuses an unknown excerpt', () => {
     /lens printing\.binding\.birthday: unknown excerpt nonexistent-print-receipt/)
 })
 
+test('validates overview answer length, cell word count, same-row deduplication and source lines', () => {
+  const longAns = structuredClone(lenses.camera)
+  longAns.overview.answer = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'
+  assert.throws(() => validateLens('camera', longAns, excerpts), /overview\.answer: longer than 14 words/)
+
+  const badLine = structuredClone(lenses.camera)
+  badLine.overview.rows[0].same.line = 999
+  assert.throws(() => validateLens('camera', badLine, excerpts), /outside camera-consume/)
+
+  const longCell = structuredClone(lenses.camera)
+  longCell.overview.rows[1].birthday.text = 'one two three four five'
+  assert.throws(() => validateLens('camera', longCell, excerpts), /more than 4 words/)
+
+  const dupRow = structuredClone(lenses.camera)
+  dupRow.overview.rows[2].enterprise.text = 'Yes'
+  assert.throws(() => validateLens('camera', dupRow, excerpts), /all three worlds match; use same/)
+})
+
 test('new lenses keep proof short and identify who must build proposed services', () => {
   for (const { id, worlds } of capabilities) {
     if (id === 'camera') continue // The approved example predates these editorial limits.

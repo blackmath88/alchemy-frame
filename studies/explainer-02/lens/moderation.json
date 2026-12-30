@@ -1,5 +1,40 @@
 {
   "headline": "The festival rehearsal needs an artist thumbnail before approval. The local campaign review can approve without one.",
+  "overview": {
+    "answer": "No; saving never approves a photo, and rules differ by world.",
+    "rows": [
+      {
+        "label": "Save implies approval",
+        "same": { "text": "Never in all three", "excerpt": "mod-policy", "line": 10 }
+      },
+      {
+        "label": "Who approves",
+        "birthday": { "text": "Host", "excerpt": "mod-party", "line": 144 },
+        "festival": { "text": "Stage operator", "excerpt": "mod-browser-call", "line": 1019 },
+        "enterprise": { "text": "Local reviewer", "excerpt": "mod-campaign-desk", "line": 118 }
+      },
+      {
+        "label": "Thumbnail required first",
+        "birthday": { "text": "No", "excerpt": "mod-policy", "line": 13 },
+        "festival": { "text": "Yes (artist booth)", "excerpt": "mod-foldkit-rule", "line": 277 },
+        "enterprise": { "text": "No", "excerpt": "mod-foldkit-rule", "line": 280 }
+      },
+      {
+        "label": "Approval edits original",
+        "same": { "text": "Never", "excerpt": "mod-foldkit-rule", "line": 282 }
+      },
+      {
+        "label": "Server role check",
+        "birthday": { "text": "Connected wall only", "excerpt": "mod-party-route", "line": 222 },
+        "festival": { "text": "Browser only", "excerpt": "mod-browser-role", "line": 4 },
+        "enterprise": { "text": "Browser only", "excerpt": "mod-browser-role", "line": 4 }
+      }
+    ]
+  },
+  "verdict": {
+    "same": "Saving never approves a photo, and approval flags stay separate from the original image file in all three worlds.",
+    "changed": "Birthday uses a host wall toggle, Festival requires a prepared artist thumbnail first, and Enterprise approves locally per activation."
+  },
   "shared": [
     {
       "label": "Festival and campaign set approval after different checks",
