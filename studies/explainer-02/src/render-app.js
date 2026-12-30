@@ -1,5 +1,4 @@
-import { EMBEDDED_FRAME04_HTML } from './embedded-apps.generated.js';
-import { WORLD_META, escapeHtml, getCapability } from './content.js';
+import { WORLD_META, escapeHtml, fillEmbeddedApp, getCapability } from './content.js';
 
 const STORAGE_PREFIX = 'frame04:album:';
 const MAX_RAW_LEN = 200000;
@@ -22,6 +21,17 @@ const ACTIONS = {
 const ACTION_PART = { shoot: 'camera', save: 'storage', copy: 'processing', order: 'printing', pickup: 'pickup', queue: 'moderation', stage: 'display' };
 
 const SIMULATION_NOTE = 'You are trying a browser simulation. It does not run the code quoted on this page.';
+
+let appsLoading = null;
+function loadApps() {
+  appsLoading ??= new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = './apps.js';
+    script.onload = () => resolve(window.frame04Html);
+    document.head.append(script);
+  });
+  return appsLoading;
+}
 
 function readSessionAlbum(worldId) {
   try {
@@ -91,11 +101,7 @@ export function createAppController(previewContainer, dialogEl, callbacks = {}) 
     const iframe = document.createElement('iframe');
     iframe.setAttribute('sandbox', 'allow-scripts');
     iframe.title = `${meta.name} ${isPreview ? 'preview' : 'interactive app'} (German interface, simulated)`;
-    iframe.srcdoc = EMBEDDED_FRAME04_HTML
-      .replaceAll('STYLEHERE', meta.appStyle)
-      .replaceAll('MODEHERE', meta.appMode)
-      .replaceAll('WORLDKEYHERE', `frame04-${worldId}`)
-      .replaceAll('WORLDIDHERE', worldId);
+    loadApps().then((html) => { iframe.srcdoc = fillEmbeddedApp(html, worldId); });
     if (isPreview) {
       iframe.tabIndex = -1;
     }

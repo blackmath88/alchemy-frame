@@ -121,3 +121,13 @@ export function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+// Turns the shared app document into the one for this world.
+export function fillEmbeddedApp(html, worldId) {
+  const meta = WORLD_META[worldId];
+  return html
+    .replaceAll('STYLEHERE', meta.appStyle)
+    .replaceAll('MODEHERE', meta.appMode)
+    .replaceAll('WORLDKEYHERE', `frame04-${worldId}`)
+    .replaceAll('WORLDIDHERE', worldId);
+}

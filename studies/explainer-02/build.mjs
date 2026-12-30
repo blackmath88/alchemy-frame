@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,7 +148,6 @@ function stripModuleSyntax(code) {
 function bundleAppJs() {
   const orderedFiles = [
     path.join(__dirname, 'content.generated.js'),
-    path.join(__dirname, 'src', 'embedded-apps.generated.js'),
     path.join(__dirname, 'src', 'state.js'),
     path.join(__dirname, 'src', 'content.js'),
     path.join(__dirname, 'src', 'story.js'),
@@ -176,17 +176,44 @@ function bundleAppJs() {
   fs.writeFileSync(path.join(distDir, 'app.js'), bundled, 'utf8');
 }
 
-function main() {
+// The embedded apps are inline documents and inherit the page's policy, so each of their three scripts is allowed by its digest.
+async function writeHeaders() {
+  const { WORLD_META, fillEmbeddedApp } = await import('./src/content.js');
+  const { EMBEDDED_FRAME04_HTML } = await import('./src/embedded-apps.generated.js');
+  const digests = Object.keys(WORLD_META).map((world) => {
+    const script = fillEmbeddedApp(EMBEDDED_FRAME04_HTML, world).match(/<script type="module">([\s\S]*)<\/script>/)[1];
+    return `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
+  });
+  const policy = [
+    "default-src 'none'", `script-src 'self' ${digests.join(' ')}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self' data:",
+    "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'self'",
+  ];
+  fs.writeFileSync(path.join(distDir, '_headers'), `/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), display-capture=(), usb=()
+  Content-Security-Policy: ${policy.join('; ')}
+`);
+  fs.writeFileSync(path.join(distDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+}
+
+async function main() {
   const excerpts = buildExcerpts({ root: repoRoot });
   buildEmbeddedFrame04();
+  fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
   bundleAppJs();
   for (const name of ['styles.css', 'compare.css', 'story.css', 'lab.css', 'camera.css']) fs.copyFileSync(path.join(__dirname, 'src', name), path.join(distDir, name));
   fs.cpSync(path.join(__dirname, 'fonts'), path.join(distDir, 'fonts'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'index.html'), path.join(distDir, 'index.html'));
+  await writeHeaders();
+  // Several megabytes of synthetic photos. The page fetches them when it first shows an app.
+  const { EMBEDDED_FRAME04_HTML } = await import('./src/embedded-apps.generated.js');
+  fs.writeFileSync(path.join(distDir, 'apps.js'), `window.frame04Html = ${JSON.stringify(EMBEDDED_FRAME04_HTML)};\n`);
   console.log(
     `Wrote ${path.relative(process.cwd(), distDir)}/index.html with ${Object.keys(excerpts).length} checked excerpts.`
   );
 }
 
-main();
+await main();
