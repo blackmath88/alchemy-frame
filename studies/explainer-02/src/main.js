@@ -200,11 +200,12 @@ export function boot() {
           store.setState({ view: 'workspace', cap: 'camera', depth: 'compare', section: null });
         },
         onInputChange(input) {
+          if (input === state.input) return;
           pendingFocus = { selector: `.cam-source-btn[data-input="${input}"]` };
           store.setState({ input, outcome: input === 'cabin' ? 'ok' : state.outcome });
         },
         onOutcomeChange(outcome) {
-          pendingFocus = { selector: `.cam-outcome-btn[data-outcome="${outcome}"]` };
+          pendingFocus = { selector: '.cam-outcome-btn' };
           store.setState({ outcome });
         },
       });
@@ -343,7 +344,7 @@ export function boot() {
         store.setState({ world: worldId, pair: nextPair });
       },
       onOpenCameraSwap() {
-        pendingFocus = { selector: '#camera-swap-title' };
+        pendingFocus = { selector: '#camera-title' };
         store.setState({ view: 'camera', input: 'replay', outcome: 'ok' });
       },
     });
@@ -428,7 +429,9 @@ export function boot() {
     } else if (restored.view === 'lab') {
       if (current.view !== 'lab') pendingFocus = { selector: '#lab-title' };
     } else if (restored.view === 'camera') {
-      pendingFocus = { selector: `.cam-source-btn[data-input="${restored.input}"]` };
+      pendingFocus = { selector: current.view === 'camera' && current.input === restored.input && document.activeElement?.matches('.cam-outcome-btn')
+        ? '.cam-outcome-btn'
+        : `.cam-source-btn[data-input="${restored.input}"]` };
     } else if (restored.depth === 'compare') {
       pendingFocus = {
         selector: restored.section
